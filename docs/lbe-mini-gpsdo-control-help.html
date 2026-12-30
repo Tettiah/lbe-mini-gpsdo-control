@@ -15,14 +15,15 @@
   ul { padding-left: 16pt; margin: 0 0 6pt; }
   code, pre { font-family: "Cascadia Mono", Consolas, monospace; font-size: 9.5pt; }
   code { background: var(--code-bg); padding: 0 3pt; border-radius: 3pt; }
-  pre { background: var(--code-bg); padding: 7pt 10pt; border-radius: 5pt; margin: 4pt 0 8pt; white-space: pre-wrap; }
+  pre { background: var(--code-bg); padding: 7pt 10pt; border-radius: 5pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
   .subtitle { color: var(--muted); font-size: 12pt; margin-bottom: 14pt; }
   .cover { border-left: 4pt solid var(--accent); padding: 4pt 0 4pt 14pt; margin-bottom: 18pt; }
   .shot { margin: 6pt 0 12pt; break-inside: avoid; }
-  .shot img { max-width: 100%; border-radius: 6pt; box-shadow: 0 1pt 4pt rgba(0,0,0,.25); display: block; }
+  .shot img { max-width: 100%; max-height: 118mm; border-radius: 6pt; box-shadow: 0 1pt 4pt rgba(0,0,0,.25); display: block; }
   .shot .cap { color: var(--muted); font-size: 9pt; margin-top: 4pt; }
-  .shot.app img { max-width: 75%; margin: 0 auto; }
+  .shot.app img { max-width: 66%; margin: 0 auto; }
   .shot.app .cap { text-align: center; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; break-inside: avoid; }
   .shot.phone img { max-width: 38%; margin: 0 auto; }
   .shot.phone .cap { text-align: center; }
   table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 9.8pt; }
@@ -33,6 +34,8 @@
   .note { background: #fff7e6; border: 0.75pt solid #f0c36d; border-radius: 5pt; padding: 7pt 10pt; margin: 8pt 0; break-inside: avoid; }
   .toc { columns: 2; column-gap: 24pt; font-size: 10pt; }
   .toc a { color: var(--ink); text-decoration: none; }
+  p.lead, p:has(+ table), p:has(+ ul), p:has(+ ol), p:has(+ pre) { break-after: avoid; }
+  code.n { white-space: nowrap; }
   .page-break { break-before: page; }
   .footer { color: var(--muted); font-size: 8.5pt; margin-top: 24pt; border-top: 0.75pt solid var(--rule); padding-top: 6pt; }
 </style>
@@ -41,11 +44,11 @@
 
 <div class="cover">
   <img src="applogo.svg" alt="LBE-Mini GPSDO Control logo" width="96" height="96">
-  <h1>LBE-Mini GPSDO Control <span style="font-size:13pt;color:var(--muted);font-weight:400">version 1.0.3</span></h1>
+  <h1>LBE-Mini GPSDO Control <span style="font-size:13pt;color:var(--muted);font-weight:400">version 1.1.0</span></h1>
   <div class="subtitle">LBE-Mini GPSDO Control for Leo Bodnar Mini Precision GPS Reference Clock</div>
   <p>The Windows app is LBE-Mini GPSDO Control (<code>lbe-mini-gpsdo-control.exe</code>); its command-line tool is <code>lbe-mini-gpsdo-control-cli</code>.</p>
   <p>This guide covers installation, the Windows app with its built-in terminal, every command, live status monitoring,
-  how frequency plans are calculated, the built-in simulator, and the Raspberry Pi 5: where its app differs, running it as a service without a screen, and remote control over SSH. All screenshots were taken with the simulator (<code>--sim</code>), so they show
+  how frequency plans are calculated, the built-in simulator, and the Raspberry Pi: where its app differs, the background service and its web app, and remote control over SSH. It describes version 1.1.0, released 30 December 2026. What has been tested, and what has not, is in <a href="#tested">section 13</a>. All screenshots were taken with the simulator (<code class="n">--sim</code>), so they show
   serial <code>SIM0001</code> and a test position in Greenwich.</p>
 </div>
 
@@ -60,7 +63,7 @@
     <li><a href="#plans">How frequency plans work</a></li>
     <li><a href="#sim">Simulator</a></li>
     <li><a href="#trouble">Troubleshooting</a></li>
-    <li><a href="#pi">Raspberry Pi 5 and Linux</a></li>
+    <li><a href="#pi">Raspberry Pi and Linux</a></li>
     <li><a href="#headless">Headless Pi</a></li>
     <li><a href="#ssh">Remote control over SSH</a></li>
     <li><a href="#tech">Technical notes</a></li>
@@ -69,15 +72,26 @@
 </div>
 
 <h2 id="install">1. Installation</h2>
-<p>This section is for Windows; for the Raspberry Pi see <a href="#pi-install">section 11</a>. There are two 64-bit Windows programs. Neither needs an installer or a runtime; copy them to any folder,
-for example <code>C:\tools</code>.</p>
+<p>This section is for Windows, 64-bit; for the Raspberry Pi see <a href="#pi-install">section 11</a>. The downloads are on
+<a href="https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html">stratuo.com/docs/software/apps/lbe-mini-gpsdo-control</a>. The Windows programs are in <code>lbe-mini-gpsdo-control-1.1.0.zip</code>. There is no installer; no driver, runtime or administrator rights are needed. The programs were tested on Windows 11; Windows 10 has not been tried.</p>
+<ol>
+<li>Unzip the file to a permanent folder, for example <code>C:\tools</code>, in File Explorer or in PowerShell:
+<pre>Expand-Archive lbe-mini-gpsdo-control-1.1.0.zip C:\tools
+C:\tools\lbe-mini-gpsdo-control-cli.exe --version</pre></li>
+<li>Start <code>lbe-mini-gpsdo-control.exe</code>. The programs are not digitally signed, so Windows may show <i>Windows protected your PC</i> at the first start: if the ZIP came from the page above, choose <b>More info</b>, then <b>Run anyway</b>.</li>
+</ol>
 <table>
-  <tr><th style="width:32%">Program</th><th>Use it for</th></tr>
-  <tr><td><code>lbe-mini-gpsdo-control.exe</code></td><td>The Windows app: settings, live status and satellite charts on separate pages, plus a terminal for typing commands. Start it by double-clicking.</td></tr>
+  <tr><th style="width:32%">File in the ZIP</th><th>Contents</th></tr>
+  <tr><td><code>lbe-mini-gpsdo-control.exe</code></td><td>The Windows app: settings, live status and satellite charts on separate pages, plus a terminal for typing commands.</td></tr>
   <tr><td><code>lbe-mini-gpsdo-control-cli.exe</code></td><td>The command-line tool, for PowerShell, Command Prompt and scripts.</td></tr>
+  <tr><td><code>lbe-mini-gpsdo-control-help.pdf</code></td><td>This guide.</td></tr>
+  <tr><td><code>license.txt</code></td><td>The license, see <a href="#license">section 14</a>.</td></tr>
 </table>
-<p>Both use only Windows' own USB HID drivers, so the device needs no driver. They share the same protocol code (the core).
-To build them (MSYS2 MINGW64 shell, in the cli and gui folders):</p>
+<p>To update, end the app with <b>Exit</b> on its icon in the notification area, then replace the files. Settings, history and event log are kept. To remove the programs, untick <b>Start with Windows</b> on <b>Settings</b>, end the app and delete the folder; <a href="#files">section 6</a> names the data that stays.</p>
+<div class="note"><b>Close Leo Bodnar's configuration app (mini GPS Clock Configuration) first.</b> It keeps the device open and
+switches GPS messages on and off, which conflicts with <code>lbe-mini-gpsdo-control-cli status</code> and with the Windows app.</div>
+<h3 id="build">Building from the sources</h3>
+<p>The sources of all programs, for Windows and Linux, are in <code>lbe-mini-gpsdo-control-1.1.0-source.zip</code>; <code>build.txt</code> in it has these commands on single lines. The Windows programs share the same protocol code (the core) and use only Windows' own USB HID driver. In an MSYS2 MINGW64 shell, in the folders <code>cli</code> and <code>gui</code>:</p>
 <pre>cli:  windres lbe-mini-gpsdo-control-cli.rc -O coff -o lbe-mini-gpsdo-control-cli-res.o
       gcc -m64 -O2 -Wall -Wextra -o lbe-mini-gpsdo-control-cli.exe
           lbe-mini-gpsdo-control-cli.c ../core/lbe-mini-gpsdo-control-core.c
@@ -89,16 +103,24 @@ gui:  windres lbe-mini-gpsdo-control.rc -O coff -o lbe-mini-gpsdo-control-res.o
           ../plat/plat-win.c lbe-mini-gpsdo-control-res.o
           -lhid -lsetupapi -lws2_32 -lwinhttp -lcomctl32 -lcomdlg32 -lgdi32
           -ldwmapi -luxtheme -lwinspool -static</pre>
-<div class="note"><b>Close Leo Bodnar's configuration app (mini GPS Clock Configuration) first.</b> It keeps the device open and
-switches GPS messages on and off, which conflicts with <code>lbe-mini-gpsdo-control-cli status</code> and with the Windows app.</div>
+<h3 id="new">New since the version before</h3>
+<p>The version before was 1.0.3 (18 December 2026). New are the programs for the Raspberry Pi, the background service with its web app, and <code>tui</code>; the event log, more kinds of alert, still-running messages and reports; fractions of a hertz, periods and other plans; and <code>ready</code>, <code>clock</code>, <code>selftest</code>, <code>survey</code>, saved antenna tests, read-only and the hidden position. Scripts and habits from 1.0.3 meet these differences:</p>
+<ul>
+<li><code>set</code> and <code>load</code> wait up to 30 seconds for the lock and end with exit code 3 if there is none; <code class="n">--no-wait</code> leaves the wait out.</li>
+<li><code>output</code> and <code>drive</code> ask first when they run in a terminal; <code class="n">-y</code> skips the question. The Windows app always asks.</li>
+<li>A fraction of a hertz is no longer rounded: <code>set 1000.5</code> gives 1000.5 Hz.</li>
+<li>The plan search finds plans with a higher GPS reference, for 10 MHz 984.375 kHz instead of 980 kHz. The output frequency is the same. A device keeps its plan until a frequency is written again.</li>
+<li>Webhooks to hosts that begin with <code>ntfy.</code> get plain text instead of JSON.</li>
+<li>The alert actions are on the page <b>Alerts</b> instead of <b>Automation</b>; their settings are kept.</li>
+</ul>
 
 <h2 id="quick">2. Quick start</h2>
-<p>Plug the device in, connect the GPS antenna, and check that the tool can see it:</p>
+<p class="lead">Plug the device in, connect the GPS antenna, and check that the tool can see it:</p>
 <div class="shot"><img src="screenshots/02-list.png" alt="lbe-mini-gpsdo-control-cli list"><div class="cap">Each connected device is listed with its serial number and firmware version.</div></div>
-<p>Show the current settings:</p>
+<p class="lead">Show the current settings:</p>
 <div class="shot"><img src="screenshots/03-info.png" alt="lbe-mini-gpsdo-control-cli info"><div class="cap">Output state, drive strength and the full frequency plan currently stored in the device (here the factory 10 MHz plan).</div></div>
-<p>Then change the frequency, for example to 25 MHz:</p>
-<div class="shot"><img src="screenshots/05-set.png" alt="lbe-mini-gpsdo-control-cli set 25M"><div class="cap"><code>set</code> shows the plan, asks before writing (<code>-y</code> skips the question), reads every setting back to check it was stored, and waits for the PLL to lock.</div></div>
+<p class="lead">Then change the frequency, for example to 25 MHz:</p>
+<div class="shot"><img src="screenshots/05-set.png" alt="lbe-mini-gpsdo-control-cli set 25M"><div class="cap"><code>set</code> shows the plan, asks before writing (<code class="n">-y</code> skips the question), reads every setting back to check it was stored, and waits for the PLL to lock.</div></div>
 
 <h2 id="gui">3. Windows app</h2>
 <p><code>lbe-mini-gpsdo-control.exe</code> is organised into pages, chosen from the menu on the left, and updates several times a second.
@@ -146,15 +168,15 @@ It finds the device by itself. It should reconnect if the cable is unplugged and
 <h3 id="readonly">Read-only and hidden position</h3>
 <p><b>Settings</b>, under <b>Device</b>, has two switches, both off at first:</p>
 <ul>
-<li><b>Read-only</b>: no change of frequency, output, drive or registers can be made from this app. The controls for them are greyed, automatic profiles are not loaded, and a command such as <code>set</code> in the terminal is refused. <b>Calculate</b>, <b>Other plans</b>, <b>Save profile</b> and <b>Blink LED</b> still work. On the command line: <code>--read-only</code>.</li>
-<li><b>Hide the position</b>: for screenshots, screen sharing and demonstrations. Home, the terminal, CSV exports, logs and the NMEA server leave the position out; the Position page and the X-Y plot show metres from the average only. The <a href="#ubx">UBX bridge</a> does not run, because its data contains the position; it starts again when the position is shown again. Text already in the terminal can still contain it: <code>clear</code> removes that. The history file still stores the average position; untick <b>Keep history</b> to prevent that. On the command line: <code>--hide-position</code>.</li>
+<li><b>Read-only</b>: no change of frequency, output, drive or registers can be made from this app. The controls for them are greyed, automatic profiles are not loaded, and a command such as <code>set</code> in the terminal is refused. <b>Calculate</b>, <b>Other plans</b>, <b>Save profile</b> and <b>Blink LED</b> still work. On the command line: <code class="n">--read-only</code>.</li>
+<li><b>Hide the position</b>: for screenshots, screen sharing and demonstrations. Home, the terminal, CSV exports, logs and the NMEA server leave the position out; the Position page and the X-Y plot show metres from the average only. The <a href="#ubx">UBX bridge</a> does not run, because its data contains the position; it starts again when the position is shown again. Text already in the terminal can still contain it: <code>clear</code> removes that. The history file still stores the average position; untick <b>Keep history</b> to prevent that. On the command line: <code class="n">--hide-position</code>.</li>
 </ul>
 
 <h3>Controls</h3>
 <table>
   <tr><th style="width:24%">Area</th><th>What it does</th></tr>
   <tr><td>Device</td><td>Picks the device by serial number when several are connected. <b>Refresh</b> looks for newly plugged-in devices. The product name and firmware version are shown beside it.</td></tr>
-  <tr><td>Output</td><td><b>Output enabled</b> turns the RF output on or off, <b>Drive</b> sets 8&ndash;32 mA, and <b>Blink LED</b> flashes the front LED to identify the unit. Changes of output and drive are asked about first, and both always show what the device reports.</td></tr>
+  <tr><td>Output</td><td><b>Output enabled</b> turns the RF output on or off, <b>Drive</b> sets 8&ndash;32 mA, and <b>Blink LED</b> flashes the front LED to identify the device. Changes of output and drive are asked about first, and both always show what the device reports.</td></tr>
   <tr><td>Frequency plan</td><td>Type a frequency (<code>10M</code>, <code>28.8M</code>, <code>1000.5</code>&hellip;) or a period (<code>100us</code>) and press <b>Calculate</b> or Enter for a preview. Commas between thousands, as in <code>10,000,000</code>, are allowed; a decimal comma such as <code>10,5M</code> is refused, so use a point. <b>Write to device</b> checks the entry, asks first, writes it, compares every setting that is read back, and waits up to 30 seconds for the PLL to lock; the line under the buttons gives the result. <b>Other plans...</b> lists up to 10 plans for the frequency with their GPS reference, dividers and VCO, and writes the one you choose. <i>Running on the device</i> is the plan read back from the device. <b>Factory defaults</b> restores output on, 32 mA and the factory 10 MHz plan (VCO at 6.1 GHz). <b>Save profile</b> and <b>Load profile</b> keep and restore these settings. The <b>Preset</b> buttons fill in a common frequency and preview it without writing. <b>My frequencies</b> are up to six buttons of your own: <b>Edit...</b> gives each a name (24 characters) and a frequency or period; they too only fill in and preview.</td></tr>
   <tr><td>GPS and PLL status</td><td>Green or red indicators for the GPS signal and PLL lock, the signal-loss count, fix type, UTC time, position, the receiver's clock drift and accuracy, and a satellite summary. The lines on readiness and clocks are explained under <a href="#home">Home</a>.</td></tr>
   <tr><td>Satellite chart</td><td>On <b>Satellites</b>: one bar per satellite with its signal strength (C/N0). Green bars are used in the fix; grey ones are only tracked. Tick <b>Colour by network</b> to give each bar its network's colour instead, as on the sky plot: solid when used in the fix, pale with an outline when only tracked. Below the bars, <b>Satellite visibility history</b> shows how many satellites were seen (line) and how many were active, that is used in the fix (filled area), over the chosen <a href="#range">time range</a>. <b>Satellite SNR by constellation</b> shows each network's average signal strength (C/N0) over the same range. In a small window the lower graphs are left out; enlarge the window or the chart.</td></tr>
@@ -162,7 +184,7 @@ It finds the device by itself. It should reconnect if the cable is unplugged and
   <tr><td>Status bar</td><td>Shows the command that is running, and whether a real or a simulated device is in use.</td></tr>
 </table>
 
-<div class="shot app"><img src="screenshots/11-gui-acquiring.png" alt="lbe-mini-gpsdo-control acquiring"><div class="cap">A few seconds after a cold start: the signal is there, but only a 2D fix, and the PLL has not locked yet, so the output is not ready to use. Before the first signal the GPS indicator shows <i>acquiring</i>.</div></div>
+<div class="shot app"><img src="screenshots/11-gui-acquiring.png" alt="lbe-mini-gpsdo-control Home page just after the lock"><div class="cap">One second after the PLL has locked: <i>Settling</i> until it has been locked for 15 minutes, and no figure yet for the computer's clock. Before the first signal the GPS indicator shows <i>acquiring</i>.</div></div>
 <div class="shot app"><img src="screenshots/12-gui-plan.png" alt="lbe-mini-gpsdo-control plan preview"><div class="cap">Calculating 28.8 MHz: the preview appears beside the plan the device is running, and the same calculation is printed in the terminal.</div></div>
 
 <h3>Running in the notification area</h3>
@@ -199,44 +221,44 @@ terminal is both a record of what was changed and a way to learn the command lin
   <tr><td>Enter, Run</td><td>Runs the line.</td></tr>
   <tr><td>Up, Down</td><td>Recall earlier commands.</td></tr>
   <tr><td>Ctrl+C, Stop</td><td>End a running command early, for example <code>status</code>, <code>log</code>, <code>watch</code>, <code>sky</code>, <code>antenna</code> or <code>survey</code>.</td></tr>
-  <tr><td><code>help</code></td><td>Lists the commands. So does any command followed by <code>--help</code>.</td></tr>
+  <tr><td><code>help</code></td><td>Lists the commands. So does any command followed by <code class="n">--help</code>.</td></tr>
   <tr><td><code>clear</code>, Ctrl+L</td><td>Empty the terminal.</td></tr>
 </table>
-<p>A line can be up to 500 characters and 511 bytes; letters outside plain English take two or three bytes each. A longer line is refused with a message and nothing runs. A <code>set</code>, <code>load</code>, <code>output</code> or <code>drive</code> typed without <code>-y</code> asks for confirmation in a dialog box. A typed <code>status</code> or <code>log</code> reads
+<p>A line can be up to 500 characters and 511 bytes; letters outside plain English take two or three bytes each. A longer line is refused with a message and nothing runs. A <code>set</code>, <code>load</code>, <code>output</code> or <code>drive</code> typed without <code class="n">-y</code> asks for confirmation in a dialog box. A typed <code>status</code> or <code>log</code> reads
 the device's GPS data itself, so the status panel, history and the Record button pause until it ends. Beside a <a href="#serve">background service</a> or another program that has the device they go on:</p>
 <div class="shot app"><img src="screenshots/13-gui-terminal.png" alt="lbe-mini-gpsdo-control terminal running status"><div class="cap"><code>status -t 30 --sats</code> in the terminal, coloured like a console: red for faults, green for lock.</div></div>
 
 <h3>Start-up options</h3>
 <table>
   <tr><th style="width:32%">Option</th><th>Meaning</th></tr>
-  <tr><td><code>--sim</code></td><td>Use the simulated device (or set <code>GPSDO_SIM=1</code>).</td></tr>
-  <tr><td><code>--exec "COMMAND"</code></td><td>Run a terminal command at start-up. Can be given several times; the commands run in order.</td></tr>
-  <tr><td><code>--freq F</code></td><td>Fill in the frequency box and calculate its plan.</td></tr>
-  <tr><td><code>--log FILE</code></td><td>Start recording to a CSV file.</td></tr>
-  <tr><td><code>--history</code></td><td>Start on the History page; the same as <code>--page history</code>.</td></tr>
-  <tr><td><code>--range KEY</code></td><td>Time range for this run: <code>5m</code>, <code>15m</code>, <code>1h</code>, <code>6h</code>, <code>24h</code>, <code>7d</code>, <code>30d</code>, <code>90d</code>, <code>1y</code> or <code>5y</code>. The saved one is not changed.</td></tr>
-  <tr><td><code>--history-dir DIR</code></td><td>Keep the history in this folder instead of <code>%LOCALAPPDATA%\lbe-mini-gpsdo-control</code>.</td></tr>
-  <tr><td><code>--demo-history YEARS</code></td><td>With <code>--sim</code>: fill the history with made-up data back this many years (up to 5), to try long ranges.</td></tr>
-  <tr><td><code>--export-csv FILE</code>, <code>--export-pdf FILE</code></td><td>Write the history of the range as CSV or an A4 PDF, from the saved history, then quit. No window, no device.</td></tr>
-  <tr><td><code>--with-position</code></td><td>With <code>--export-csv</code>: add latitude, longitude and altitude.</td></tr>
-  <tr><td><code>--by-network</code></td><td>Colour the satellite bars by network for this run.</td></tr>
-  <tr><td><code>--page NAME</code></td><td>Start on <code>home</code>, <code>dashboard</code>, <code>sky</code>, <code>satellites</code>, <code>history</code>, <code>stability</code>, <code>position</code>, <code>xy</code>, <code>frequency</code>, <code>nmea</code>, <code>automation</code>, <code>alerts</code>, <code>events</code>, <code>ntp</code>, <code>terminal</code>, <code>help</code>, <code>about</code> or <code>settings</code>.</td></tr>
-  <tr><td><code>--collapsed</code></td><td>Start with the menu showing icons only.</td></tr>
-  <tr><td><code>--theme MODE</code></td><td>Theme for this run: <code>system</code>, <code>light</code>, <code>dark</code>, <code>blue</code> or <code>black</code>. The saved theme is not changed.</td></tr>
-  <tr><td><code>--tray</code></td><td>Start in the notification area without showing the window. <b>Start with Windows</b> uses this.</td></tr>
-  <tr><td><code>--mask TEXT</code></td><td>Horizon mask for this run, for example <code>"10, 90-180:35"</code>. The saved mask is not changed.</td></tr>
-  <tr><td><code>--ref TEXT</code></td><td>Reference position for this run, for example <code>"51.47790, -0.00147"</code>. The saved one is not changed.</td></tr>
-  <tr><td><code>--x NAME</code>, <code>--y NAME</code></td><td>X-Y plot axes for this run: <code>time</code>, <code>best</code>, <code>average</code>, <code>used</code>, <code>drift</code>, <code>east</code>, <code>north</code> or <code>alt</code>.</td></tr>
-  <tr><td><code>--plot STYLE</code></td><td>Position page style for this run: <code>heat</code> or <code>dots</code>.</td></tr>
-  <tr><td><code>--nmea PORT</code></td><td>Start the NMEA server for this run.</td></tr>
-  <tr><td><code>--http PORT</code>, <code>--ubx PORT</code></td><td>Start the status server or the UBX bridge for this run, for this PC only.</td></tr>
-  <tr><td><code>--ntp PORT</code></td><td>Start the experimental NTP server for this run, for this PC only, and show its page for this run.</td></tr>
-  <tr><td><code>--heat</code>, <code>--estimate</code></td><td>Sky plot heat map and visibility estimate for this run.</td></tr>
-  <tr><td><code>--window</code></td><td>Also open the starting view in its own window.</td></tr>
+  <tr><td><code class="n">--sim</code></td><td>Use the simulated device (or set <code>GPSDO_SIM=1</code>).</td></tr>
+  <tr><td><code class="n">--exec "COMMAND"</code></td><td>Run a terminal command at start-up. Can be given several times; the commands run in order.</td></tr>
+  <tr><td><code class="n">--freq F</code></td><td>Fill in the frequency box and calculate its plan.</td></tr>
+  <tr><td><code class="n">--log FILE</code></td><td>Start recording to a CSV file.</td></tr>
+  <tr><td><code class="n">--history</code></td><td>Start on the History page; the same as <code class="n">--page history</code>.</td></tr>
+  <tr><td><code class="n">--range KEY</code></td><td>Time range for this run: <code>5m</code>, <code>15m</code>, <code>1h</code>, <code>6h</code>, <code>24h</code>, <code>7d</code>, <code>30d</code>, <code>90d</code>, <code>1y</code> or <code>5y</code>. The saved one is not changed.</td></tr>
+  <tr><td><code class="n">--history-dir DIR</code></td><td>Keep the history in this folder instead of <code>%LOCALAPPDATA%\lbe-mini-gpsdo-control</code>.</td></tr>
+  <tr><td><code>--demo-history YEARS</code></td><td>With <code class="n">--sim</code>: fill the history with made-up data back this many years (up to 5), to try long ranges.</td></tr>
+  <tr><td><code class="n">--export-csv FILE</code>, <code class="n">--export-pdf FILE</code></td><td>Write the history of the range as CSV or an A4 PDF, from the saved history, then quit. No window, no device.</td></tr>
+  <tr><td><code class="n">--with-position</code></td><td>With <code class="n">--export-csv</code>: add latitude, longitude and altitude.</td></tr>
+  <tr><td><code class="n">--by-network</code></td><td>Colour the satellite bars by network for this run.</td></tr>
+  <tr><td><code class="n">--page NAME</code></td><td>Start on <code>home</code>, <code>dashboard</code>, <code>sky</code>, <code>satellites</code>, <code>history</code>, <code>stability</code>, <code>position</code>, <code>xy</code>, <code>frequency</code>, <code>nmea</code>, <code>automation</code>, <code>alerts</code>, <code>events</code>, <code>ntp</code>, <code>terminal</code>, <code>help</code>, <code>about</code> or <code>settings</code>.</td></tr>
+  <tr><td><code class="n">--collapsed</code></td><td>Start with the menu showing icons only.</td></tr>
+  <tr><td><code class="n">--theme MODE</code></td><td>Theme for this run: <code>system</code>, <code>light</code>, <code>dark</code>, <code>blue</code> or <code>black</code>. The saved theme is not changed.</td></tr>
+  <tr><td><code class="n">--tray</code></td><td>Start in the notification area without showing the window. <b>Start with Windows</b> uses this.</td></tr>
+  <tr><td><code class="n">--mask TEXT</code></td><td>Horizon mask for this run, for example <code class="n">"10, 90-180:35"</code>. The saved mask is not changed.</td></tr>
+  <tr><td><code class="n">--ref TEXT</code></td><td>Reference position for this run, for example <code>"51.47790, -0.00147"</code>. The saved one is not changed.</td></tr>
+  <tr><td><code class="n">--x NAME</code>, <code class="n">--y NAME</code></td><td>X-Y plot axes for this run: <code>time</code>, <code>best</code>, <code>average</code>, <code>used</code>, <code>drift</code>, <code>east</code>, <code>north</code> or <code>alt</code>.</td></tr>
+  <tr><td><code class="n">--plot STYLE</code></td><td>Position page style for this run: <code>heat</code> or <code>dots</code>.</td></tr>
+  <tr><td><code class="n">--nmea PORT</code></td><td>Start the NMEA server for this run.</td></tr>
+  <tr><td><code class="n">--http PORT</code>, <code class="n">--ubx PORT</code></td><td>Start the status server or the UBX bridge for this run, for this PC only.</td></tr>
+  <tr><td><code class="n">--ntp PORT</code></td><td>Start the experimental NTP server for this run, for this PC only, and show its page for this run.</td></tr>
+  <tr><td><code class="n">--heat</code>, <code class="n">--estimate</code></td><td>Sky plot heat map and visibility estimate for this run.</td></tr>
+  <tr><td><code class="n">--window</code></td><td>Also open the starting view in its own window.</td></tr>
 </table>
 <pre>lbe-mini-gpsdo-control --sim --freq 25M --exec "status -t 5 --sats"</pre>
-<p>An unknown option, an option without its value, an unknown value for <code>--range</code>, <code>--page</code>, <code>--theme</code>, <code>--x</code>, <code>--y</code> or <code>--plot</code>, a <code>--demo-history</code> that is not a number above 0, or more than 16 <code>--exec</code> is shown in a message box and the app ends with exit code 2. With <code>--export-csv</code> or <code>--export-pdf</code> there is no box: the message goes to the error output, if there is one, and no file is written.</p>
-<p>File and folder names may use any letters, for example in <code>--export-csv</code>, <code>--log</code> or <b>Save profile</b> (Windows 10 version 1903 or later).</p>
+<p>An unknown option, an option without its value, an unknown value for <code class="n">--range</code>, <code class="n">--page</code>, <code class="n">--theme</code>, <code class="n">--x</code>, <code class="n">--y</code> or <code class="n">--plot</code>, a <code class="n">--demo-history</code> that is not a number above 0, or more than 16 <code class="n">--exec</code> is shown in a message box and the app ends with exit code 2. With <code class="n">--export-csv</code> or <code class="n">--export-pdf</code> there is no box: the message goes to the error output, if there is one, and no file is written.</p>
+<p>File and folder names may use any letters, for example in <code class="n">--export-csv</code>, <code class="n">--log</code> or <b>Save profile</b> (Windows 10 version 1903 or later).</p>
 
 <h3 id="auto">Automation</h3>
 <p>The <b>Automation</b> page gathers what runs by itself:</p>
@@ -245,7 +267,7 @@ the device's GPS data itself, so the status panel, history and the Record button
 <li><b>UBX bridge for u-center and PyGPSClient</b>: see <a href="#ubx">UBX bridge</a>.</li>
 <li><b>Automatic profiles</b>: <b>When device ... connects, load ...</b> loads a profile each time that device is connected or reconnected (leave the serial empty for any device), and at once when you tick it while the device is connected; <b>Every day at HH:MM load ...</b> loads one once a day at that local time. If the PC was asleep or the device unplugged at that time, it loads as soon as the device is back, the same day; it does not load when the app is started after that time. With <b>Read-only</b> on, or while a <a href="#serve">background service</a> or another program has the device, no profile is loaded. Both use profiles made with <b>Save profile</b>, apply them without asking, and work only while the app is running.</li>
 </ul>
-<p>Every setting on the page is remembered, and the servers start again with the app. Alert actions, which were here up to version 1.0.3, are on the <a href="#alertpage">Alerts</a> page; their settings are kept.</p>
+<p>Every setting on the page is remembered, and the servers start again with the app. Alert actions are on the <a href="#alertpage">Alerts</a> page.</p>
 <div class="shot app"><img src="screenshots/43-gui-automation.png" alt="Automation page"><div class="cap">The Automation page with the status server and the UBX bridge on, and one program connected to the bridge.</div></div>
 
 <h3 id="alertpage">Alerts</h3>
@@ -266,42 +288,42 @@ the device's GPS data itself, so the status panel, history and the Record button
 <h3 id="events">Events</h3>
 <p>The <b>Events</b> page shows the newest 500 lines of the event log, newest first: start and stop of the app or service, the device connected and disconnected, losses and recoveries of signal, fix and lock, alerts, and every change of frequency, drive, output and registers. <b>Source</b> is <i>app</i>, <i>service</i> or <i>command</i>. The page updates itself. <b>Export...</b> saves the whole log as CSV, and <b>Open folder</b> shows where it is kept. The log is always on and never contains the position or a web address.</p>
 <div class="shot app"><img src="screenshots/47-gui-events.png" alt="Events page"><div class="cap">The Events page after a change of frequency and drive and an 8-second loss of signal.</div></div>
-<p>The service on Linux also records the computer's own power: <i>power was off from about 18:31 to 18:33 UTC</i> after a start without an orderly stop, and on a Raspberry Pi <i>supply voltage too low</i>. The time is the minute in which the service was last running.</p>
-<p>On the command line, <code>events</code> prints the newest 20. The log is <code>events.csv</code> in the <a href="#files">data folder</a>, with the columns <code>utc</code>, <code>source</code>, <code>kind</code> and <code>text</code>; above 4&nbsp;MB it is renamed <code>events-1.csv</code>, replacing an older one, and a new file is begun.</p>
+<p id="power">The service on Linux also records the computer's own power: <i>power was off from about 18:31 to 18:33 UTC</i> after a start without an orderly stop, and on a Raspberry Pi <i>supply voltage too low</i>. The time is the minute in which the service was last running.</p>
+<p>On the command line, <code>events</code> prints the newest 20. The log is <code>events.csv</code> in the <a href="#files">data folder</a>, with the columns <code>utc</code>, <code>source</code>, <code>kind</code> and <code>text</code>; above 4&nbsp;MB it is renamed <code class="n">events-1.csv</code>, replacing an older one, and a new file is begun.</p>
 <h3>Help and About</h3>
 <p>The <b>Help</b> page says what each page does, and has buttons for this guide and the command list.</p>
 <div class="shot app"><img src="screenshots/34-gui-help.png" alt="Help page"><div class="cap">The Help page.</div></div>
-<p>The <b>About</b> page shows the version, credits, license and privacy notes. Scroll down for the website and license buttons, <b>Copy diagnostics</b> and <b>Self-test</b>.</p>
+<p>The <b>About</b> page shows the version and its release date, credits, license and privacy notes. Scroll down for <b>Visit website</b>, which opens the page with the downloads, the license button, <b>Copy diagnostics</b> and <b>Self-test</b>.</p>
 <p><b>Copy diagnostics</b> puts a short report on the clipboard for a bug report or a question: the app and Windows versions, the device, its firmware and the plan it runs, the GPS and PLL state, which servers and alert actions are on, the history kept, and the last 10 alerts. It never includes the position. Paste it into an email or a forum post and read it first; it shows the device's serial number. <code>lbe-mini-gpsdo-control-cli diag</code> prints the first part of it: the versions, the device, its state and the plan.</p>
 <p><b>Self-test</b> runs the checks of <a href="#selftest"><code>selftest</code></a> in about 20 seconds and shows the result with <b>Copy</b> and <b>Save...</b>. It changes nothing on the device and does not show the position.</p>
 <div class="shot app"><img src="screenshots/33-gui-about.png" alt="About page"><div class="cap">The About page.</div></div>
 
 <h2 id="cmds">4. Command reference</h2>
-<p>Running <code>lbe-mini-gpsdo-control-cli</code> with no arguments, or with <code>--help</code>, prints a summary of all commands and options. FREQ is a frequency or a period; SEC is a number of seconds, and <code>-t 0</code> runs until Ctrl+C.</p>
+<p>Running <code>lbe-mini-gpsdo-control-cli</code> with no arguments, or with <code class="n">--help</code>, prints a summary of all commands and options. FREQ is a frequency or a period; SEC is a number of seconds, and <code class="n">-t 0</code> runs until Ctrl+C.</p>
 
 <h3>Status and recording</h3>
 <table>
   <tr><th style="width:38%">Command</th><th>What it does</th></tr>
   <tr><td><code>list</code></td><td>Lists connected devices. Does not open them.</td></tr>
   <tr><td><code>info</code></td><td>Shows output on/off, drive strength and the stored frequency plan.</td></tr>
-  <tr><td><code>status [-t SEC] [--sats]</code></td><td>Live GPS and PLL status, once per second. Runs 10 s by default. <code>--sats</code> adds a satellite line.</td></tr>
-  <tr><td><code>ready [--after MIN] [--wait] [-t SEC]</code></td><td>Has the PLL been locked long enough (15 minutes unless <code>--after</code> says otherwise)? See <a href="#ready">Ready and clock</a>.</td></tr>
-  <tr><td><code>log [-t SEC] [-i SEC] [-o FILE]</code></td><td>Records the status to a CSV file every <code>-i</code> seconds (default 1). Runs until Ctrl+C unless <code>-t</code> is given. See section 6.</td></tr>
-  <tr><td><code>watch [-t SEC]</code></td><td>Reports lost GPS signal, fix or PLL lock. Runs until Ctrl+C unless <code>-t</code> is given. <code>log</code> and <code>watch</code> take the options for <a href="#alerts">alerts</a> and <a href="#actions">alert actions</a>.</td></tr>
-  <tr><td><code>events [-n N] [--since YYYY-MM-DD] [-o FILE] [-y]</code></td><td>The event log: the newest 20 lines, the newest N, or all since a date (UTC). <code>-o</code> writes them to a CSV file and <code>-y</code> replaces an existing one. Needs no device.</td></tr>
+  <tr><td><code>status [-t SEC] [--sats]</code></td><td>Live GPS and PLL status, once per second. Runs 10 s by default. <code class="n">--sats</code> adds a satellite line.</td></tr>
+  <tr><td><code>ready [--after MIN] [--wait] [-t SEC]</code></td><td>Has the PLL been locked long enough (15 minutes unless <code class="n">--after</code> says otherwise)? See <a href="#ready">Ready and clock</a>.</td></tr>
+  <tr><td><code>log [-t SEC] [-i SEC] [-o FILE]</code></td><td>Records the status to a CSV file every <code class="n">-i</code> seconds (default 1). Runs until Ctrl+C unless <code class="n">-t</code> is given. See section 6.</td></tr>
+  <tr><td><code class="n">watch [-t SEC]</code></td><td>Reports lost GPS signal, fix or PLL lock. Runs until Ctrl+C unless <code class="n">-t</code> is given. <code>log</code> and <code>watch</code> take the options for <a href="#alerts">alerts</a> and <a href="#actions">alert actions</a>.</td></tr>
+  <tr><td><code>events [-n N] [--since YYYY-MM-DD] [-o FILE] [-y]</code></td><td>The event log: the newest 20 lines, the newest N, or all since a date (UTC). <code class="n">-o</code> writes them to a CSV file and <code class="n">-y</code> replaces an existing one. Needs no device.</td></tr>
   <tr><td><code>report FILE</code></td><td>Reliability and Allan deviation from a log file made by <code>log</code>. Needs no device.</td></tr>
-  <tr><td><code>report --period week|month [--previous] [--history DIR]</code></td><td>Availability, losses, satellites and signal of this or the previous week or month, from the long-term history. Needs no device. See <a href="#reports">Reports</a>.</td></tr>
+  <tr><td><code>report --period week|month [--previous] [--history DIR]</code></td><td>Availability, losses, satellites and signal of this or the previous week or month, from the long-term history; with <code class="n">-s SERIAL</code> of that device. Needs no device. See <a href="#reports">Reports</a>.</td></tr>
   <tr><td><code>diag</code></td><td>Details for a bug report, without the position.</td></tr>
-  <tr><td><code>tui [-t SEC]</code></td><td>Full-screen dashboard with a command line, for a terminal or SSH. See <a href="#serve">Background service and tui</a>.</td></tr>
+  <tr><td><code class="n">tui [-t SEC]</code></td><td>Full-screen dashboard with a command line, for a terminal or SSH. See <a href="#serve">Background service and tui</a>.</td></tr>
 </table>
 
 <h3>Tests and measurements</h3>
 <table>
   <tr><th style="width:38%">Command</th><th>What it does</th></tr>
   <tr><td><code>selftest [-t SEC] [-o FILE]</code></td><td>Checks device, reception and this computer without changing anything (20 s). See <a href="#selftest">Self-test</a>.</td></tr>
-  <tr><td><code>sky [-t SEC]</code></td><td>Draws a text sky plot and lists each satellite's elevation, azimuth and signal.</td></tr>
-  <tr><td><code>antenna [-t SEC] [--name TEXT]</code><br><code>antenna --list</code>, <code>antenna --delete N</code></td><td>Averages signal strength to compare antenna positions (default 60 s). <code>--name</code> saves the result; <code>--list</code> shows the saved ones, best first; <code>--delete</code> removes one by its number. See <a href="#antenna">Antenna placement</a>.</td></tr>
-  <tr><td><code>survey [-t SEC]</code></td><td>Average position over a long time (two days unless <code>-t</code> is given, at least 60 s). See <a href="#survey">Position survey</a>.</td></tr>
+  <tr><td><code class="n">sky [-t SEC]</code></td><td>Draws a text sky plot and lists each satellite's elevation, azimuth and signal.</td></tr>
+  <tr><td><code>antenna [-t SEC] [--name TEXT]</code><br><code class="n">antenna --list</code>, <code class="n">antenna --delete N</code></td><td>Averages signal strength to compare antenna positions (default 60 s). <code class="n">--name</code> saves the result; <code class="n">--list</code> shows the saved ones, best first; <code class="n">--delete</code> removes one by its number. See <a href="#antenna">Antenna placement</a>.</td></tr>
+  <tr><td><code class="n">survey [-t SEC]</code></td><td>Average position over a long time (two days unless <code class="n">-t</code> is given, at least 60 s). See <a href="#survey">Position survey</a>.</td></tr>
   <tr><td><code>clock [-t SEC] [--delay MS]</code></td><td>This computer's clock against GPS time (20 s). Sets nothing. See <a href="#ready">Ready and clock</a>.</td></tr>
   <tr><td><code>measure-delay [-t SEC] [--server HOST]...</code></td><td>How late GPS time arrives over USB, against time servers you name (600 s). Changes nothing. See <a href="#delay">USB delay</a>.</td></tr>
 </table>
@@ -311,46 +333,47 @@ the device's GPS data itself, so the status panel, history and the Record button
   <tr><th style="width:38%">Command</th><th>What it does</th></tr>
   <tr><td><code>presets</code></td><td>Lists frequency presets; their names work with <code>plan</code>, <code>plans</code> and <code>set</code>.</td></tr>
   <tr><td><code>plan FREQ [--plan N]</code></td><td>Calculates a frequency plan and prints it. Writes nothing and works without a device.</td></tr>
-  <tr><td><code>plans FREQ [-n COUNT]</code></td><td>Lists the best plans for a frequency (5, or 1 to 20 with <code>-n</code>) and says which one the device uses.</td></tr>
-  <tr><td><code>set FREQ [-y] [--plan N] [--no-wait]</code></td><td>Calculates a plan, asks for confirmation (skip with <code>-y</code>), writes it, verifies the read-back and waits up to 30 s for the PLL to lock. <code>--plan N</code> takes plan N of <code>plans</code>; <code>--no-wait</code> leaves the wait out.</td></tr>
-  <tr><td><code>save FILE [-y]</code></td><td>Saves the device's frequency plan, drive and output state to a profile file.</td></tr>
+  <tr><td><code>plans FREQ [-n COUNT]</code></td><td>Lists the best plans for a frequency (5, or 1 to 20 with <code class="n">-n</code>) and says which one the device uses.</td></tr>
+  <tr><td><code>set FREQ [-y] [--plan N] [--no-wait]</code></td><td>Calculates a plan, asks for confirmation (skip with <code class="n">-y</code>), writes it, verifies the read-back and waits up to 30 s for the PLL to lock. <code class="n">--plan N</code> takes plan N of <code>plans</code>; <code class="n">--no-wait</code> leaves the wait out.</td></tr>
+  <tr><td><code class="n">save FILE [-y]</code></td><td>Saves the device's frequency plan, drive and output state to a profile file.</td></tr>
   <tr><td><code>load FILE [-y] [--no-wait]</code></td><td>Applies a profile, then reads it back, verifies it, says what it applied and, after a new plan, waits for the lock as <code>set</code> does.</td></tr>
-  <tr><td><code>output on|off [-y]</code></td><td>Turns the RF output on or off. In a terminal it asks first; a script is not asked.</td></tr>
+  <tr><td><code class="n">output on|off [-y]</code></td><td>Turns the RF output on or off. In a terminal it asks first; a script is not asked.</td></tr>
   <tr><td><code>drive 8|16|24|32 [-y]</code></td><td>Output drive strength in mA; asks as <code>output</code> does. Leo Bodnar publishes +6.4, +9.0, +9.9 and +10.3 dBm for 8, 16, 24 and 32 mA, measured at 10 MHz; other frequencies will differ.</td></tr>
-  <tr><td><code>blink on|off</code></td><td>Flashes the front LED so you can tell which unit is which.</td></tr>
+  <tr><td><code>blink on|off</code></td><td>Flashes the front LED so you can tell which device is which.</td></tr>
   <tr><td><code>reg ADDR VALUE --force</code></td><td>Writes one raw register in the clock chip and prints what it wrote. Address and value are 0 to 255, in decimal or in hex with <code>0x</code> (<code>010</code> is ten, not octal). For experts only; a wrong value can unlock the PLL until the next <code>set</code>.</td></tr>
 </table>
 
 <h3>Servers and service</h3>
 <table>
   <tr><th style="width:38%">Command</th><th>What it does</th></tr>
-  <tr><td><code>nmea [-t SEC] [-p PORT]</code></td><td>Serves NMEA 0183 over TCP (port 10110). <code>--lan</code> allows other computers; <code>--sentences RMC,GGA,...</code>, <code>--talker auto|gp|gn</code> and <code>--position exact|rounded|none</code> work as on the app's page; <code>--print</code> also shows the sentences.</td></tr>
-  <tr><td><code>http [-t SEC] [-p PORT]</code></td><td>Status over HTTP (port 10111): a web page at <code>/</code>, <code>/status</code> as JSON, <code>/metrics</code> for Prometheus. <code>--lan</code> allows other computers. See <a href="#http">Status server</a>.</td></tr>
-  <tr><td><code>ubx [-t SEC] [-p PORT]</code></td><td>Passes the receiver's UBX messages on over TCP (port 10112) for u-center or PyGPSClient. Read-only. <code>--lan</code> allows other computers.</td></tr>
-  <tr><td><code>ntp [-t SEC] [-p PORT]</code></td><td>Serves GPS time over NTP (port 123). <code>--lan</code> allows other computers; <code>--delay MS</code> adds a correction.</td></tr>
+  <tr><td><code>nmea [-t SEC] [-p PORT]</code></td><td>Serves NMEA 0183 over TCP (port 10110). <code class="n">--lan</code> allows other computers; <code>--sentences RMC,GGA,...</code>, <code>--talker auto|gp|gn</code> and <code>--position exact|rounded|none</code> work as on the app's page; <code class="n">--print</code> also shows the sentences.</td></tr>
+  <tr><td><code>http [-t SEC] [-p PORT]</code></td><td>Status over HTTP (port 10111): a web page at <code>/</code>, <code>/status</code> as JSON, <code>/metrics</code> for Prometheus. <code class="n">--lan</code> allows other computers. See <a href="#http">Status server</a>.</td></tr>
+  <tr><td><code>ubx [-t SEC] [-p PORT]</code></td><td>Passes the receiver's UBX messages on over TCP (port 10112) for u-center or PyGPSClient. Read-only. <code class="n">--lan</code> allows other computers.</td></tr>
+  <tr><td><code>ntp [-t SEC] [-p PORT]</code></td><td>Serves GPS time over NTP (port 123). <code class="n">--lan</code> allows other computers; <code class="n">--delay MS</code> adds a correction.</td></tr>
   <tr><td><code>serve [...]</code></td><td>Keeps the device open for several servers, a log, history, alerts and reports, and for the other commands. See <a href="#serve">Background service and tui</a>.</td></tr>
+  <tr><td><code>web-password [off] [--lan]</code></td><td>Sets the password that the service's web app needs (port 10114). <code class="n">--lan</code> allows other computers; <code>off</code> closes it. See <a href="#pi-web-app">section 11</a>.</td></tr>
   <tr><td><code>chrony-status [--clients]</code></td><td>Linux only: does chrony run and use this device, and if not, why. See <a href="#pi-chrony">section 11</a>.</td></tr>
 </table>
-<p>Any command followed by <code>--help</code> prints the summary. Commands, options and values are checked before the device is opened: a mistyped command or option, an option the command does not take (such as <code>watch -o</code>), a missing or extra word, or a value such as <code>-t abc</code> or <code>drive 8abc</code> is refused with a message.</p>
+<p>Any command followed by <code class="n">--help</code> prints the summary. Commands, options and values are checked before the device is opened: a mistyped command or option, an option the command does not take (such as <code class="n">watch -o</code>), a missing or extra word, or a value such as <code class="n">-t abc</code> or <code>drive 8abc</code> is refused with a message.</p>
 
 <h3>Global options</h3>
 <table>
   <tr><th style="width:32%">Option</th><th>Meaning</th></tr>
-  <tr><td><code>-s SERIAL</code></td><td>Choose a device by serial number when several are connected. It can go before or after the command.</td></tr>
-  <tr><td><code>--sim</code></td><td>Use the simulated device (see section 8). It works anywhere on the line. Setting the environment variable <code>GPSDO_SIM=1</code> does the same.</td></tr>
-  <tr><td><code>--read-only</code></td><td>Refuses every change of frequency, output, drive and registers. Reading and <code>blink</code> stay possible.</td></tr>
-  <tr><td><code>--hide-position</code></td><td>Leaves the position out of everything the command shows, writes or sends. <code>ubx</code> does not run with it.</td></tr>
-  <tr><td><code>--direct</code></td><td>Opens the device in this program even when a service, the app or <code>tui</code> has it. Two programs on one device can disturb each other.</td></tr>
-  <tr><td><code>--version</code></td><td>Prints the version number. The Windows app shows it in its title bar and at the top of its terminal.</td></tr>
+  <tr><td><code class="n">-s SERIAL</code></td><td>Choose a device by serial number when several are connected. It can go before or after the command. When a service has another device, the command opens the named one itself.</td></tr>
+  <tr><td><code class="n">--sim</code></td><td>Use the simulated device (see section 8). It works anywhere on the line. Setting the environment variable <code>GPSDO_SIM=1</code> does the same.</td></tr>
+  <tr><td><code class="n">--read-only</code></td><td>Refuses every change of frequency, output, drive and registers. Reading and <code>blink</code> stay possible.</td></tr>
+  <tr><td><code class="n">--hide-position</code></td><td>Leaves the position out of everything the command shows, writes or sends. <code>ubx</code> does not run with it.</td></tr>
+  <tr><td><code class="n">--direct</code></td><td>Opens the device in this program even when a service, the app or <code>tui</code> has it. Two programs on one device can disturb each other.</td></tr>
+  <tr><td><code class="n">--version</code></td><td>Prints the version number. The Windows app shows it in its title bar and at the top of its terminal.</td></tr>
 </table>
 
 <h3>Exit codes</h3>
 <table>
   <tr><th style="width:32%">Code</th><th>Meaning</th></tr>
   <tr><td>0</td><td>Done.</td></tr>
-  <tr><td>1</td><td>It failed, for example no device with that serial number, a log file for <code>report</code> that cannot be opened, a profile for <code>load</code> that cannot be read or is not understood, a setting that reads back differently, a question answered with no, or a change refused by <code>--read-only</code>. <code>chrony-status</code>: chrony could not be asked.</td></tr>
+  <tr><td>1</td><td>It failed, for example no device with that serial number, several devices and no <code class="n">-s</code>, a log file for <code>report</code> that cannot be opened, a profile for <code>load</code> that cannot be read or is not understood, a setting that reads back differently, a question answered with no, or a change refused by <code class="n">--read-only</code>. <code class="n">chrony-status</code>: chrony could not be asked.</td></tr>
   <tr><td>2</td><td>The command line is wrong: an unknown command or option, an option the command does not take, a missing or extra word, or a bad value. Nothing was sent to the device. Running the program with no arguments prints the summary and also ends with 2.</td></tr>
-  <tr><td>3</td><td>The command ran, with a bad result: <code>watch</code> saw an alert, or a condition that was never good while it watched; <code>set</code> or <code>load</code> wrote and verified the settings, but the PLL did not lock within 30 seconds; <code>selftest</code> has a failed check; <code>chrony-status</code>: chrony does not use the device.</td></tr>
+  <tr><td>3</td><td>The command ran, with a bad result: <code>watch</code> saw an alert, or a condition that was never good while it watched; <code>set</code> or <code>load</code> wrote and verified the settings, but the PLL did not lock within 30 seconds; <code>selftest</code> has a failed check; <code class="n">chrony-status</code>: chrony does not use the device.</td></tr>
   <tr><td>4</td><td><code>ready</code>: not ready yet.</td></tr>
 </table>
 <p>The command-line program stops when its output is closed, for example when <code>| more</code> or <code>| Select-Object -First 2</code> has what it wants. This includes <code>http</code>, <code>ubx</code> and <code>nmea</code>, which print nothing more once they have started. With no output at all, for example when started from a scheduled task, it keeps running.</p>
@@ -364,28 +387,28 @@ If no plan makes the value exactly, the closest value found is offered, with its
 <div class="shot"><img src="screenshots/04-plan.png" alt="lbe-mini-gpsdo-control-cli plan 28.8M"><div class="cap"><code>plan</code> is a dry run, useful for checking a frequency before writing it (28.8 MHz is the RTL-SDR reference).</div></div>
 
 <h4>Other plans</h4>
-<p>Most frequencies have several plans, with a different GPS reference and VCO frequency. <code>plan</code> and <code>set</code> use the first one, which has the highest GPS reference; <code>plans</code> lists the best ones, and <code>set 10M --plan 3</code> writes number 3. In the app use <b>Other plans...</b>. All plans in the list make the same output frequency. Spurious signals and noise can differ between them; whether they do, and by how much, has not been measured, so compare them on your own spectrum analyser.</p>
+<p>Most frequencies have several plans, with a different GPS reference and VCO frequency. <code>plan</code> and <code>set</code> use the first one, which has the highest GPS reference; <code>plans</code> lists the best ones, and <code class="n">set 10M --plan 3</code> writes number 3. In the app use <b>Other plans...</b>. All plans in the list make the same output frequency. Spurious signals and noise can differ between them; whether they do, and by how much, has not been measured, so compare them on your own spectrum analyser.</p>
 <div class="shot"><img src="screenshots/48-plans.png" alt="lbe-mini-gpsdo-control-cli plans 10M, plan 1000.5 and plan 100us"><div class="cap">The five best plans for 10 MHz (the factory plan is not among them), a frequency with a fraction, and a period.</div></div>
 
 <h3>Output controls</h3>
-<div class="shot"><img src="screenshots/08-controls.png" alt="drive, output, blink"><div class="cap"><code>output</code> reads the state back and prints <code>Output off, verified.</code>; <code>blink</code> prints a reminder to look at the unit, because the device does not report it. <code>info</code> shows the full state.</div></div>
+<div class="shot"><img src="screenshots/08-controls.png" alt="drive, output, blink"><div class="cap"><code>output</code> reads the state back and prints <code>Output off, verified.</code>; <code>blink</code> prints a reminder to look at the device, because the device does not report it. <code>info</code> shows the full state.</div></div>
 
 <h3 id="antenna">Presets and antenna placement</h3>
 <p>Presets cover a 10 MHz or 1 MHz lab reference and a 28.8 MHz RTL-SDR reference, uses named on Leo Bodnar's product page.
 The 22.5792 MHz and 24.576 MHz audio and 27 MHz video values are common standard rates added by <code>lbe-mini-gpsdo-control-cli</code>; check what your equipment needs.</p>
 <p><code>antenna</code>, or <b>Antenna test</b> on the app's <b>Satellites</b> page, averages the four strongest signals and the number of satellites used. Higher is better.
 Wait for PLL lock, test, move the antenna and test again.</p>
-<p>Give each test a name (up to 40 characters) to save and compare it: <code>--name</code> on the command line, or <b>Name</b> in the app; without a name the result is only shown. The command lists each saved test with its difference to the newest, the app with its difference to the best. Tests are kept in <code>antenna.csv</code> in the <a href="#files">data folder</a>. The satellites in view change over the hours, so compare tests made soon after each other. In the app, <b>Length</b> is 10 to 3600 seconds, and <b>Delete</b> removes the chosen test.</p>
+<p>Give each test a name (up to 40 characters) to save and compare it: <code class="n">--name</code> on the command line, or <b>Name</b> in the app; without a name the result is only shown. The command lists each saved test with its difference to the newest, the app with its difference to the best. Tests are kept in <code>antenna.csv</code> in the <a href="#files">data folder</a>. The satellites in view change over the hours, so compare tests made soon after each other. In the app, <b>Length</b> is 10 to 3600 seconds, and <b>Delete</b> removes the chosen test.</p>
 <div class="shot"><img src="screenshots/22-antenna.png" alt="lbe-mini-gpsdo-control-cli presets and antenna"><div class="cap">The preset list, an antenna test and the saved tests; the two earlier ones are made up. The simulator starts cold at each command, so the average is lower than after a lock.</div></div>
 <div class="shot app"><img src="screenshots/21-gui-antenna.png" alt="lbe-mini-gpsdo-control antenna test"><div class="cap">A test on the Satellites page, compared with two made-up earlier ones.</div></div>
 
 <h3 id="ready">Ready and clock</h3>
-<p><code>ready</code> answers whether the reference can be used now: exit code 0 when the PLL has been locked for 15 minutes without a break, 4 when not yet. <code>--after MIN</code> sets another time (1 to 1440), and <code>--wait</code> waits until it is ready. A <a href="#serve">background service</a> or the app that has the device knows since when it is locked. Without one the command counts from its own start, so give it <code>--wait</code> then. It is a rule of time, not a measurement of the output.</p>
-<p><code>clock</code> compares this computer's clock with GPS time; it needs about 10 seconds of valid time. The time over USB arrives late, so the computer looks that much too far ahead. <code>--delay MS</code> takes a <a href="#delay">measured delay</a> out. The command does not set the clock.</p>
+<p><code>ready</code> answers whether the reference can be used now: exit code 0 when the PLL has been locked for 15 minutes without a break, 4 when not yet. <code class="n">--after MIN</code> sets another time (1 to 1440), and <code class="n">--wait</code> waits until it is ready. A <a href="#serve">background service</a> or the app that has the device knows since when it is locked. Without one the command counts from its own start, so give it <code class="n">--wait</code> then. It is a rule of time, not a measurement of the output.</p>
+<p><code>clock</code> compares this computer's clock with GPS time; it needs about 10 seconds of valid time. The time over USB arrives late, so the computer looks that much too far ahead. <code class="n">--delay MS</code> takes a <a href="#delay">measured delay</a> out. The command does not set the clock.</p>
 <div class="shot"><img src="screenshots/51-ready-clock.png" alt="lbe-mini-gpsdo-control-cli ready and clock"><div class="cap"><code>ready</code> and <code>clock</code> with the simulator.</div></div>
 
 <h3 id="selftest">Self-test</h3>
-<p><code>selftest</code> goes through 14 checks and prints one line for each: <code>PASS</code>, <code>WARN</code>, <code>FAIL</code> or <code>SKIP</code> (could not be checked). It reads the settings, watches the device for 20 seconds (<code>-t</code>, 5 to 3600) and looks at the computer; it changes nothing and prints no position. The report contains the serial number. The exit code is 3 when a check failed. <code>-o FILE</code> also writes the result to a file. Started right after the device was plugged in, GPS checks can fail only because reception takes time: run it again after a few minutes.</p>
+<p><code>selftest</code> goes through 14 checks and prints one line for each: <code>PASS</code>, <code>WARN</code>, <code>FAIL</code> or <code>SKIP</code> (could not be checked). It reads the settings, watches the device for 20 seconds (<code class="n">-t</code>, 5 to 3600) and looks at the computer; it changes nothing and prints no position. The report contains the serial number. The exit code is 3 when a check failed. <code class="n">-o FILE</code> also writes the result to a file. Started right after the device was plugged in, GPS checks can fail only because reception takes time: run it again after a few minutes.</p>
 <div class="shot"><img src="screenshots/49-selftest.png" alt="lbe-mini-gpsdo-control-cli selftest"><div class="cap">A self-test with the simulator.</div></div>
 
 <h3>Sky plot</h3>
@@ -394,7 +417,7 @@ The colour shows the satellite network: GPS green, GLONASS blue, Galileo purple,
 A solid dot is used in the fix, a ringed one is tracked but not used, and a thin outline has no signal.
 In the app, open <b>Sky plot</b>; on the command line use <code>sky</code>.
 If satellites are missing or weak on one side, something there may be blocking the antenna.</p>
-<div class="shot app"><img src="screenshots/23-gui-sky.png" alt="lbe-mini-gpsdo-control sky plot"><div class="cap">The sky plot after 45 seconds with the simulator's satellites speeded up, with a mask of <code>10, 90-170:38</code> and <b>Heat map</b> and <b>Sky estimate</b> ticked.</div></div>
+<div class="shot app"><img src="screenshots/23-gui-sky.png" alt="lbe-mini-gpsdo-control sky plot"><div class="cap">The sky plot after 45 seconds with the simulator's satellites speeded up, with a mask of <code class="n">10, 90-170:38</code> and <b>Heat map</b> and <b>Sky estimate</b> ticked.</div></div>
 <h4>Trails and signal strength</h4>
 <p>Each satellite leaves a trail showing where it has been in the last three hours. The trail's colour is the signal strength
 there: no signal (grey), under 25, 25 to 34, 35 to 41, and 42 dBHz and over. In the light theme stronger is darker; in the dark
@@ -405,8 +428,8 @@ While <b>Keep history</b> is on, trails and heat map are saved in <code>sky.bin<
 <table>
   <tr><th style="width:32%">Mask</th><th>Meaning</th></tr>
   <tr><td><code>10</code></td><td>Nothing below 10 degrees elevation, in any direction.</td></tr>
-  <tr><td><code>90-180:35</code></td><td>From azimuth 90 (east) clockwise to 180 (south), nothing below 35 degrees.</td></tr>
-  <tr><td><code>10, 300-20:25</code></td><td>Both: 10 all round, and 25 in a sector that passes through north.</td></tr>
+  <tr><td><code class="n">90-180:35</code></td><td>From azimuth 90 (east) clockwise to 180 (south), nothing below 35 degrees.</td></tr>
+  <tr><td><code class="n">10, 300-20:25</code></td><td>Both: 10 all round, and 25 in a sector that passes through north.</td></tr>
 </table>
 <p>The masked sky is shaded, satellites behind it get a dotted ring, and the key says how many of them the receiver is using.
 To find your mask, leave the trails running for a few hours and mask the directions where they show weak or no signal.
@@ -496,7 +519,7 @@ lbe-mini-gpsdo-control-cli nmea --sentences RMC,GGA,ZDA --talker gp --position r
 </table>
 <p><b>Privacy:</b> the data includes your position unless <b>Position</b> leaves it out. The server is reachable only from this PC unless you tick
 <b>Allow other computers</b> or start it with <code>lbe-mini-gpsdo-control-cli nmea --lan</code>; then anyone on your network can read it, without a password.</p>
-<p>The time in these sentences arrives with an unmeasured delay over USB, so do not use it where fractions of a second matter.</p>
+<p>The time in these sentences arrives late over USB, by tens of milliseconds that vary, so do not use it where fractions of a second matter.</p>
 
 <h3 id="http">Status server for monitoring tools and phones</h3>
 <p>Monitoring tools such as Prometheus, Grafana, Home Assistant, Uptime Kuma or a script can read the device's state over HTTP. In the app, open <b>Automation</b> and tick <b>Status server</b>; on the command line, run <code>lbe-mini-gpsdo-control-cli http</code>. The default port is 10111.</p>
@@ -508,10 +531,10 @@ lbe-mini-gpsdo-control-cli nmea --sentences RMC,GGA,ZDA --talker gp --position r
 </table>
 <pre>curl http://127.0.0.1:10111/status</pre>
 <h4 id="phone">On a phone</h4>
-<p>Tick <b>Allow other computers</b> (or use <code>--lan</code>) and open <code>http://ADDRESS:10111/</code> in the phone's browser, with this computer's address in your network; the phone must be in the same network. The page shows GPS and PLL, ready state, output, holdover, time accuracy, satellites and the last alerts, and refreshes itself every 2 seconds. It is light or dark as the phone is set. It has no controls and no position, and loads nothing from the internet. When the connection breaks, the lights go grey and the page says so. It was tried in a desktop browser at phone width, not on a phone.</p>
+<p>Tick <b>Allow other computers</b> (or use <code class="n">--lan</code>) and open <code>http://ADDRESS:10111/</code> in the phone's browser, with this computer's address in your network; the phone must be in the same network. The page shows GPS and PLL, ready state, output, holdover, time accuracy, satellites and the last alerts, and refreshes itself every 2 seconds. It is light or dark as the phone is set. It has no controls and no position, and loads nothing from the internet. When the connection breaks, the lights go grey and the page says so. It was tried in a desktop browser at phone width, not on a phone.</p>
 <div class="shot phone"><img src="screenshots/52-web-page.png" alt="The web page of the status server at phone width"><div class="cap">The web page of the status server in a narrow browser window.</div></div>
 <p><code>lbe-mini-gpsdo-control-cli http</code> reads the output, drive and frequency again every 5 seconds, so a change made from the app or another command shows up.</p>
-<p>It answers only <code>GET</code> and <code>HEAD</code>, and never includes the position. Unless other computers are allowed, it answers only requests addressed to <code>127.0.0.1</code> or <code>localhost</code> (it listens on IPv4 only), so a web page open in your browser cannot reach it by pointing another web address at this PC (DNS rebinding). An HTTP/1.1 request must name the host once; a malformed request gets <i>400 Bad Request</i>, and one whose headers are longer than 8&nbsp;KB gets <i>431</i>. It has no password: tick <b>Allow other computers</b> (or use <code>--lan</code>) only on a network you trust.</p>
+<p>It answers only <code>GET</code> and <code>HEAD</code>, and never includes the position. Unless other computers are allowed, it answers only requests addressed to <code>127.0.0.1</code> or <code>localhost</code> (it listens on IPv4 only), so a web page open in your browser cannot reach it by pointing another web address at this PC (DNS rebinding). An HTTP/1.1 request must name the host once; a malformed request gets <i>400 Bad Request</i>, and one whose headers are longer than 8&nbsp;KB gets <i>431</i>. It has no password: tick <b>Allow other computers</b> (or use <code class="n">--lan</code>) only on a network you trust.</p>
 
 <h3 id="ubx">UBX bridge</h3>
 <p>u-center and PyGPSClient can show far more about the GPS receiver than this app. The <b>UBX bridge</b> on <b>Automation</b>, or <code>lbe-mini-gpsdo-control-cli ubx</code>, passes the receiver's own messages on over TCP, port 10112 by default: whole messages with a good checksum, without the filler bytes the receiver's I<sup>2</sup>C port sends between them. In u-center choose <i>Receiver, Connection, Network connection</i> and enter <code>tcp://127.0.0.1:10112</code>; in PyGPSClient use a TCP socket server connection.</p>
@@ -538,34 +561,37 @@ it through the firewall. On the command line: <code>lbe-mini-gpsdo-control-cli n
 On one real device it was typically 53 ms; entering 53 as the correction there left the time mostly within about
 11 ms, and in a later test about 4 ms, measured against internet time servers. Use it to set a computer's time, not for precision timing. If you can measure
 the error against a better source, enter it as the <b>Correction</b>: a whole number of milliseconds from -10000 to 10000, as
-for <code>--delay</code>. Anything else is not used, and the line under <b>Address</b> says why.</p>
+for <code class="n">--delay</code>. Anything else is not used, and the line under <b>Address</b> says why.</p>
 <p><b>Port 123.</b> Most NTP clients, including Windows, only ask on port 123. On a Windows PC the Windows Time service usually
 holds that port, and lbe-mini-gpsdo-control-cli then says it cannot use it. Another port works only with clients that let you choose one.</p>
 <p>Until it has had a usable GPS time for 10 seconds, and shortly after losing it, the server answers as unsynchronised (stratum 16) and clients ignore it.</p>
-<p>An <code>ntp</code> command typed in the app's terminal uses the <b>Correction</b> saved on this page unless you add <code>--delay MS</code>.
-The separate <code>lbe-mini-gpsdo-control-cli</code> program has no saved settings, so give it <code>--delay</code> yourself.</p>
+<p>An <code>ntp</code> command typed in the app's terminal uses the <b>Correction</b> saved on this page unless you add <code class="n">--delay MS</code>.
+The separate <code>lbe-mini-gpsdo-control-cli</code> program has no saved settings, so give it <code class="n">--delay</code> yourself.</p>
 
 <h3 id="delay">USB delay</h3>
-<p><code>measure-delay</code> measures how late GPS time arrives over USB, against up to 8 time servers. It asks only servers you name, each as a name or IPv4 address, with <code>:PORT</code> if it is not 123; on Linux it uses chrony's own estimate when no server is named. The default is 600 seconds; a longer run gives a better figure.</p>
+<p><code class="n">measure-delay</code> measures how late GPS time arrives over USB, against up to 8 time servers. It asks only servers you name, each as a name or IPv4 address, with <code>:PORT</code> if it is not 123; on Linux it uses chrony's own estimate when no server is named. The default is 600 seconds; a longer run gives a better figure.</p>
 <pre>lbe-mini-gpsdo-control-cli measure-delay -t 3600 --server ntp.example.org</pre>
-<p>It changes nothing. It prints the value to enter as <b>Correction</b> on the NTP server page, as <code>--delay</code>, or as <code>delay=</code> in the service's configuration. The result holds for this computer, USB port and load. The command has been tried with a test server on the same computer only.</p>
+<p>It changes nothing. It prints the value to enter as <b>Correction</b> on the NTP server page, as <code class="n">--delay</code>, or as <code>delay=</code> in the service's configuration. The result holds for this computer, USB port and load. In two runs on a Raspberry Pi 5 with a real device the time arrived 53.4 ms late (51.1 to 58.6 ms, one hour) and 67.2 ms late (53.4 to 69.2 ms, 13 minutes): the delay is not constant. Against a time server named with <code class="n">--server</code> it has been tried only with a test server on the same computer.</p>
 
 <h3 id="serve">Background service and tui</h3>
 <p>Only one program can have the device open. <code>serve</code> keeps it open for several purposes at once, and the other commands then work through it, as they do through the app or <code>tui</code> when one of those has the device:</p>
 <pre>lbe-mini-gpsdo-control-cli serve --http on --nmea on --alerts --webhook https://ntfy.sh/your-topic</pre>
 <table>
   <tr><th style="width:38%">Option of <code>serve</code></th><th>Meaning</th></tr>
-  <tr><td><code>--nmea</code>, <code>--http</code>, <code>--ubx</code>, <code>--ntp PORT</code></td><td>Start these servers; <code>on</code> is the usual port. <code>--lan</code> opens all of them to other computers. <code>--sentences</code>, <code>--talker</code>, <code>--position</code> and <code>--delay</code> as for the single commands.</td></tr>
-  <tr><td><code>-o FILE</code>, <code>-i SEC</code></td><td>Also write a CSV log.</td></tr>
+  <tr><td><code class="n">--nmea</code>, <code class="n">--http</code>, <code class="n">--ubx</code>, <code class="n">--ntp PORT</code></td><td>Start these servers; <code>on</code> is the usual port. <code class="n">--lan</code> opens all of them to other computers; <code class="n">--nmea-lan</code>, <code class="n">--http-lan</code>, <code class="n">--ubx-lan</code> and <code class="n">--ntp-lan yes|no</code> decide for one and win over it. <code class="n">--sentences</code>, <code class="n">--talker</code>, <code class="n">--position</code> and <code class="n">--delay</code> as for the single commands.</td></tr>
+  <tr><td><code class="n">--web PORT|off</code>, <code class="n">--web-settings no</code></td><td>The <a href="#pi-web-app">web app</a>: another port than 10114, or off; and no change of settings in it. It is closed until <code class="n">web-password</code> has set a password, and <code class="n">--lan</code> does not matter for it.</td></tr>
+  <tr><td><code class="n">-o FILE</code>, <code class="n">-i SEC</code></td><td>Also write a CSV log.</td></tr>
   <tr><td><code>--history DIR|on|off</code></td><td>Keep the long-term history. On Windows it needs a folder.</td></tr>
-  <tr><td><code>--alerts</code></td><td>Send <a href="#alerts">alerts</a> from the service, with the options of <code>watch</code> except <code>--beep</code>.</td></tr>
+  <tr><td><code class="n">--alerts</code></td><td>Send <a href="#alerts">alerts</a> from the service, with the options of <code>watch</code> except <code class="n">--beep</code>.</td></tr>
   <tr><td><code>--heartbeat HOURS|off</code></td><td>A still-running message every 1 to 168 hours, through the same actions.</td></tr>
-  <tr><td><code>--report week|month|off</code>, <code>--report-send</code></td><td>Write a <a href="#reports">report</a> when a week or month ends, and send its main figures to the webhook. <code>--report</code> needs the long-term history (on Windows <code>--history DIR</code>) and <code>--report-send</code> needs <code>--webhook</code>; otherwise <code>serve</code> ends with exit code 2.</td></tr>
+  <tr><td><code>--report week|month|off</code>, <code class="n">--report-send</code></td><td>Write a <a href="#reports">report</a> when a week or month ends, and send its main figures to the webhook. <code class="n">--report</code> needs the long-term history (on Windows <code class="n">--history DIR</code>) and <code class="n">--report-send</code> needs <code class="n">--webhook</code>; otherwise <code>serve</code> ends with exit code 2.</td></tr>
   <tr><td><code>--output-off-after MIN|on|off</code></td><td>Switch the output off after a long loss of lock, as on the <a href="#alertpage">Alerts</a> page; <code>on</code> is 30 minutes. Off unless given.</td></tr>
-  <tr><td><code>--ready-after MIN</code></td><td>Minutes of lock before the device counts as ready.</td></tr>
-  <tr><td><code>--read-only</code>, <code>--hide-position</code></td><td>For everything that goes through the service.</td></tr>
-  <tr><td><code>--config FILE</code></td><td>Read the settings from a file of <code>key=value</code> lines; options on the command line win.</td></tr>
-  <tr><td><code>--chrony SOCKET</code>, <code>--system</code></td><td>Linux only; see <a href="#headless">section 11</a>.</td></tr>
+  <tr><td><code>--auto-connect PROFILE</code>, <code>--auto-connect-serial SERIAL</code></td><td>Load this profile, one of those that the service keeps for the web app, each time the service has opened the device, or only the device with this serial number. Nothing is written if the device has the same settings.</td></tr>
+  <tr><td><code class="n">--auto-time HH:MM</code>, <code>--auto-time-profile PROFILE</code></td><td>Load this profile once a day at this local time, if the service runs then.</td></tr>
+  <tr><td><code class="n">--ready-after MIN</code></td><td>Minutes of lock before the device counts as ready.</td></tr>
+  <tr><td><code class="n">--read-only</code>, <code class="n">--hide-position</code></td><td>For everything that goes through the service.</td></tr>
+  <tr><td><code class="n">--config FILE</code></td><td>Read the settings from a file of <code>key=value</code> lines; options on the command line win.</td></tr>
+  <tr><td><code class="n">--chrony SOCKET</code>, <code class="n">--system</code></td><td>Linux only; see <a href="#headless">section 11</a>.</td></tr>
 </table>
 <p>On Windows <code>serve</code> is an ordinary program that runs until Ctrl+C, not a Windows service. While it has the device, the Windows app shows live data through it, and the app's terminal and controls work through it too. The app goes on keeping its own history from that data; it does not take over the service's. On the Raspberry Pi it is a system service: see <a href="#headless">section 11</a>.</p>
 <p><code>tui</code> is a dashboard for a terminal window or SSH, from 80 &times; 24 characters: status, alarms, satellite bars, sky plot, output and frequency, with a command line. F1 or <code>?</code> shows the keys, F2 to F4 change output, drive and frequency after a question, Esc stops a running command, and q, F10 or Ctrl+C quits. The frequency is shown with up to 9 decimals. All keys and a picture are in <a href="#ssh-tui">section 12</a>.</p>
@@ -578,10 +604,10 @@ In the app use <b>Save profile</b> and <b>Load profile</b>.</p>
 <div class="shot"><img src="screenshots/19-profile.png" alt="lbe-mini-gpsdo-control-cli save and load"><div class="cap">Saving the settings, changing them, and restoring them from the profile.</div></div>
 
 <h3>Safety checks</h3>
-<div class="shot"><img src="screenshots/09-errors.png" alt="error messages"><div class="cap">Out-of-range frequencies are rejected before anything is sent, and raw register writes need <code>--force</code>; both end with exit code 2. With <code>--read-only</code> every change is refused, with exit code 1.</div></div>
+<div class="shot"><img src="screenshots/09-errors.png" alt="error messages"><div class="cap">Out-of-range frequencies are rejected before anything is sent, and raw register writes need <code class="n">--force</code>; both end with exit code 2. With <code class="n">--read-only</code> every change is refused, with exit code 1.</div></div>
 
 <h2 id="status">5. Reading the status display</h2>
-<p><code>lbe-mini-gpsdo-control-cli status --sats</code> shows the device locking from a cold start. Each line is one second:</p>
+<p class="lead"><code>lbe-mini-gpsdo-control-cli status --sats</code> shows the device locking from a cold start. Each line is one second:</p>
 <div class="shot"><img src="screenshots/07-status.png" alt="lbe-mini-gpsdo-control-cli status --sats"><div class="cap">Typical start-up: no GPS signal, then a 2D fix, then a 3D fix, and finally the PLL locks.</div></div>
 
 <table>
@@ -603,7 +629,7 @@ formats, so both older and newer u-blox modules work, and leap seconds). When th
 the satellite signals and the receiver's clock drift changed.</p>
 <h3>From the command line</h3>
 <div class="shot"><img src="screenshots/16-log.png" alt="lbe-mini-gpsdo-control-cli log"><div class="cap"><code>log</code> writes one row each interval. On screen it prints only alerts and recoveries, so a cold start like this one shows nothing until the summary.</div></div>
-<p>Without <code>-o</code> the file is named <code>lbe-mini-gpsdo-control-log-&lt;date&gt;-&lt;time&gt;.csv</code> in the current folder.
+<p>Without <code class="n">-o</code> the file is named <code>lbe-mini-gpsdo-control-log-&lt;date&gt;-&lt;time&gt;.csv</code> in the current folder.
 An existing file is added to, not replaced; if its last line was cut off, for example by a power cut, the new rows start on a line of their own. Rows are stamped at whole intervals from the first one, so no second is repeated or skipped.</p>
 <h3>In the Windows app</h3>
 <p><b>Record log</b> asks for a file name and writes one row a second while the status panel keeps working.
@@ -623,7 +649,7 @@ as green and red bars, best and average C/N0, and receiver clock drift.</p>
 <p>GPS signal lost, PLL unlocked and holdover are kept as exact seconds, so a short fault still shows on a long range as a mark a few pixels wide, even though the signal strengths around it are averaged.</p>
 <div class="shot app"><img src="screenshots/38-gui-satellites-7d.png" alt="Satellites page showing 7 days of made-up history"><div class="cap">Satellites with the range set to 7 days. This picture uses made-up history from the simulator.</div></div>
 <div class="shot app"><img src="screenshots/39-gui-history-1y.png" alt="History page showing 1 year of made-up history"><div class="cap">History with the range set to 1 year; the marks in the GPS and PLL bars are made-up outages.</div></div>
-<p>The history is saved in <code>%LOCALAPPDATA%\lbe-mini-gpsdo-control\history.bin</code> every 5 minutes and when the app closes, and loaded at the next start. With all five years it is about 6&nbsp;MB. It includes the average position of your fixes, which the X-Y plot needs for East, North and Altitude. <b>Settings</b> has <b>Keep history for up to 5 years on this PC</b> and <b>Clear saved history...</b>. When two copies of the app run, only the first one writes the file; an <code>--export-csv</code> or <code>--export-pdf</code> run never writes it. If the file is damaged or from another version, the app keeps what it can read, renames the old file to <code>history-DATE-TIME.bad</code> in the same folder and says so in the terminal. The simulator saves nothing unless you give it a folder with <code>--history-dir</code>.</p>
+<p>The history is saved in <code>%LOCALAPPDATA%\lbe-mini-gpsdo-control\history.bin</code> every 5 minutes and when the app closes, and loaded at the next start. With all five years it is about 6&nbsp;MB. It includes the average position of your fixes, which the X-Y plot needs for East, North and Altitude. <b>Settings</b> has <b>Keep history for up to 5 years on this PC</b> and <b>Clear saved history...</b>. When two copies of the app run, only the first one writes the file; an <code class="n">--export-csv</code> or <code class="n">--export-pdf</code> run never writes it. If the file is damaged or from another version, the app keeps what it can read, renames the old file to <code>history-DATE-TIME.bad</code> in the same folder and says so in the terminal. The simulator saves nothing unless you give it a folder with <code class="n">--history-dir</code>.</p>
 <div class="note">The <b>Position</b> page still covers only the last hour of fixes. A power cut or crash loses up to 5 minutes of history.</div>
 <h3 id="export">Exporting the history</h3>
 <p><b>Export CSV...</b> writes the chosen time range as one row per sample, using the finest copy that covers it (1 second to 1 hour per row). After you choose the file name, the app asks whether to include the position; choose <b>No</b> if you will share the file. An empty field means no data.</p>
@@ -637,9 +663,11 @@ as green and red bars, best and average C/N0, and receiver clock drift.</p>
   <tr><td><code>clock_drift_ns_s</code></td><td>Receiver clock drift.</td></tr>
   <tr><td><code>latitude</code>, <code>longitude</code>, <code>altitude_m</code></td><td>Only if you chose to include the position.</td></tr>
 </table>
-<p><b>Export PDF...</b> makes a three-page A4 report of the same range: a summary (how much data, GPS and PLL faults, signal strengths, satellites and drift), the History, satellite visibility and SNR graphs, the X-Y plot as chosen in the app, and the <a href="#stab">Stability</a> table and charts. It never contains the position, and neither does a CSV export while the position is hidden. The PDF export uses Windows' own <b>Microsoft Print to PDF</b> printer, which Windows 10 and 11 normally include; if it is missing, turn it on under <i>Optional features</i> or use the CSV export.</p>
+<p><b>Export PDF...</b> makes a three-page A4 report of the same range: a summary (how much data, GPS and PLL faults, signal strengths, satellites and drift), the History, satellite visibility and SNR graphs, the X-Y plot as chosen in the app, and the <a href="#stab">Stability</a> table and charts. Latitude and longitude are not in it, but an X-Y plot with East, North or Altitude is. While the position is hidden, a CSV export leaves them out too. The PDF export uses Windows' own <b>Microsoft Print to PDF</b> printer, which Windows 10 and 11 normally include; if it is missing, turn it on under <i>Optional features</i> or use the CSV export.</p>
+<div class="pair">
 <div class="shot"><img src="screenshots/40-pdf-report.png" alt="First page of the PDF report"><div class="cap">Page 1 of the report for 30 days of made-up history.</div></div>
 <div class="shot"><img src="screenshots/44-pdf-stability.png" alt="Third page of the PDF report"><div class="cap">Page 3: stability and reliability.</div></div>
+</div>
 <p>From the command line, the app can write a file from the saved history without a window or a device, and then quits:</p>
 <pre>lbe-mini-gpsdo-control --range 30d --export-pdf report.pdf
 lbe-mini-gpsdo-control --range 7d --export-csv week.csv --with-position</pre>
@@ -670,32 +698,32 @@ recorded then, for example while the device was unplugged or a command was runni
 
 <h3 id="alerts">Alerts</h3>
 <p><code>lbe-mini-gpsdo-control-cli</code> reports when the GPS signal, the GPS fix or the PLL lock is lost, and when it comes back.
-A change must last 3 seconds (<code>--hold SEC</code>) before it is reported, so short flickers are ignored.
+A change must last 3 seconds (<code class="n">--hold SEC</code>) before it is reported, so short flickers are ignored.
 A condition only alerts after it has been good once, so a cold start does not set off alerts.</p>
 <p>Three more kinds are off until you give a limit, in the app on <b>Alerts</b> or as options of <code>log</code>, <code>watch</code> and <code>serve</code>:</p>
 <table>
   <tr><th style="width:30%">Option</th><th>Alert when</th></tr>
-  <tr><td><code>--min-sats N</code></td><td>fewer than N satellites are in use.</td></tr>
-  <tr><td><code>--min-signal DBHZ</code></td><td>the mean C/N0 of the satellites in use is below this.</td></tr>
-  <tr><td><code>--max-holdover MIN</code></td><td>the device has been without GPS signal for longer than this.</td></tr>
+  <tr><td><code class="n">--min-sats N</code></td><td>fewer than N satellites are in use.</td></tr>
+  <tr><td><code class="n">--min-signal DBHZ</code></td><td>the mean C/N0 of the satellites in use is below this.</td></tr>
+  <tr><td><code class="n">--max-holdover MIN</code></td><td>the device has been without GPS signal for longer than this.</td></tr>
 </table>
 <p>The first two wait while the signal or the fix is lost and for 30 seconds after, as that is an alert of its own.</p>
 <div class="shot"><img src="screenshots/17-watch.png" alt="lbe-mini-gpsdo-control-cli watch"><div class="cap"><code>watch</code> reporting a simulated 8-second loss and the recovery.</div></div>
 <ul>
-  <li><code>watch [-t SEC]</code> only reports alerts. Its exit code is 3 if there was an alert, or if a condition was never good while it watched. Scripts can test this.</li>
-  <li><code>log</code> reports the same alerts while it records. <code>--beep</code> adds a sound to either command.</li>
+  <li><code class="n">watch [-t SEC]</code> only reports alerts. Its exit code is 3 if there was an alert, or if a condition was never good while it watched. Scripts can test this.</li>
+  <li><code>log</code> reports the same alerts while it records. <code class="n">--beep</code> adds a sound to either command.</li>
   <li>The Windows app writes alerts in its terminal and status bar and flashes its taskbar button, and keeps watching while a command runs in its terminal. Tick <b>Alert sound</b> on <b>Settings</b> for a sound. It also reports a disconnected device.</li>
 </ul>
 <div class="shot app"><img src="screenshots/18-gui-alerts.png" alt="lbe-mini-gpsdo-control alerts"><div class="cap">The History page during a simulated loss: amber for holdover, red for the unlocked PLL, and the latest alert in the status bar. The full alert lines are in the terminal.</div></div>
 <p>Writing a new frequency plan may unlock the PLL briefly. If that lasts longer than the hold time, it is reported like any other loss. The simulator is unlocked for about 3 seconds then, so with the usual hold time there is no alert; a single command such as <code>set</code> also waits for its cold start.</p>
 
 <h3 id="actions">Alert actions</h3>
-<p>Each alert and each recovery can also be passed on. In the app fill these in on the <a href="#alertpage">Alerts</a> page; they apply to the app's own alerts, including a disconnected device. On the command line add them to <code>log</code>, <code>watch</code> or <code>serve --alerts</code>. A command that runs through a service cannot add actions of its own; use <code>--direct</code>, or set them for the service.</p>
+<p>Each alert and each recovery can also be passed on. In the app fill these in on the <a href="#alertpage">Alerts</a> page; they apply to the app's own alerts, including a disconnected device. On the command line add them to <code>log</code>, <code>watch</code> or <code class="n">serve --alerts</code>. A command that runs through a service cannot add actions of its own; use <code class="n">--direct</code>, or set them for the service.</p>
 <table>
   <tr><th style="width:30%">Action</th><th>What happens</th></tr>
-  <tr><td>Windows Event Log<br><code>--event-log</code></td><td>Writes the alert to the Application log, source <i>LBE-Mini GPSDO Control</i>: a warning when raised, information when recovered. Event Viewer shows a line saying the description was not found before the text; the text is still there.</td></tr>
-  <tr><td>Run command<br><code>--run "COMMAND"</code></td><td>Runs the command with <code>cmd.exe</code>, without a window. The variable <code>GPSDO_ALERT</code> holds the alert text and <code>GPSDO_RAISED</code> is 1 for an alert, 0 for a recovery or another message. Give files a full path: started with Windows, the app runs in the Windows folder. Commands are not waited for, so two can run at once: a lost signal raises the GPS and PLL alerts together, and a plain <code>echo ... &gt;&gt; file</code> from each then collides and loses a line. To add every alert to one file, let the command try again until the file is free; type this in the app's box:<br><code>for /l %n in (1,1,1000) do @(&gt;&gt;"%USERPROFILE%\gpsdo-alerts.txt" echo %GPSDO_ALERT%) 2&gt;nul &amp;&amp; exit</code><br>On the command line the quotes are hard to pass on, so put the line in a <code>.cmd</code> file, with <code>%%n</code> for <code>%n</code> and <code>exit /b</code> for <code>exit</code>, and give <code>--run</code> the file's full path. In the app the command can be up to 511 bytes; a longer one is not run, and the page says so.</td></tr>
-  <tr><td>Webhook<br><code>--webhook URL</code></td><td>Posts to the address. The <b>JSON</b> format has <code>text</code> and <code>content</code> (the alert, for Slack, Discord, Mattermost or a Home Assistant webhook), <code>raised</code>, <code>app</code> and <code>version</code>. <code>http</code> and <code>https</code> work. <b>Test</b> sends one now. The <b>Text for ntfy</b> format is one plain sentence with a title, a priority and a tag, for an <a href="https://ntfy.sh">ntfy</a> topic and its phone app. <b>Automatic</b> takes text when the host name begins with <code>ntfy.</code> and JSON for all others; choose the format yourself for your own ntfy server under another name (<code>--webhook-format auto|json|ntfy</code>). Anyone who knows the name of a topic on a public ntfy server can read it, so choose one that cannot be guessed. Redirects are not followed: an address that redirects counts as failed, with its answer (for example 302), so give the address it moves to. On the command line an address that is not <code>http://</code> or <code>https://</code> is refused at once with exit code 2. The command line waits up to 15 seconds for a last post before it ends. The alert text never includes the position.</td></tr>
+  <tr><td>Windows Event Log<br><code class="n">--event-log</code></td><td>Writes the alert to the Application log, source <i>LBE-Mini GPSDO Control</i>: a warning when raised, information when recovered. Event Viewer shows a line saying the description was not found before the text; the text is still there.</td></tr>
+  <tr><td>Run command<br><code class="n">--run "COMMAND"</code></td><td>Runs the command with <code>cmd.exe</code>, without a window. The variable <code>GPSDO_ALERT</code> holds the alert text and <code>GPSDO_RAISED</code> is 1 for an alert, 0 for a recovery or another message. Give files a full path: started with Windows, the app runs in the Windows folder. Commands are not waited for, so two can run at once: a lost signal raises the GPS and PLL alerts together, and a plain <code>echo ... &gt;&gt; file</code> from each then collides and loses a line. To add every alert to one file, let the command try again until the file is free; type this in the app's box:<br><code>for /l %n in (1,1,1000) do @(&gt;&gt;"%USERPROFILE%\gpsdo-alerts.txt" echo %GPSDO_ALERT%) 2&gt;nul &amp;&amp; exit</code><br>On the command line the quotes are hard to pass on, so put the line in a <code>.cmd</code> file, with <code>%%n</code> for <code>%n</code> and <code>exit /b</code> for <code>exit</code>, and give <code class="n">--run</code> the file's full path. In the app the command can be up to 511 bytes; a longer one is not run, and the page says so.</td></tr>
+  <tr><td>Webhook<br><code class="n">--webhook URL</code></td><td>Posts to the address. The <b>JSON</b> format has <code>text</code> and <code>content</code> (the alert, for Slack, Discord, Mattermost or a Home Assistant webhook), <code>raised</code>, <code>app</code> and <code>version</code>. <code>http</code> and <code>https</code> work. <b>Test</b> sends one now. The <b>Text for ntfy</b> format is one plain sentence with a title, a priority and a tag, for an <a href="https://ntfy.sh">ntfy</a> topic and its phone app. <b>Automatic</b> takes text when the host name begins with <code>ntfy.</code> and JSON for all others; choose the format yourself for your own ntfy server under another name (<code>--webhook-format auto|json|ntfy</code>). Anyone who knows the name of a topic on a public ntfy server can read it, so choose one that cannot be guessed. Redirects are not followed: an address that redirects counts as failed, with its answer (for example 302), so give the address it moves to. On the command line an address that is not <code>http://</code> or <code>https://</code> is refused at once with exit code 2. The command line waits up to 15 seconds for a last post before it ends. The alert text never includes the position.</td></tr>
 </table>
 <pre>lbe-mini-gpsdo-control-cli watch --event-log --webhook http://homeassistant.local:8123/api/webhook/gpsdo
 lbe-mini-gpsdo-control-cli watch --min-sats 5 --max-holdover 60 --webhook https://ntfy.sh/your-topic</pre>
@@ -708,24 +736,26 @@ lbe-mini-gpsdo-control-cli watch --min-sats 5 --max-holdover 60 --webhook https:
 <h3 id="reports">Reports for a week or month</h3>
 <p>A report is a text file with the time covered, the availability of GPS signal and PLL lock, the number and length of the losses, holdover, satellites, signal strengths and the alerts of a week (from Monday) or a month, by local time. It comes from the long-term history, so <b>Keep history</b> must be on, and it says how much of the time was recorded.</p>
 <ul>
-<li>With <b>Every week</b> or <b>Every month</b> on <b>Alerts</b>, or <code>serve --report</code>, a report is written when the period has ended. If the program was not running then, the latest finished period gets its report at the next start. <b>Send the main figures as a message</b> also sends a short version to the webhook.</li>
+<li>With <b>Every week</b> or <b>Every month</b> on <b>Alerts</b>, or <code class="n">serve --report</code>, a report is written when the period has ended. If the program was not running then, the latest finished period gets its report at the next start. <b>Send the main figures as a message</b> also sends a short version to the webhook.</li>
 <li><b>Report now...</b> makes one of the current month so far, or of the week so far when <b>Every week</b> is chosen.</li>
-<li><code>report --period month --previous</code> prints the report of last month; without <code>--previous</code> it is this month so far.</li>
+<li><code>report --period month --previous</code> prints the report of last month; without <code class="n">--previous</code> it is this month so far.</li>
+<li>With several devices each has its own history. <code class="n">-s SERIAL</code> in front of <code>report</code> chooses one, for example <code>lbe-mini-gpsdo-control-cli -s SIM0002 report --period week</code>. Without it the report is about the device that the service has or that was chosen in the web app. The line <i>Device</i> of the report names it.</li>
 </ul>
-<p>The files are named <code>report-2026-w51.txt</code> or <code>report-2026-12.txt</code>, in the folder <code>reports</code> of the data folder. They do not contain the position.</p>
+<p>The files are named <code>report-2026-w51.txt</code> or <code class="n">report-2026-12.txt</code>, in the folder <code>reports</code> of the data folder. When a service has had several devices, those of every device but the first have its serial number at the end of the name. They do not contain the position.</p>
 
 <h3 id="files">Files the programs keep</h3>
 <p>Both programs keep their own files in the data folder, <code>%LOCALAPPDATA%\lbe-mini-gpsdo-control</code> on Windows:</p>
 <table>
   <tr><th style="width:30%">File</th><th>Contents</th></tr>
-  <tr><td><code>history.bin</code></td><td>Long-term history, up to 5 years and about 6&nbsp;MB, with the average position. In the folder of <code>--history-dir</code> if one is given.</td></tr>
+  <tr><td><code>history.bin</code></td><td>Long-term history, up to 5 years and about 6&nbsp;MB, with the average position. In the folder of <code class="n">--history-dir</code> if one is given.</td></tr>
+  <tr><td><code class="n">history-device.txt</code>, <code class="n">device-SERIAL</code></td><td>Written by the service: which device <code>history.bin</code> belongs to, and a folder with the history of each other device.</td></tr>
   <tr><td><code>sky.bin</code></td><td>Trails and heat map of the sky plot, beside the history. A damaged one is renamed <code>sky.bin.bad</code>.</td></tr>
-  <tr><td><code>events.csv</code>, <code>events-1.csv</code></td><td>Event log, and the older part of it once it has passed 4&nbsp;MB.</td></tr>
+  <tr><td><code>events.csv</code>, <code class="n">events-1.csv</code></td><td>Event log, and the older part of it once it has passed 4&nbsp;MB.</td></tr>
   <tr><td><code>antenna.csv</code></td><td>Saved antenna tests.</td></tr>
   <tr><td><code>survey.csv</code></td><td>Results of position surveys. <b>Contains your position.</b></td></tr>
   <tr><td><code>reports\report-&hellip;.txt</code></td><td>Reports of a week or month.</td></tr>
 </table>
-<p>The app's settings are in the registry under <code>HKEY_CURRENT_USER\Software\lbe-mini-gpsdo-control</code>. The simulator keeps apart from all this: it saves tests, surveys, events and reports in <code>%TEMP%\lbe-mini-gpsdo-control-sim-data</code>, and no history without <code>--history-dir</code>.</p>
+<p>The app's settings are in the registry under <code>HKEY_CURRENT_USER\Software\lbe-mini-gpsdo-control</code>. The simulator keeps apart from all this: it saves tests, surveys, events and reports in <code>%TEMP%\lbe-mini-gpsdo-control-sim-data</code>, and no history without <code class="n">--history-dir</code>.</p>
 
 <h3 id="stab">Stability and reliability</h3>
 <p>The <b>Stability</b> page answers two questions from the saved history: how reliable was the reference, and how steady is the receiver's clock.</p>
@@ -754,12 +784,12 @@ the same order as the original app. Unlike the original it calculates the plan d
 so it takes well under a second. Of the exact plans it takes the one with the highest GPS reference; <code>plans</code> lists the next ones. If no exact plan exists it offers the closest frequency it finds and reports the
 difference in Hz and ppb. Every whole-hertz frequency up to 1 MHz that was tried has an exact plan, and so do the presets.
 Above 1 MHz some do not: in a test of random frequencies, about 9&nbsp;% between 1 and 10 MHz, 22&nbsp;% between 10 and 100 MHz
-and a third above 100 MHz had none, and the nearest was 1 or 2 Hz away. Most prime numbers of hertz above about 11.5 MHz have none.</p>
+and a third above 100 MHz had none, and the nearest was 1 to 3 Hz away. Most prime numbers of hertz above about 11.5 MHz have none.</p>
 <p>The reported <i>in-spec</i> or <i>extended</i> tells you which VCO range the plan uses. The factory 10 MHz plan
 runs the VCO at 6.1 GHz, in the extended range.</p>
 
 <h2 id="sim">8. Simulator</h2>
-<p>Add <code>--sim</code> to any command, or set <code>GPSDO_SIM=1</code>, to work without hardware. The simulated
+<p>Add <code class="n">--sim</code> to any command, or set <code>GPSDO_SIM=1</code>, to work without hardware. The simulated
 device behaves like the real one:</p>
 <ul>
   <li>It starts with the factory settings (10 MHz, output on, 32 mA) and keeps changes between runs in
@@ -767,7 +797,7 @@ device behaves like the real one:</p>
   <li><code>status</code> replays a cold start: no signal for 2 s, a 2D fix, a 3D fix at 4 s and PLL lock at 6 s,
       with 12 satellites and live UTC time.</li>
   <li>The data passes through the same report decoding and GPS message parser as a real device, so it exercises the whole tool.</li>
-  <li><code>--demo-history 5</code> adds five years of made-up history, so you can try every time range, the exports and the PDF report at once. The simulator saves no history unless you add <code>--history-dir</code>.</li>
+  <li><code class="n">--demo-history 5</code> adds five years of made-up history, so you can try every time range, the exports and the PDF report at once. The simulator saves no history unless you add <code class="n">--history-dir</code>.</li>
 </ul>
 <pre>lbe-mini-gpsdo-control-cli --sim set 49.152M -y
 lbe-mini-gpsdo-control-cli --sim status -t 0 --sats
@@ -780,61 +810,75 @@ It shares the saved simulator settings with the command-line tool.</p>
   <tr><th style="width:34%">Message or symptom</th><th>What to do</th></tr>
   <tr><td>No mini GPS reference found</td><td>Check the USB cable (some are charge-only) and that Device Manager shows a HID-compliant device. <code>lbe-mini-gpsdo-control-cli list</code> must show the device.</td></tr>
   <tr><td>Cannot open device</td><td>Close the original configuration app or any other tool that has the device open.</td></tr>
-  <tr><td>N devices connected; choose one with -s</td><td>Run <code>lbe-mini-gpsdo-control-cli list</code> and add <code>-s SERIAL</code> before or after the command.</td></tr>
+  <tr><td>N devices connected; choose one with -s</td><td>Run <code>lbe-mini-gpsdo-control-cli list</code> and add <code class="n">-s SERIAL</code> before or after the command. The service does not stop at this: it takes the first one, see <a href="#pi-devices">Several devices</a>.</td></tr>
   <tr><td>GPS stays NO SIGNAL</td><td>Put the antenna where it can see open sky; a window is often not enough. A cold start can take a few minutes.</td></tr>
   <tr><td>PLL stays UNLOCKED with GPS ok</td><td>Wait 30 s or so after the fix. If it persists after a <code>reg</code> write, run <code>set</code> again with your frequency.</td></tr>
-  <tr><td>Written and verified, but no lock (exit code 3)</td><td>The settings are in the device, but the PLL did not lock within 30 seconds. Look at <code>status</code>: without a GPS signal it cannot lock. Otherwise try another plan with <b>Other plans...</b> or <code>--plan N</code>.</td></tr>
+  <tr><td>Written and verified, but no lock (exit code 3)</td><td>The settings are in the device, but the PLL did not lock within 30 seconds. Look at <code>status</code>: without a GPS signal it cannot lock. Otherwise try another plan with <b>Other plans...</b> or <code class="n">--plan N</code>.</td></tr>
   <tr><td>Read-back does not match</td><td>The message names the first setting that differs. Run <code>set</code> again; if it repeats, unplug the device and plug it in again.</td></tr>
   <tr><td>The app says "No device connected"</td><td>It looks again every 2 seconds, so plug the device in and wait, or press <b>Refresh</b>. The checks above apply too.</td></tr>
   <tr><td>Status panel says "paused"</td><td>A <code>status</code>, <code>log</code>, <code>watch</code>, <code>sky</code> or <code>antenna</code> command is running in the terminal. Wait for it to finish or press <b>Stop</b>.</td></tr>
   <tr><td>Export PDF: no "Microsoft Print to PDF" printer</td><td>Turn it on: <i>Settings, Apps, Optional features, More Windows features, Microsoft Print to PDF</i>. Or use <b>Export CSV</b>.</td></tr>
-  <tr><td>The graphs are empty after a restart</td><td>History is saved only while <b>Keep history</b> on <b>Settings</b> is ticked, and only by the first copy of the app that is running. The simulator saves nothing without <code>--history-dir</code>.</td></tr>
+  <tr><td>The graphs are empty after a restart</td><td>History is saved only while <b>Keep history</b> on <b>Settings</b> is ticked, and only by the first copy of the app that is running. The simulator saves nothing without <code class="n">--history-dir</code>.</td></tr>
   <tr><td>The history file &hellip; could not be read in full</td><td>It was damaged or written by another version. What could be read is kept, and the old file is kept beside it as <code>history-DATE-TIME.bad</code>; delete that once you no longer need it.</td></tr>
   <tr><td>Cannot write &hellip;: it has different columns</td><td>The log file was made by an earlier version. Choose a new file name.</td></tr><tr><td>HidD_SetFeature failed (error 31)</td><td>The device rejected a command. <code>lbe-mini-gpsdo-control-cli</code> tries five times before reporting it. Run the command again; if the LED keeps blinking, unplug and reconnect the device.</td></tr>
-  <tr><td>Read-only: nothing was changed</td><td><b>Read-only</b> is ticked on <b>Settings</b>, the command has <code>--read-only</code>, or the service runs with it.</td></tr>
+  <tr><td>Read-only: nothing was changed</td><td><b>Read-only</b> is ticked on <b>Settings</b>, the command has <code class="n">--read-only</code>, or the service runs with it.</td></tr>
   <tr><td>The output is off and nobody switched it off</td><td>Look at <b>Events</b> or <code>events</code>: <b>Output off after a long loss of lock</b> may have acted. Switch the output on again on <b>Frequency</b> or with <code>output on</code>.</td></tr>
   <tr><td>The app says that a service has the device</td><td>A <code>serve</code> is running. The app shows live data through it, and changes go through it too. Alerts and reports are then the service's. If the app says that the service is of an earlier version and sends no data, restart the service with this version.</td></tr>
-  <tr><td>Port 10111 or 10112 is in use</td><td>Another program or a second copy of the app holds it. Choose another port on <b>Automation</b>, or <code>-p PORT</code>.</td></tr>
+  <tr><td>Port 10111 or 10112 is in use</td><td>Another program or a second copy of the app holds it. Choose another port on <b>Automation</b>, or <code class="n">-p PORT</code>.</td></tr>
+  <tr><td>The web app does not open</td><td>Set a password with <code class="n">web-password --lan</code>, and use <code>http://</code>, not <code>https://</code>, with port 10114. Without <code class="n">--lan</code> it answers only on the service's own computer.</td></tr>
   <tr><td>The webhook fails</td><td>Press <b>Test</b>: the line beside it gives the HTTP status or Windows' error. An answer such as 301 or 302 means the address redirects: give the address it moves to. Check the address and that this PC can reach it.</td></tr>
   <tr><td>report: the file has different columns</td><td>The log was made by an older version. <code>report</code> reads logs from <code>log</code> of this version; rows with impossible dates are skipped. A log saved by Excel as <i>CSV UTF-8</i> is read too.</td></tr>
-  <tr><td>A file name with letters from another language fails on the command line</td><td>Both programs take any letters on Windows 10 version 1903 or later. On an older Windows, rename the file or folder. Version 1.0.0 of <code>lbe-mini-gpsdo-control-cli</code> used Windows' code page for names; use 1.0.1 or later.</td></tr>
+  <tr><td>A file name with letters from another language fails on the command line</td><td>Both programs take any letters on Windows 10 version 1903 or later. On an older Windows, rename the file or folder.</td></tr>
   <tr><td>'abc' is not a port number (1-65535)</td><td>Type a whole number from 1 to 65535 in the port box.</td></tr>
   <tr><td>No input reports received</td><td>The device stopped sending status data. Unplug and reconnect it.</td></tr>
 </table>
 
-<h2 id="pi">10. Raspberry Pi 5 and Linux</h2>
-<div class="note"><b>Tried on one Raspberry Pi 5 only.</b> This holds for sections 10 to 12. The packages, the service, the groups, SSH and the web app run there with a real device; chrony received its time but has not followed it, and the desktop app was tried on a virtual screen only. The answers of <code>lbe-mini-gpsdo-control-cli</code> shown in these sections come from runs with the simulator; those of <code>chrony-status</code> come from a stand-in for chrony.</div>
-<p>There are the same command-line program, a desktop app <code>lbe-mini-gpsdo-control-gtk</code> with the pages of the Windows app, and a system service. The manual pages (<code>man lbe-mini-gpsdo-control-cli</code>) list every option and setting.</p>
+<h2 id="pi">10. Raspberry Pi and Linux</h2>
+<div class="note"><b>Tested on one Raspberry Pi 5 only</b> (4 GB, Raspberry Pi OS 64-bit, Debian 13), with one real device; other models have not been tried. <a href="#tested">Section 13</a> says what was tried there and what was not. In sections 10 to 12 the answers of <code>lbe-mini-gpsdo-control-cli</code> come from runs with the simulator, and those of <code class="n">chrony-status</code> from a stand-in for chrony.</div>
+<p>There are the same command-line program, a desktop app <code>lbe-mini-gpsdo-control-gtk</code> with the pages of the Windows app, and a system service with a <a href="#pi-web-app">web app</a>. The manual pages (<code>man lbe-mini-gpsdo-control-cli</code>) list every option and setting.</p>
 <h3>Where the desktop app differs from the Windows app</h3>
 <table>
   <tr><th style="width:24%">Subject</th><th>On the Raspberry Pi</th></tr>
   <tr><td>Window closed</td><td>There is no notification-area icon: closing the window ends the app. Alerts show as desktop notifications while the app runs. To watch the device all the time, run the service.</td></tr>
   <tr><td>Beside a service</td><td>The graphs show the service's history, if it keeps one. The Windows app shows its own.</td></tr>
-  <tr><td>Alerts</td><td><b>System log</b> instead of the Windows Event Log (<code>--syslog</code>; <code>--event-log</code> does the same there).</td></tr>
+  <tr><td>Alerts</td><td><b>System log</b> instead of the Windows Event Log (<code class="n">--syslog</code>; <code class="n">--event-log</code> does the same there).</td></tr>
   <tr><td>Antenna test, survey</td><td>The button <b>Antenna test</b> on <b>Satellites</b> opens a panel beside the charts. A test needs a name. A survey takes 1 to 720 whole hours.</td></tr>
   <tr><td>Hide the position</td><td>Also clears the terminal.</td></tr>
   <tr><td>NTP server page</td><td>Has a <b>chrony</b> group, refreshed every 10 seconds: whether chrony runs, whether it uses this device and if not why, and the computers that ask it for the time.</td></tr>
-  <tr><td>Start</td><td><b>Start with the desktop</b> instead of <b>Start with Windows</b>. The options <code>--size WxH</code> and <code>--set NAME=VALUE</code> are added; <code>--tray</code> and <code>--collapsed</code> do not exist.</td></tr>
+  <tr><td>Start</td><td><b>Start with the desktop</b> instead of <b>Start with Windows</b>. The options <code class="n">--size WxH</code> and <code class="n">--set NAME=VALUE</code> are added; <code class="n">--tray</code> and <code class="n">--collapsed</code> do not exist.</td></tr>
+  <tr><td>Touch screen</td><td>On a touch screen the app fills the screen, with a menu of tiles and larger controls, made for 1280 &times; 720 pixels at 7 inches. <b>Touch layout</b> on <b>Settings</b> switches it by hand. It has been tried on a virtual screen only.</td></tr>
   <tr><td>Files</td><td>Settings in <code>~/.config/lbe-mini-gpsdo-control/gtk.ini</code>, the files of <a href="#files">section 6</a> in <code>~/.local/share/lbe-mini-gpsdo-control</code>, those of the system service in <code>/var/lib/lbe-mini-gpsdo-control</code>.</td></tr>
 </table>
 <h3>Service and time</h3>
 <p>The system service runs <code>serve</code> with the settings of <code>/etc/lbe-mini-gpsdo-control.conf</code>, and the desktop app, the command line and <code>tui</code> work through it. <a href="#headless">Section 11</a> describes the installation, the service and time for the network with chrony; <a href="#ssh">section 12</a> describes its use from another computer.</p>
 
 <h2 id="headless">11. Headless Pi</h2>
-<p>A Raspberry Pi 5 without a screen can have the device all the time: a system service keeps it open, records its history, sends alerts, serves its status and gives GPS time to chrony, which passes it on to the network. What has and has not been tried is in the note of <a href="#pi">section 10</a>. In the examples the Pi is <code>pi.example.org</code>, the account on it <code>user</code>, and the local network 192.0.2.0/24; put your own in their place.</p>
+<p>A Raspberry Pi without a screen can have the device all the time: a system service keeps it open, records its history, sends alerts, serves its status and a web app, and gives GPS time to chrony, which passes it on to the network. In the examples the Pi is <code>pi.example.org</code>, the account on it <code>user</code>, and the local network 192.0.2.0/24; put your own in their place.</p>
 
 <h3 id="pi-install">Installing</h3>
-<p>The system is Raspberry Pi OS, 64-bit, based on Debian 13. There are two ways to install, a Debian package or <code>make install</code>; both start from the source folder on the Pi. Use one of them only: files of a <code>make install</code> are used instead of the package's.</p>
-<p><b>Package.</b> <code>make deb</code> builds two packages in <code>build/deb</code>: <code>lbe-mini-gpsdo-control</code> with the command-line program and the service, and <code>lbe-mini-gpsdo-control-gtk</code> with the desktop app. <code>NO_GTK=1</code> leaves the second one out; without it <code>libgtk-4-dev</code> is needed too.</p>
-<pre>sudo apt install build-essential debhelper pkgconf libhidapi-dev libcurl4-openssl-dev
-make -f makefile.linux deb NO_GTK=1
-sudo apt install ./build/deb/lbe-mini-gpsdo-control_*_arm64.deb</pre>
+<p>The system is Raspberry Pi OS, 64-bit, based on Debian 13. The download is <code>lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip</code> from the same <a href="https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html">page</a> as the Windows programs. It holds two Debian packages and the license:</p>
+<table>
+  <tr><th style="width:52%">Package</th><th>Contents</th></tr>
+  <tr><td><code>lbe-mini-gpsdo-control_1.1.0_arm64.deb</code></td><td>The command-line program, the service with its web app, and the udev rule.</td></tr>
+  <tr><td><code>lbe-mini-gpsdo-control-gtk_1.1.0_arm64.deb</code></td><td>The desktop app and this guide. Needs the first package.</td></tr>
+</table>
+<p>On the Pi, in the folder with the ZIP:</p>
+<pre>unzip lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip -d lbe-mini &amp;&amp;
+sudo apt install ./lbe-mini/*.deb</pre>
+<p>Without the desktop app, which a Pi without a screen does not need, the second half is:</p>
+<pre>sudo apt install ./lbe-mini/lbe-mini-gpsdo-control_1.1.0_arm64.deb</pre>
 <p>apt also installs chrony, which takes the place of systemd-timesyncd. <code>sudo apt install --no-install-recommends ...</code> leaves chrony out.</p>
-<p><b>make install.</b> <code>install-service</code> includes <code>install</code>; without the service, <code>install</code> alone is enough. chrony is not installed this way.</p>
+<h4 id="pi-build">From the sources</h4>
+<p>Unzip <code>lbe-mini-gpsdo-control-1.1.0-source.zip</code> on the Pi and build the packages in its folder. They come out in <code>build/deb</code>.</p>
+<pre>sudo apt install build-essential debhelper pkgconf libhidapi-dev libcurl4-openssl-dev libgtk-4-dev
+make -f makefile.linux deb RELEASE=1</pre>
+<p><code>NO_GTK=1</code> leaves out the desktop app, and <code class="n">libgtk-4-dev</code> is not needed then. Without <code>RELEASE=1</code> the packages get a longer version number and <b>About</b> in the web app calls them a test build.</p>
+<p><code>make install</code> is another way, without packages. Its targets <code class="n">install-service</code>, <code class="n">install-gui</code> and <code>uninstall</code> have not been tried; the packages are the usual way. <code class="n">install-service</code> includes <code>install</code>; without the service, <code>install</code> alone is enough. chrony is not installed this way.</p>
 <pre>sudo apt install gcc make pkgconf libhidapi-dev libcurl4-openssl-dev
 make -f makefile.linux
 make -f makefile.linux test
 sudo make -f makefile.linux install-service install-man</pre>
+<p>Use one of the two ways only: files of a <code>make install</code> are used instead of the package's.</p>
 <table>
   <tr><th style="width:24%">What</th><th>Package</th><th>make install</th></tr>
   <tr><td>Program</td><td><code>/usr/bin</code></td><td><code>/usr/local/bin</code></td></tr>
@@ -847,11 +891,11 @@ sudo make -f makefile.linux install-service install-man</pre>
 <pre>lbe-mini-gpsdo-control-cli --sim status -t 8</pre>
 
 <h3 id="pi-groups">udev rule and groups</h3>
-<p>The rule <code>70-lbe-mini.rules</code> gives the device (USB 1dd2:2211) to the user at the desktop and to the group <code>plugdev</code>, so nothing here needs root to use it. The service runs under an account of its own, <code>lbe-mini</code>, which cannot log in.</p>
+<p>The rule <code class="n">70-lbe-mini.rules</code> gives the device (USB 1dd2:2211) to the user at the desktop and to the group <code>plugdev</code>, so nothing here needs root to use it. The service runs under an account of its own, <code class="n">lbe-mini</code>, which cannot log in.</p>
 <table>
   <tr><th style="width:24%">Group</th><th>Members may</th></tr>
-  <tr><td><code>lbe-mini</code></td><td>use the device through the service, and read the service's event log and history.</td></tr>
-  <tr><td><code>plugdev</code></td><td>open the device themselves over SSH: when no service runs, or with <code>--direct</code>.</td></tr>
+  <tr><td><code class="n">lbe-mini</code></td><td>use the device through the service, and read the service's event log and history.</td></tr>
+  <tr><td><code>plugdev</code></td><td>open the device themselves over SSH: when no service runs, or with <code class="n">--direct</code>.</td></tr>
 </table>
 <pre>id
 sudo usermod -aG lbe-mini,plugdev $USER</pre>
@@ -863,11 +907,12 @@ sudo usermod -aG lbe-mini,plugdev $USER</pre>
 sudo systemctl enable --now lbe-mini-gpsdo-control
 systemctl status lbe-mini-gpsdo-control
 sudo systemctl restart lbe-mini-gpsdo-control</pre>
-<p>The file has lines of the form <code>key=value</code> and explains each key; a line that starts with <code>#</code> is a comment. Most keys are the options of <a href="#serve"><code>serve</code></a> with <code>_</code> for <code>-</code>; the others are <code>readonly</code> (<code>--read-only</code>), <code>log</code> (<code>-o</code>), <code>interval</code> (<code>-i</code>) and <code>serial</code> (<code>-s</code>). As installed, the NMEA server and the status server run for the Pi itself only, and the long-term history is kept.</p>
+<p>The file has lines of the form <code>key=value</code> and explains each key; a line that starts with <code>#</code> is a comment. Most keys are the options of <a href="#serve"><code>serve</code></a> with <code>_</code> for <code class="n">-</code>; the others are <code>readonly</code> (<code class="n">--read-only</code>), <code>log</code> (<code class="n">-o</code>), <code>interval</code> (<code class="n">-i</code>) and <code>serial</code> (<code class="n">-s</code>). As installed, the NMEA server and the status server run for the Pi itself only, and the long-term history is kept.</p>
 <table>
   <tr><th style="width:38%">Key</th><th>Meaning</th></tr>
   <tr><td><code>nmea</code>, <code>http</code>, <code>ubx</code>, <code>ntp</code></td><td>A port, <code>on</code> for the usual one, or <code>off</code>. <code>ntp</code> needs a port from 1024 up, as the service has no right to port 123; to serve time use <a href="#pi-chrony">chrony</a>.</td></tr>
-  <tr><td><code>lan</code></td><td><code>yes</code> opens all of these servers to other computers, <code>nmea</code> and <code>ubx</code> with the exact position. <code>no</code> as installed.</td></tr>
+  <tr><td><code>lan</code></td><td><code>yes</code> opens all of these servers to other computers, <code>nmea</code> and <code>ubx</code> with the exact position. <code>no</code> as installed. <code>nmea_lan</code>, <code>http_lan</code>, <code>ubx_lan</code> and <code>ntp_lan</code> do the same for one server.</td></tr>
+  <tr><td><code>web</code>, <code>web_host</code>, <code>web_settings</code></td><td>The <a href="#pi-web-app">web app</a>: another port or <code>off</code>; one more name that it answers to, such as that of an HTTPS proxy; <code>no</code>: its settings can be read there, not changed.</td></tr>
   <tr><td><code>sentences</code>, <code>talker</code>, <code>position</code></td><td>NMEA output.</td></tr>
   <tr><td><code>history</code></td><td><code>on</code> (also when the key is missing), <code>off</code> or a folder.</td></tr>
   <tr><td><code>log</code>, <code>interval</code></td><td>A CSV log beside the history, for example <code>/var/lib/lbe-mini-gpsdo-control/log.csv</code>. It is never shortened.</td></tr>
@@ -875,13 +920,15 @@ sudo systemctl restart lbe-mini-gpsdo-control</pre>
   <tr><td><code>readonly</code>, <code>hide_position</code></td><td><code>yes</code>: no change of the device, or no position, through this service. With <code>hide_position=yes</code> and <code>ubx</code> on the service does not start, because the UBX data contains the position. The history file keeps the average position all the same, unless <code>history=off</code>.</td></tr>
   <tr><td><code>ready_after</code>, <code>output_off_after</code></td><td>Minutes until the device counts as ready (15), and minutes without lock after which the output is switched off (off).</td></tr>
   <tr><td><code>alerts</code>, <code>hold</code>, <code>syslog</code>, <code>run</code>, <code>webhook</code>, <code>webhook_format</code>, <code>min_sats</code>, <code>min_signal</code>, <code>max_holdover</code>, <code>heartbeat</code>, <code>report</code>, <code>report_send</code></td><td>Alerts, messages and reports, see <a href="#pi-alerts">below</a>.</td></tr>
-  <tr><td><code>serial</code></td><td>Which device, when several are connected.</td></tr>
+  <tr><td><code>auto_connect</code>, <code>auto_connect_serial</code>, <code>auto_time</code>, <code>auto_time_profile</code></td><td>Automatic profiles, by the names of profiles that the service keeps, as for <a href="#serve"><code>serve</code></a>.</td></tr>
+  <tr><td><code>serial</code></td><td>Which device, when several are connected. See <a href="#pi-devices">Several devices</a>.</td></tr>
 </table>
+<p>Settings changed in the web app win over this file. They are in <code>/var/lib/lbe-mini-gpsdo-control/web-settings.conf</code>; delete that file and restart the service to go back.</p>
 <p>A mistake in the file ends the service with exit code 2, and it is not tried again until you restart it. The journal names the line (here and below without the time and the name of the service that <code>journalctl</code> puts in front):</p>
 <pre>journalctl -u lbe-mini-gpsdo-control -n 20
   /etc/lbe-mini-gpsdo-control.conf: line 1 is not understood.</pre>
-<p>When the device is unplugged the service ends with exit code 1, and systemd starts it again after 5 seconds, then at growing intervals of up to a minute, until the device is back.</p>
-<p>While the service runs, the other commands work through it. This is <code>info</code>, and a command by a user who is not in the group <code>lbe-mini</code>:</p>
+<p>When the device is unplugged the service ends with exit code 1, and systemd starts it again after 5 seconds, then at growing intervals of up to a minute, until the device is back. Unplugging a real device under the service has not been tried.</p>
+<p>While the service runs, the other commands work through it. This is <code>info</code>, and a command by a user who is not in the group <code class="n">lbe-mini</code>:</p>
 <pre>lbe-mini-gpsdo-control-cli info
   Device     mini GPS reference (simulated)  serial SIM0001  firmware 1.17
   Output     enabled, drive 32 mA (+10.3 dBm at 10 MHz, vendor figure)
@@ -889,19 +936,29 @@ sudo systemctl restart lbe-mini-gpsdo-control</pre>
 lbe-mini-gpsdo-control-cli info
   The system service has the device, but this user may not use it: add the user to the group lbe-mini
   (sudo usermod -aG lbe-mini USER) and log in again. --direct opens the device without the service.</pre>
-<p>A server of its own (<code>nmea</code>, <code>http</code>, <code>ubx</code>, <code>ntp</code>) or an alert action (<code>--run</code>, <code>--webhook</code>, <code>--syslog</code>) is refused beside the service: set it in the configuration.</p>
+<p>A server of its own (<code>nmea</code>, <code>http</code>, <code>ubx</code>, <code>ntp</code>) or an alert action (<code class="n">--run</code>, <code class="n">--webhook</code>, <code class="n">--syslog</code>) is refused beside the service: set it in the configuration.</p>
+
+<h3 id="pi-devices">Several devices</h3>
+<p>The service uses one device at a time; the others are not watched. With several connected it takes the one that <code>serial=</code> names, else the one chosen in the web app, else the first. The choice in the web app is kept over a restart. If the chosen device is missing then, another one is used until it is back.</p>
+<ul>
+<li>A command for the device that the service does not have needs its serial number, for example <code>lbe-mini-gpsdo-control-cli -s SIM0002 info</code>. It opens that device itself, so the user must be in <code>plugdev</code>.</li>
+<li>Each device has its own history. The first one keeps the usual folder; the others have a folder <code class="n">device-SERIAL</code> in it. Reports and the CSV log of every device but the first have the serial number in their names. The event log is one for all.</li>
+<li>With several devices an automatic profile is loaded only into the device whose serial number is in <code>auto_connect_serial</code>.</li>
+<li>A <code>history.bin</code> from version 1.0.3 is given to no device while several are connected and <code>serial=</code> names none. It stays as it is, and the journal says how to assign it: write the serial number into <code class="n">history-device.txt</code> in its folder.</li>
+</ul>
+<p>Several devices have been tried with the simulator only: <code>GPSDO_SIM_DEVICES=2</code> (up to 4) gives it SIM0001, SIM0002 and so on.</p>
 
 <h3 id="pi-alerts">Event log, alerts and reports</h3>
-<p>The service keeps the <a href="#events">event log</a> without being asked. <code>--system</code> reads the files of the system service:</p>
+<p>The service keeps the <a href="#events">event log</a> without being asked. <code class="n">--system</code> reads the files of the system service:</p>
 <pre>lbe-mini-gpsdo-control-cli events --system -n 8
-  2026-12-24 11:15:49 UTC  service  start         service started, version 1.0.3
-  2026-12-24 11:15:49 UTC  service  connected     device connected, firmware 1.17
-  2026-12-24 11:16:07 UTC  service  signal        GPS signal lost, holdover
-  2026-12-24 11:16:07 UTC  service  lock          PLL UNLOCKED
-  2026-12-24 11:16:07 UTC  service  fix           GPS fix lost
-  2026-12-24 11:16:15 UTC  service  signal        GPS signal back after 8 s of holdover
-  2026-12-24 11:16:15 UTC  service  lock          PLL locked after 8 s
-  2026-12-24 11:16:16 UTC  service  fix           GPS fix back after 9 s</pre>
+  2026-12-30 11:11:09 UTC  service  start         service started, version 1.1.0
+  2026-12-30 11:11:09 UTC  service  connected     device connected, firmware 1.17
+  2026-12-30 11:11:31 UTC  service  signal        GPS signal lost, holdover
+  2026-12-30 11:11:31 UTC  service  lock          PLL UNLOCKED
+  2026-12-30 11:11:31 UTC  service  fix           GPS fix lost
+  2026-12-30 11:11:39 UTC  service  signal        GPS signal back after 8 s of holdover
+  2026-12-30 11:11:39 UTC  service  lock          PLL locked after 8 s
+  2026-12-30 11:11:39 UTC  service  fix           GPS fix back after 8 s</pre>
 <p><a href="#alerts">Alerts</a> are off until the configuration says otherwise. This example sends them to the system log and to a phone, with a still-running message once a day and a report each month:</p>
 <pre>alerts=yes
 syslog=yes
@@ -913,17 +970,17 @@ report_send=yes</pre>
 <p>Without an action the alerts appear only in the journal, beside the messages of the other parts of the service:</p>
 <pre>journalctl -u lbe-mini-gpsdo-control -n 20
   alerts: Also reported: fewer than 5 satellites in use.
-  alerts: 11:15:49 UTC  STARTED    alerts are on, the service watches the device
-  alerts: 11:16:07 UTC  ALERT      GPS signal lost, holdover
-  alerts: 11:16:07 UTC  ALERT      PLL UNLOCKED
-  alerts: 11:16:07 UTC  ALERT      GPS fix lost
-  alerts: 11:16:15 UTC  RECOVERED  GPS signal back after 8 s of holdover
-  alerts: 11:16:15 UTC  RECOVERED  PLL locked after 8 s
-  alerts: 11:16:16 UTC  RECOVERED  GPS fix back after 9 s</pre>
+  alerts: 11:11:09 UTC  STARTED    alerts are on, the service watches the device
+  alerts: 11:11:31 UTC  ALERT      GPS signal lost, holdover
+  alerts: 11:11:31 UTC  ALERT      PLL UNLOCKED
+  alerts: 11:11:31 UTC  ALERT      GPS fix lost
+  alerts: 11:11:39 UTC  RECOVERED  GPS signal back after 8 s of holdover
+  alerts: 11:11:39 UTC  RECOVERED  PLL locked after 8 s
+  alerts: 11:11:39 UTC  RECOVERED  GPS fix back after 8 s</pre>
 <p>Every user of the Pi can read the configuration as it is installed. If it holds a webhook address that should stay secret, keep it to root and the service:</p>
 <pre>sudo chown root:lbe-mini /etc/lbe-mini-gpsdo-control.conf
 sudo chmod 640 /etc/lbe-mini-gpsdo-control.conf</pre>
-<p>A command given with <code>run=</code> runs as <code>lbe-mini</code>: it sees no home folder and may write only in <code>/var/lib/lbe-mini-gpsdo-control</code> and in a <code>/tmp</code> of its own.</p>
+<p>A command given with <code>run=</code> runs as <code class="n">lbe-mini</code>: it sees no home folder and may write only in <code>/var/lib/lbe-mini-gpsdo-control</code> and in a <code>/tmp</code> of its own.</p>
 <p><a href="#reports">Reports</a> are written to <code>/var/lib/lbe-mini-gpsdo-control/reports</code>, which only root and the service can open. The same figures for the present or the last month, on the screen:</p>
 <pre>lbe-mini-gpsdo-control-cli report --period month --system
 lbe-mini-gpsdo-control-cli report --period month --previous --system</pre>
@@ -937,21 +994,30 @@ nmea=off</pre>
 <p>Then open <code>http://pi.example.org:10111/</code> or <code>http://192.0.2.10:10111/</code>. From elsewhere, or with <code>lan=no</code>, use the <a href="#ssh-tunnel">SSH tunnel</a>. Do not forward the port in the router: the server has no password and no encryption.</p>
 
 <h3 id="pi-web-app">Web app: the whole device in a browser</h3>
-<p>The service has a second page, with a password, that also changes settings, on a PC, tablet or phone. It has the pages of the Windows app in the same order, from Home and Dashboard to Terminal, Help, About and Settings. It is closed until a password is set:</p>
+<p>The service has a second page, with a password, that also changes settings, on a PC, tablet or phone. It has the 18 pages of the Windows app in the same order, from Home and Dashboard to Terminal, Help, About and Settings. The web interface has a version number of its own, 0.4.0; <b>About</b> shows both. It is closed until a password is set:</p>
 <pre>sudo lbe-mini-gpsdo-control-cli web-password --lan</pre>
-<p>The command asks for a password twice (8 characters or more) and prints the address, such as <code>http://192.0.2.10:10114/</code>. The running service opens it within 5 seconds. <code>web-password off</code> closes it; without <code>--lan</code> it answers only on the Pi, for the <a href="#ssh-tunnel">SSH tunnel</a>. Frequency, drive and switching the output off ask first. Every change but the blinking LED is in the event log, and <code>readonly=yes</code> refuses them all but the LED. After five wrong passwords an address has to wait.</p>
+<p>The command asks for a password twice (8 characters or more) and prints the address, such as <code>http://192.0.2.10:10114/</code>. The running service opens it within 5 seconds. <code class="n">web-password off</code> closes it; without <code class="n">--lan</code> it answers only on the Pi, for the <a href="#ssh-tunnel">SSH tunnel</a>. Frequency, drive and switching the output off ask first. Every change but the blinking LED is in the event log, and <code>readonly=yes</code> refuses them all but the LED. After five wrong passwords an address has to wait.</p>
+<div class="shot app"><img src="screenshots/54-web-home.png" alt="Home page of the web app"><div class="cap">Home in the web app, with the simulator. The bar at the top is on every page.</div></div>
+<table>
+  <tr><th style="width:24%">Bar at the top</th><th>What it does</th></tr>
+  <tr><td>Menu button</td><td>Hides the menu altogether and shows it again. The button above the menu shrinks it to icons.</td></tr>
+  <tr><td>Device</td><td>The device in use, with model, firmware and state. With several devices connected it changes the service over to another one, after a question that names the running commands: they end, as do antenna tests and recordings. It takes a few seconds, needs no new login, writes nothing to either device and holds for every browser. If the chosen device is missing, the line says so, and <b>Keep using this one</b> stays with the present one. With <code>serial=</code> or <code>web_settings=no</code> in the configuration no other device can be chosen. See <a href="#pi-devices">Several devices</a>.</td></tr>
+  <tr><td>Full screen</td><td>Gives the page the whole screen, without the menu. Esc or the button ends it. A browser without full screen still hides the menu.</td></tr>
+  <tr><td>Appearance</td><td><b>Text</b> (Small, Standard, Large), <b>Width</b> (Standard, Wide), <b>Color</b> (System, Light, Dark, Dark blue, Black) and <b>Color blindness</b> (Standard, Red-green, Blue-yellow, High contrast).</td></tr>
+</table>
+<p>Appearance and menu are kept in the browser. On <b>Events</b> the entries can be filtered by type (power, GPS, PLL, changes, logins, service, alerts) and sorted by a click on a heading.</p>
 <table>
   <tr><th>Different from the Windows app</th><th>In the web app</th></tr>
-  <tr><td>Settings</td><td>They belong to the service, apply at once and to every browser, and win over its configuration file. Appearance (Black at first), time zone, alert sound and notice are kept in the browser. <code>web_settings=no</code> in the configuration file makes the settings read-only there.</td></tr>
+  <tr><td>Settings</td><td>They belong to the service, apply at once and to every browser, and win over its configuration file. The color (Black at first), time zone, alert sound and notice are kept in the browser.</td></tr>
   <tr><td>Profiles</td><td>The service keeps up to 50 by name. They can be uploaded from and downloaded to the computer with the browser.</td></tr>
   <tr><td>NTP server page</td><td>Shown from the start; it can be hidden on Settings. The server itself stays off until it is switched on.</td></tr>
   <tr><td>Alert command</td><td>Shown only. It can be set in the configuration file (<code>run=</code>), never from a browser.</td></tr>
-  <tr><td>Terminal</td><td>The commands run on the service's computer, up to four at once, and go on when the page is closed. <code>serve</code>, the server commands, <code>web-password</code> and paths of files are refused.</td></tr>
+  <tr><td>Terminal</td><td>The commands run on the service's computer, up to four at once, and go on when the page is closed. <code>serve</code>, the server commands, <code class="n">web-password</code> and paths of files are refused.</td></tr>
   <tr><td>Record log, exports</td><td>The service records the log (up to 16 MB), then the browser downloads it. <b>Export PDF</b> opens the browser's print window; choose <i>Save as PDF</i> there.</td></tr>
   <tr><td>Hidden position</td><td>The position scatter and the X-Y plots of the position are empty; the Windows app shows metres from the average.</td></tr>
-  <tr><td>Not there</td><td>Notification area, start with Windows, <b>Open folder</b> and the choice between several devices.</td></tr>
+  <tr><td>Not there</td><td>Notification area, start with Windows and <b>Open folder</b>.</td></tr>
 </table>
-<p>It is plain HTTP, for your own network. From elsewhere use a VPN, Raspberry Pi Connect or the SSH tunnel; do not forward the port in the router. Programs can use the same functions as JSON, see <code>docs/web-api.md</code>.</p>
+<p>It is plain HTTP, for your own network. From elsewhere use a VPN, Raspberry Pi Connect or the SSH tunnel; do not forward the port in the router. The page has been used in browsers on a PC with a real device, but not every function: see <a href="#tested">section 13</a>. Programs can use the same functions as JSON, see <code class="n">docs/web-api.md</code> in the sources.</p>
 
 <h3 id="pi-chrony">Time for the local network with chrony</h3>
 <p>The service sends chrony one time sample a second through a socket, and chrony serves the time on port 123. Without a pulse per second the accuracy stays in the milliseconds. Keep some network servers in chrony's configuration, so that a wrong reference is noticed. After <code>make install</code>, install chrony first: <code>sudo apt install chrony</code>.</p>
@@ -961,7 +1027,7 @@ nmea=off</pre>
 <li>chrony makes the socket as root, so the service may not write to it. Give it to the service's account with these lines in <code>sudo systemctl edit chrony</code>:
 <pre>[Service]
 ExecStartPost=-+/bin/chown lbe-mini /run/chrony.lbe-mini.sock</pre>
-Do not give it to the group <code>lbe-mini</code>: whoever can write there can set the computer's clock, and that group is for everyone who may use the device.</li>
+Do not give it to the group <code class="n">lbe-mini</code>: whoever can write there can set the computer's clock, and that group is for everyone who may use the device.</li>
 <li>Set <code>chrony=/run/chrony.lbe-mini.sock</code> in <code>/etc/lbe-mini-gpsdo-control.conf</code> and restart both:
 <pre>sudo systemctl restart chrony lbe-mini-gpsdo-control</pre>
 The journal of the service then says <i>chrony: Samples for chrony go to ...</i>, or <i>chrony: Cannot send to ...</i> with an error number: 2 means that the socket is not there, 13 that the service may not write to it.</li>
@@ -971,10 +1037,10 @@ The journal of the service then says <i>chrony: Samples for chrony go to ...</i>
   Computer clock minus chrony's time: +0.200 ms, usually within 0.300 ms; the time is good to 7.2 ms by chrony's reckoning.
   chrony only watches this device: its refclock line has the option noselect.
   Computer clock minus this device's time: +53.210 ms, last sample 7 s ago; spread 0.900 ms over 16 samples.</pre></li>
-<li>Measure the <a href="#delay">USB delay</a>. Without <code>--server</code> the command uses chrony's own estimate, which works only while chrony follows another source, as it does with <code>noselect</code>.
+<li>Measure the <a href="#delay">USB delay</a>. Without <code class="n">--server</code> the command uses chrony's own estimate, which works only while chrony follows another source, as it does with <code>noselect</code>.
 <pre>lbe-mini-gpsdo-control-cli measure-delay -t 3600</pre>
-Enter the line <code>delay=N</code> that it prints in the service's configuration and restart the service. If there is a <code>delay=</code> already, add the new figure to it. After that the difference in <code>chrony-status</code> should be a few milliseconds at most.</li>
-<li>Take <code>noselect</code> out, allow your network to ask, and restart chrony:
+Enter the line <code>delay=N</code> that it prints in the service's configuration and restart the service. If there is a <code>delay=</code> already, add the new figure to it. After that the difference in <code class="n">chrony-status</code> should be a few milliseconds at most.</li>
+<li>Take <code>noselect</code> out (chrony following the device has not been tried), allow your network to ask, and restart chrony:
 <pre>allow 192.0.2.0/24</pre></li>
 </ol>
 <p>With the device in use the answer is, here with the computers that take their time from the Pi (chrony tells that only root):</p>
@@ -987,26 +1053,26 @@ Enter the line <code>delay=N</code> that it prints in the service's configuratio
     192.0.2.77                   1234 requests, last 17 s ago, 2 not answered
     2001:db8::5                     1 request,  last 5 min ago</pre>
 <table>
-  <tr><th style="width:24%">Exit code</th><th><code>chrony-status</code></th></tr>
+  <tr><th style="width:24%">Exit code</th><th><code class="n">chrony-status</code></th></tr>
   <tr><td>0</td><td>chrony uses the device, alone or together with other sources.</td></tr>
   <tr><td>3</td><td>chrony runs without using it. The text says why: not in the configuration, no samples, <code>noselect</code>, too few samples, or a time that disagrees with the other sources.</td></tr>
-  <tr><td>1</td><td>chrony was not reached, or <code>--clients</code> without root.</td></tr>
+  <tr><td>1</td><td>chrony was not reached, or <code class="n">--clients</code> without root.</td></tr>
   <tr><td>2</td><td>Not on Linux.</td></tr>
 </table>
-<p>The figures of <code>chronyc sources</code> and <code>chronyc sourcestats</code> are the same ones; the device has the name <code>GPS</code> there. For microseconds instead of milliseconds a second GPS receiver with a pulse output on a GPIO pin is needed; <code>pi5-pps.md</code> in the sources and in the package describes it.</p>
+<p>The figures of <code>chronyc sources</code> and <code>chronyc sourcestats</code> are the same ones; the device has the name <code>GPS</code> there. For microseconds instead of milliseconds a second GPS receiver with a pulse output on a GPIO pin is needed; <code class="n">pi5-pps.md</code> in the sources and in the package describes it, untried.</p>
 
 <h3 id="pi-update">Updating and removing</h3>
 <table>
   <tr><th style="width:24%">Task</th><th>Package</th><th>make install</th></tr>
-  <tr><td>Update</td><td>Build and install the new package as before. A running service is restarted.</td><td><code>make -f makefile.linux</code>, <code>sudo make -f makefile.linux install-service install-man</code>, then <code>sudo systemctl restart lbe-mini-gpsdo-control</code>.</td></tr>
+  <tr><td>Update</td><td>Unzip and install the new packages as before. A running service is restarted.</td><td><code>make -f makefile.linux</code>, <code>sudo make -f makefile.linux install-service install-man</code>, then <code>sudo systemctl restart lbe-mini-gpsdo-control</code>.</td></tr>
   <tr><td>Your configuration</td><td>Kept. If both you and the new version have changed the file, dpkg asks; Enter keeps yours.</td><td>Never overwritten; compare it with <code>plat/lbe-mini-gpsdo-control.conf</code> for new keys.</td></tr>
   <tr><td>Remove</td><td><code>sudo apt remove lbe-mini-gpsdo-control</code>. Configuration, history, event log and reports stay.</td><td><code>sudo make -f makefile.linux uninstall-service uninstall uninstall-man</code>. Configuration and data stay.</td></tr>
   <tr><td>Remove everything</td><td><code>sudo apt purge lbe-mini-gpsdo-control</code> also deletes the configuration and <code>/var/lib/lbe-mini-gpsdo-control</code>.</td><td>Also delete these two by hand.</td></tr>
 </table>
-<p>The account <code>lbe-mini</code> stays in every case (<code>sudo userdel lbe-mini</code>), as do each user's own files and lines entered with <code>systemctl edit</code>. Take the refclock line out of chrony's configuration too. To change from <code>make install</code> to the package, run the three <code>uninstall</code> targets first, and <code>uninstall-gui</code> if you had installed the desktop app that way; they stop and disable the service.</p>
+<p>The account <code class="n">lbe-mini</code> stays in every case (<code>sudo userdel lbe-mini</code>), as do each user's own files and lines entered with <code>systemctl edit</code>. Take the refclock line out of chrony's configuration too. To change from <code>make install</code> to the package, run the three <code>uninstall</code> targets first, and <code class="n">uninstall-gui</code> if you had installed the desktop app that way; they also stop and disable the service.</p>
 
 <h2 id="ssh">12. Remote control over SSH</h2>
-<p>Everything the command line can do works over SSH, with the service of <a href="#headless">section 11</a> or without it. With the service several log-ins can use the device at once, and it goes on when one of them ends. The names are those of section 11, and the note of <a href="#pi">section 10</a> applies here too.</p>
+<p>Everything the command line can do works over SSH, with the service of <a href="#headless">section 11</a> or without it. With the service several log-ins can use the device at once, and it goes on when one of them ends. The names are those of section 11.</p>
 
 <h3 id="ssh-key">Logging in with a key</h3>
 <p>On the Windows PC, in PowerShell, make a key pair unless you have one. Give it a passphrase; Windows' ssh-agent service can hold the key so that it is not asked each time.</p>
@@ -1040,16 +1106,16 @@ $LASTEXITCODE
   4
 ssh gpsdo lbe-mini-gpsdo-control-cli status -t 2
   GPS ok        PLL locked   losses 1
-  GPS ok        PLL locked   losses 1   fix 3D   sv 10  2026-12-24 11:17:25 UTC  51.477925,-0.001474 48m  tAcc 25 ns  drift -3 ns/s fAcc 380 ps/s</pre>
-<div class="note"><b>Without <code>-t</code>, <code>output</code> and <code>drive</code> do not ask.</b> <code>ssh gpsdo COMMAND</code> gives the program no terminal, and it then takes the command for part of a script: <code>output off</code> switches the output off at once. <code>set</code> and <code>load</code> still ask, unless they have <code>-y</code>. <code>ssh -t gpsdo COMMAND</code> gives it a terminal, and <code>output</code> and <code>drive</code> ask too.</div>
+  GPS ok        PLL locked   losses 1   fix 3D   sv 10  2026-12-30 11:11:42 UTC  51.477884,-0.001482 47m  tAcc 25 ns  drift -3 ns/s fAcc 380 ps/s</pre>
+<div class="note"><b>Without <code class="n">-t</code>, <code>output</code> and <code>drive</code> do not ask.</b> <code>ssh gpsdo COMMAND</code> gives the program no terminal, and it then takes the command for part of a script: <code>output off</code> switches the output off at once. <code>set</code> and <code>load</code> still ask, unless they have <code class="n">-y</code>. <code>ssh -t gpsdo COMMAND</code> gives it a terminal, and <code>output</code> and <code>drive</code> ask too.</div>
 <pre>ssh -t gpsdo lbe-mini-gpsdo-control-cli set 28.8M</pre>
-<p>Files named on the command line, as in <code>log -o</code> and <code>save</code>, are files on the Pi. Fetch them with <code>scp gpsdo:clock.csv .</code></p>
+<p>Files named on the command line, as in <code class="n">log -o</code> and <code>save</code>, are files on the Pi. Fetch them with <code>scp gpsdo:gps.csv .</code></p>
 
 <h3 id="ssh-tui">tui</h3>
-<p><code>tui</code> needs a terminal: log in and start it, or use <code>-t</code>. Without one it prints status lines instead and says so.</p>
+<p><code>tui</code> needs a terminal: log in and start it, or use <code class="n">-t</code>. Without one it prints status lines instead and says so.</p>
 <pre>ssh -t gpsdo lbe-mini-gpsdo-control-cli tui</pre>
 <div class="shot"><img src="screenshots/53-tui.png" alt="lbe-mini-gpsdo-control-cli tui at 80 x 24"><div class="cap"><code>tui</code> at 80 &times; 24 beside a service with the simulator, after the command <code>ready</code>.</div></div>
-<p>The top line says where the data comes from: <i>via service</i>, <i>device here</i> when <code>tui</code> has opened the device itself, or <i>no device</i>; it then looks again every 2 seconds. The frequency is shown with up to 9 decimals, with <i>about</i> in front if it has more. The display never shows the position; <code>status</code> on the command line prints it, unless <code>tui</code> was started with <code>--hide-position</code>. Alarms are also written into the output with their time.</p>
+<p>The top line says where the data comes from: <i>via service</i>, <i>device here</i> when <code>tui</code> has opened the device itself, or <i>no device</i>; it then looks again every 2 seconds. The frequency is shown with up to 9 decimals, with <i>about</i> in front if it has more. The display never shows the position; <code>status</code> on the command line prints it, unless <code>tui</code> was started with <code class="n">--hide-position</code>. Alarms are also written into the output with their time.</p>
 <table>
   <tr><th style="width:32%">Key</th><th>Effect</th></tr>
   <tr><td>F1, or <code>?</code> on an empty line</td><td>Help; any key closes it.</td></tr>
@@ -1057,7 +1123,7 @@ ssh gpsdo lbe-mini-gpsdo-control-cli status -t 2
   <tr><td>F3</td><td>Next drive strength: 8, 16, 24, 32 mA. Asks first.</td></tr>
   <tr><td>F4</td><td>Puts <code>set </code> on the command line; type a frequency and press Enter. Asks before writing.</td></tr>
   <tr><td>F5, Ctrl+L</td><td>Draws the whole screen again.</td></tr>
-  <tr><td>Enter</td><td>Runs the command line: the commands of <a href="#cmds">section 4</a> except <code>tui</code> and, beside a service, the servers; for example <code>info</code> or <code>status -t 5</code>. The display stays live meanwhile.</td></tr>
+  <tr><td>Enter</td><td>Runs the command line: the commands of <a href="#cmds">section 4</a> except <code>tui</code> and, beside a service, the servers; for example <code>info</code> or <code class="n">status -t 5</code>. The display stays live meanwhile.</td></tr>
   <tr><td>Up, Down; Tab</td><td>Earlier commands; completes the name of a command.</td></tr>
   <tr><td>PgUp, PgDn</td><td>Scroll the output.</td></tr>
   <tr><td>y, n</td><td>Answer a question. Enter and Esc mean no.</td></tr>
@@ -1071,40 +1137,58 @@ ssh gpsdo lbe-mini-gpsdo-control-cli status -t 2
 <pre>ssh -t gpsdo tmux new -As gpsdo</pre>
 <p>Start <code>tui</code> or a long <code>log</code> in it. Ctrl+B, then D leaves the session with everything in it running. For a permanent record use the service's history or its <code>log=</code> instead: they start again with the Pi.</p>
 
-<h3 id="ssh-tunnel">Status page through SSH</h3>
-<p>With <code>-L</code> the PC reaches the status server of the Pi through the encrypted connection, and <code>lan=no</code> can stay as it is. <code>-N</code> starts no command.</p>
+<h3 id="ssh-tunnel">Status page and web app through SSH</h3>
+<p>With <code class="n">-L</code> the PC reaches the status server of the Pi through the encrypted connection, and <code>lan=no</code> can stay as it is. <code class="n">-N</code> starts no command.</p>
 <pre>ssh -N -L 10111:127.0.0.1:10111 gpsdo</pre>
-<p>While this runs, open <code>http://127.0.0.1:10111/</code> on the PC. If port 10111 is taken there, for example by the Windows app's own status server, use another for the first number, <code>-L 20111:127.0.0.1:10111</code>, and open <code>http://127.0.0.1:20111/</code>. The address must be <code>127.0.0.1</code> or <code>localhost</code>: with <code>lan=no</code> the server refuses any other name with <i>403</i>. TermByte has no setting for this; add the line <code>LocalForward 10111 127.0.0.1:10111</code> to the block in <code>.ssh\config</code>, and it holds for every connection under that name. The ports of the NMEA server (10110) and the UBX bridge (10112) can be forwarded in the same way.</p>
+<p>While this runs, open <code>http://127.0.0.1:10111/</code> on the PC. If port 10111 is taken there, for example by the Windows app's own status server, use another for the first number, <code>-L 20111:127.0.0.1:10111</code>, and open <code>http://127.0.0.1:20111/</code>. The address must be <code>127.0.0.1</code> or <code>localhost</code>: with <code>lan=no</code> the server refuses any other name with <i>403</i>. TermByte has no setting for this; add the line <code>LocalForward 10111 127.0.0.1:10111</code> to the block in <code>.ssh\config</code>, and it holds for every connection under that name. The ports of the NMEA server (10110), the UBX bridge (10112) and the <a href="#pi-web-app">web app</a> (10114) can be forwarded in the same way; for the web app a password without <code class="n">--lan</code> is enough then.</p>
 
 <h3 id="ssh-drop">When the line drops</h3>
 <table>
   <tr><th style="width:38%">What was running</th><th>What becomes of it</th></tr>
   <tr><td>The service</td><td>Goes on, with its servers, history and alerts.</td></tr>
-  <tr><td><code>tui</code>, or a command in a terminal (<code>ssh -t</code>, or after logging in)</td><td>Ends. A <code>log</code> keeps the rows written so far.</td></tr>
+  <tr><td><code>tui</code>, or a command in a terminal (<code class="n">ssh -t</code>, or after logging in)</td><td>Ends. A <code>log</code> keeps the rows written so far.</td></tr>
   <tr><td>A question that was still open</td><td>Counts as no: nothing is written. After a yes the plan is written, also when the line drops during the wait for the lock; look at it with <code>info</code>.</td></tr>
-  <tr><td>A command without a terminal (<code>ssh gpsdo COMMAND</code>)</td><td>Ends with its next line of output. In a test on Windows <code>log</code> and <code>watch</code>, which print nothing while all is well, ran on; give them <code>ssh -t</code>, and look for left-over ones with <code>pgrep -a lbe-mini</code>, which also lists the service (<code>serve</code>).</td></tr>
-  <tr><td>Anything in tmux</td><td>Goes on; <code>tmux new -As gpsdo</code> returns to it.</td></tr>
+  <tr><td>A command without a terminal (<code>ssh gpsdo COMMAND</code>)</td><td>Ends with its next line of output. In a test on Windows <code>log</code> and <code>watch</code>, which print nothing while all is well, ran on; give them <code class="n">ssh -t</code>, and look for left-over ones with <code class="n">pgrep -a lbe-mini</code>, which also lists the service (<code>serve</code>).</td></tr>
+  <tr><td>Anything in tmux</td><td>Goes on; <code class="n">tmux new -As gpsdo</code> returns to it.</td></tr>
 </table>
 <p>The Pi may notice a dead line only after some time. A program left behind does not block the service. Without a service it can keep the device until it ends; <code>pgrep</code> finds it here too.</p>
 
 <h3 id="ssh-readonly">Read-only</h3>
 <table>
   <tr><th style="width:38%">Setting</th><th>Effect</th></tr>
-  <tr><td><code>--read-only</code> with a command</td><td>This command changes nothing. <code>tui --read-only</code> refuses F2 to F4 and every command that writes.</td></tr>
+  <tr><td><code class="n">--read-only</code> with a command</td><td>This command changes nothing. <code class="n">tui --read-only</code> refuses F2 to F4 and every command that writes.</td></tr>
   <tr><td><code>readonly=yes</code> in the configuration</td><td>Nobody can change frequency, output, drive or registers through the service, and <code>output_off_after</code> leaves the output on.</td></tr>
 </table>
 <pre>lbe-mini-gpsdo-control-cli set 25M -y
   Read-only: nothing was changed. The service was started so: take readonly=yes out of its configuration, or --read-only off its
   command line, and restart it.</pre>
-<p>Both guard against mistakes. A user in the group <code>plugdev</code> can still open the device with <code>--direct</code>; leave users who are only to look out of that group and give them <code>lbe-mini</code> alone. Members of <code>sudo</code> can change the configuration in any case.</p>
+<p>Both guard against mistakes. A user in the group <code>plugdev</code> can still open the device with <code class="n">--direct</code>; leave users who are only to look out of that group and give them <code class="n">lbe-mini</code> alone. Members of <code>sudo</code> can change the configuration in any case.</p>
 
 <h2 id="tech">13. Technical notes</h2>
-<p>LBE-Mini GPSDO Control (<code>lbe-mini-gpsdo-control-cli</code>) is not made by Leo Bodnar Electronics. Its USB protocol was worked out from the original
+<p>LBE-Mini GPSDO Control is not made or endorsed by Leo Bodnar Electronics. Its USB protocol was worked out from the original
 configuration app (v1.10). The device is a USB HID device (VID 1DD2, PID 2211). Settings are written as HID feature
-reports, and status arrives as input reports carrying lock flags and the GPS receiver's UBX messages.
-The full protocol is in <code>analysis.md</code> beside the source.</p>
-<div class="note">Most features have only been checked offline and with the simulator. Of a real device it is not known how long it takes to lock after a write, whether it returns every divider exactly as written (if not, <code>set</code> reports a difference although the plan is in), and whether its receiver announces leap seconds.
-Check settings on real hardware with <code>info</code> after writing them, and use a frequency counter if exact output matters.</div>
+reports, and status arrives as input reports carrying lock flags and the GPS receiver's UBX messages.</p>
+<h3 id="tested">What has been tested</h3>
+<table>
+  <tr><th style="width:24%">With</th><th>What</th></tr>
+  <tr><td>Simulator</td><td>Every function, by automatic tests, on Windows 11 and on a Raspberry Pi 5 (4 GB, Raspberry Pi OS 64-bit, Debian 13).</td></tr>
+  <tr><td>One real device (firmware 1.17) on the Raspberry Pi 5</td><td>Service, all 18 pages of the web app, history, events, NMEA, status server, and chrony receiving GPS time (compared only; it never steered the clock). On 29 December 2026 these were changed from the web app and put back: drive (8, 16 and 24 mA), the blinking LED, output off and on, 10 to 5 MHz and back with a profile, and read-only. The packages were installed and upgraded several times.</td></tr>
+  <tr><td>Not tried with a real device</td><td>Version 1.1.0 of the Windows app (the last writes from Windows were made with 0.0.30); several devices at once; 32 mA and factory defaults from the web app; unplugging the device under the service; the output frequency with a counter.</td></tr>
+  <tr><td>Not tried at all</td><td>Windows 10; other models of Raspberry Pi; the desktop app on a real monitor or touch screen; a second receiver with a pulse output; webhooks to ntfy or another real service.</td></tr>
+</table>
+<p>Of a real device it is not known how long it takes to lock after a write, whether it returns every divider exactly as written (if not, <code>set</code> reports a difference although the plan is in), and whether its receiver announces leap seconds. Check settings with <code>info</code> after writing them, and use a frequency counter if exact output matters.</p>
+<h3 id="limits">Known limitations</h3>
+<ul>
+<li>Long times were shortened in the tests: a still-running message after hours, the end of a real week or month, 30 minutes without lock, a survey over days.</li>
+<li>After a period in which the program was off, only the latest finished week or month gets its report.</li>
+<li>Beside another program that has the device the app loads no automatic profile; a daily one that is due is loaded when the app takes the device over.</li>
+<li>A copy of the Windows app that finds its history folder in use when it starts records no history until it is restarted. <b>Clear saved history...</b> in the desktop app on the Raspberry Pi does not clear the service's history.</li>
+<li><code class="n">--export-csv</code> and <code class="n">--export-pdf</code> of the apps read the app's own history folder, not the service's.</li>
+<li>Once the app has the device, a service started later is refused until the app is closed.</li>
+<li>For about 10 seconds around an added leap second the program's own NTP server answers as unsynchronised.</li>
+<li><code>tui</code> was tested in the Windows console and over SSH in TermByte, with the simulator.</li>
+<li>The pages were not tried with a screen reader or with Windows' high-contrast themes.</li>
+</ul>
 
 <h2 id="license">14. License</h2>
 <p>Copyright (C) 2026 Martin Niec, Stratuo &middot; <a href="https://www.stratuo.com">www.stratuo.com</a></p>
@@ -1140,6 +1224,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 </pre>
 
-<div class="footer">LBE-Mini GPSDO Control help · version 1.0.3 · built from the LBE-Mini GPSDO Control sources in lbe-mini-gpsdo-control/core, plat, cli and gui</div>
+<div class="footer">LBE-Mini GPSDO Control help · version 1.1.0, 30 December 2026 · built from the LBE-Mini GPSDO Control sources in lbe-mini-gpsdo-control/core, plat, cli and gui</div>
 </body>
 </html>

@@ -1,5 +1,5 @@
 #!/usr/bin/make -f
-# debian/rules - builds the two packages through makefile.linux. NOT YET RUN ON LINUX (2026-12-22).
+# debian/rules - builds the two packages through makefile.linux.
 # Usual way in: make -f makefile.linux deb   (tools/build-deb.sh)
 # Without the desktop app (needs no GTK): the build profile pkg.lbe-mini-gpsdo-control.nogtk (NO_GTK=1 with make deb)
 
@@ -24,7 +24,7 @@ DIRS = DESTDIR=$(CURDIR)/debian/tmp PREFIX=/usr UDEVDIR=/usr/lib/udev/rules.d UN
 build:
 	dh $@ --buildsystem=makefile
 
-# debian/changelog must be for this version: 1.4.0, or 1.4.0+something
+# debian/changelog must be for this version: 1.1.0, or 1.1.0+something
 override_dh_auto_configure:
 	@v='$(DEB_VERSION)'; if [ -z '$(APP_VERSION)' ] || [ "$${v%%+*}" != '$(APP_VERSION)' ]; then \
 	  echo "debian/changelog has version $$v, but MINIGPS_VERSION is '$(APP_VERSION)'" >&2; exit 1; fi

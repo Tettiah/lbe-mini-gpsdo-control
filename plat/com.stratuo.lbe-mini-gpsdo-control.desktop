@@ -1,6 +1,6 @@
 [Desktop Entry]
 # The GTK 4 app's menu entry for Linux desktops (labwc on Raspberry Pi OS, GNOME and others).
-# Comes with the Debian package or "make install-gui". NOT YET TRIED ON LINUX.
+# Comes with the Debian package or "make install-gui".
 Type=Application
 Version=1.5
 Name=LBE-Mini GPSDO Control

@@ -3530,8 +3530,9 @@ static void usage(void)
          "     --nmea-lan, --http-lan, --ubx-lan and --ntp-lan yes|no: --lan for one server only;\n"
          "     --auto-connect PROFILE a profile kept by the service, applied when it opens the device\n"
          "     (--auto-connect-serial SERIAL: only this one); --auto-time HH:MM and\n"
-         "     --auto-time-profile PROFILE: one for every day, local time; --web-settings no:\n"
-         "     no setting can be changed in the web app\n"
+         "     --auto-time-profile PROFILE: one for every day, local time; --web PORT|on|off:\n"
+         "     the web app (port 10114), --web-host NAME: one more name it answers to,\n"
+         "     --web-settings no: no setting can be changed in it\n"
          "  chrony-status [--clients]\n"
          "                          does chrony run and use this device, and if not why; which computers\n"
          "                          take the time from here (Linux)\n"
@@ -3560,7 +3561,7 @@ static void usage(void)
          "                          apply a profile to the device\n"
          "  output on|off [-y]      enable or disable the output (asks first in a terminal)\n"
          "  drive 8|16|24|32 [-y]   output drive strength in mA (asks first in a terminal)\n"
-         "  blink on|off            blink the front LED to identify the unit\n"
+         "  blink on|off            blink the front LED to identify the device\n"
          "  reg ADDR VALUE --force  raw PLL register write (expert use)\n");
 }
 
@@ -4023,7 +4024,7 @@ int cli_main(int argc, char **argv)
     else if (!strcmp(cmd, "blink")) {
         BYTE b[2] = { CMD_BLINK, (BYTE)onoff(pos[0]) };
         rc = feat_set(&d, b, 2) ? 1 : 0;
-        if (!rc) io_printf(b[1] ? "LED blinking. The device does not report this; look at the unit to check.\n"
+        if (!rc) io_printf(b[1] ? "LED blinking. The device does not report this; look at the device to check.\n"
                              : "LED back to normal.\n");
     } else if (!strcmp(cmd, "reg")) {
         BYTE b[3] = { CMD_WRITE_REG, ra, rv };

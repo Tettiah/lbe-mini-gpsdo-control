@@ -1,6 +1,6 @@
 # Builds the CLI for the Raspberry Pi 5 (linux/arm64, Debian 13 "Trixie") and runs the simulator test.
 #
-# UNTESTED (2026-12-21): there was no Docker on the PC where this was written.
+# Not tried (no Docker on the PC where it was written). The packages are made on a Raspberry Pi, see docs/pi5-setup.md.
 #
 #   docker build --platform linux/arm64 -f dockerfile -t lbe-mini-arm64 .
 #   docker create --name lbe lbe-mini-arm64

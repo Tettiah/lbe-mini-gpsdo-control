@@ -1,6 +1,6 @@
-# choice27: the functions planned as 1.7.0
+# choice27: the chosen functions, released with 1.1.0
 
-Tests of the 26 functions in `docs/design-chosen-functions.md`. Everything runs on the simulator, on Windows with MSYS2 in `C:\msys64`. Nothing here has been run on Linux, and nothing here may be pointed at the real device.
+Tests of the 26 functions in `docs/design-chosen-functions.md`. Everything runs on the simulator, on Windows with MSYS2 in `C:\msys64`. The core and web suites also run on the Raspberry Pi with the simulator. Nothing here may be pointed at the real device.
 
 ## Core and command line
 

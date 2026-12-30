@@ -14,7 +14,7 @@
     <h1>LBE-Mini <span>GPSDO Control</span></h1>
     <p class="for">for the Leo Bodnar Mini Precision GPS Reference Clock</p>
     <p class="tagline">Configuration, monitoring and long-term records of a GPS-disciplined reference.</p>
-    <img class="hero" src="img/dev-45-gui-black.png" alt="Dashboard in the Black theme">
+    <img class="hero" src="img/win-45-gui-black.png" alt="Dashboard in the Black theme">
     <div class="pills">
         <span class="pill">365 Hz &ndash; 812.5 MHz</span>
         <span class="pill">GPS &middot; GLONASS &middot; Galileo</span>
@@ -25,24 +25,99 @@
     <div class="trio">
         <div><b>Configuration</b>Divider plan with GPS reference, VCO and BWSEL, shown before it is written and read back afterwards.</div>
         <div><b>Monitoring</b>GPS signal, PLL lock with start time, holdover, C/N0 per satellite, receiver clock drift.</div>
-        <div><b>Records</b>Up to five years of history, an event log, CSV and PDF export.</div>
+        <div><b>Records</b>Up to five years of history, an event log, weekly or monthly reports, CSV and PDF export.</div>
     </div>
     <div class="foot">
-        <div><b>Portable: no installer, no driver.</b>Desktop app and command-line tool.</div>
+        <div><b>Portable: no installer, no driver.</b>Desktop app and command-line program.</div>
         <div style="text-align: right">Stratuo &middot; www.stratuo.com</div>
     </div>
 </section>
+
 <section class="sheet back">
-    <h2>Functions</h2>
+    <div class="band">Output and reception</div>
     <div class="features">
-        <div class="feature"><h3>Frequency synthesis</h3><p>Any frequency from 365 Hz to 812.5 MHz with up to nine decimals, or entered as a period. Where no exact plan exists, the closest is offered with its deviation. Alternative plans can be compared. After a write every field is compared and the PLL lock awaited.</p></div>
-        <div class="feature"><h3>Lock supervision</h3><p>GPS signal, fix and PLL state with loss count and holdover time. The start of the present lock is given as date, UTC time, epoch and duration. A ready indication follows after a set time of lock.</p></div>
-        <div class="feature"><h3>Satellites and antenna</h3><p>Sky plot with trails, C/N0 heat map and horizon mask; signal by constellation; antenna test with saved results for comparing locations.</p></div>
-        <div class="feature"><h3>Stability</h3><p>Availability over a day to five years, Allan deviation and drift histogram of the receiver clock. These describe the receiver, not the output signal.</p></div>
-        <div class="feature"><h3>Alerts</h3><p>Loss and return of signal, fix or lock; limits for satellites, C/N0 and holdover. Output to the Windows Event Log, a command or a webhook.</p></div>
-        <div class="feature"><h3>Interfaces</h3><p>NMEA 0183 server, JSON status and Prometheus metrics, read-only UBX bridge, and the command line for PowerShell and scripts.</p></div>
-    </div><div class="shots"><figure><img src="img/dev-12-gui-plan.png" alt="Frequency: plan preview for 28.8 MHz."><figcaption>Frequency: plan preview for 28.8 MHz.</figcaption></figure><figure><img src="img/dev-23-gui-sky.png" alt="Sky plot with heat map and horizon mask."><figcaption>Sky plot with heat map and horizon mask.</figcaption></figure><figure><img src="img/dev-42-gui-stability.png" alt="Stability: availability, Allan deviation, drift."><figcaption>Stability: availability, Allan deviation, drift.</figcaption></figure></div><div class="band">Specification</div><table class="spec"><tr><th>Supported device</th><td>Leo Bodnar Mini Precision GPS Reference Clock (USB 1DD2:2211)</td></tr><tr><th>Output</th><td>365 Hz to 812.5 MHz (published range of the device: 400 Hz to 810 MHz; the app warns outside it); drive 8, 16, 24 or 32 mA; on/off</td></tr><tr><th>System</th><td>Windows 11, 64-bit; no driver, runtime or administrator rights</td></tr><tr><th>History</th><td>1 s resolution for the last hour, averages for up to 5 years; about 6 MB</td></tr><tr><th>Appearance</th><td>Light, Dark, Dark blue, Black, or as the system</td></tr><tr><th>Without a device</th><td>Built-in simulator: start with <code>--sim</code></td></tr></table><div class="foot">
-        <div><b>LBE-Mini GPSDO Control @EDITION@ &middot; Stratuo &middot; www.stratuo.com</b><span>Pictures: built-in simulator.</span></div>
+        <div class="feature blue"><h3>Frequency synthesis</h3><p>365 Hz to 812.5 MHz with up to nine decimal places, or entered as a period (<code>100us</code>). Where no exact plan exists, the closest frequency is offered with its deviation.</p></div>
+        <div class="feature blue"><h3>Alternative plans</h3><p>Up to ten plans for one frequency with GPS reference, dividers, oscillator frequency and VCO range. The plan in use can be compared before another one is written.</p></div>
+        <div class="feature blue"><h3>Verified writing</h3><p>Every field that can be read back is compared; the first difference is named. Then the program waits up to 30&nbsp;s for the PLL to lock.</p></div>
+        <div class="feature blue"><h3>Profiles and own frequencies</h3><p>Frequency plan, drive and output state as a file. Automatic loading when a device connects or once a day. Six buttons for own frequencies.</p></div>
+        <div class="feature green"><h3>Lock supervision</h3><p>GPS signal, fix and PLL state, loss count, holdover time. Start of the present lock as date, UTC time, epoch and duration. A ready indication follows after a set time of lock.</p></div>
+        <div class="feature green"><h3>Sky plot and satellites</h3><p>Trails, C/N0 heat map, horizon mask and an estimate of the skyline. C/N0 per satellite and average by constellation.</p></div>
+        <div class="feature green"><h3>Antenna test</h3><p>Average signal at one antenna location, saved under a name. Saved tests are listed with their difference to the best one.</p></div>
+        <div class="feature green"><h3>Position survey</h3><p>Average position and spread over up to 1000 hours as the reference for the plots. It does not change the timing of the device.</p></div>
+    </div>
+    <div class="pair">
+        <figure><img src="img/win-12-gui-plan.png" alt="Frequency page with the plan preview for 28.8 MHz"><figcaption>Frequency: running plan and preview for 28.8 MHz.</figcaption></figure>
+        <figure><img src="img/win-23-gui-sky.png" alt="Sky plot with heat map and horizon mask"><figcaption>Sky plot with heat map, horizon mask and estimated skyline.</figcaption></figure>
+    </div>
+    <table class="spec small">
+        <tr><th>Frequency plan</th><td>VCO = f<sub>GPS</sub> &divide; N31 &times; N2_HS &times; N2_LS; output = VCO &divide; (N1_HS &times; NC1_LS). N31 = 1, BWSEL = 9</td></tr>
+        <tr><th>GPS reference</th><td>50 to 990 kHz within the specification of the chip; 20 kHz to 2 MHz in the extended range. The highest is preferred</td></tr>
+        <tr><th>VCO</th><td>4.85 to 5.67 GHz within the specification of the chip; 4.2 to 6.5 GHz in the extended range, only if needed</td></tr>
+        <tr><th>Example: 28.8 MHz</th><td>990 kHz &times; 10 &times; 512 = 5.0688 GHz; 5.0688 GHz &divide; (11 &times; 16) = 28.8 MHz, exact</td></tr>
+    </table>
+    <div class="foot">
+        <div><b>LBE-Mini GPSDO Control @EDITION@ &middot; Windows</b><span>Pictures: built-in simulator.</span></div>
+    </div>
+</section>
+
+<section class="sheet back">
+    <div class="band">Records, alerts and interfaces</div>
+    <div class="features">
+        <div class="feature orange"><h3>History and stability</h3><p>Ranges from 5 minutes to 5 years. Availability, losses, holdover, Allan deviation and drift histogram. These describe the oscillator of the receiver, not the output signal.</p></div>
+        <div class="feature orange"><h3>Event log and reports</h3><p>Starts, connections, losses, alerts and every change of frequency, drive and output, in UTC. Reports as text for a week or a month.</p></div>
+        <div class="feature orange"><h3>Alerts</h3><p>Loss and return of signal, fix or lock; limits for satellites, C/N0 and holdover; a still-running message. Output to the Windows Event Log, a command or a webhook (JSON or ntfy).</p></div>
+        <div class="feature orange"><h3>Protection</h3><p>Read-only mode refuses every change. The position can be hidden. The output can be switched off after a set time without lock.</p></div>
+        <div class="feature violet"><h3>Servers</h3><p>NMEA 0183 over TCP, status page with JSON and Prometheus metrics, read-only UBX bridge for u&#8209;center and PyGPSClient. Experimental NTP server.</p></div>
+        <div class="feature violet"><h3>Command line</h3><p>All functions of the device for PowerShell and scripts, with defined exit codes, a self-test and a full-screen text dashboard. It works while the app has the device open.</p></div>
+    </div>
+    <div class="pair">
+        <figure><img src="img/win-39-gui-history-1y.png" alt="History page over one year"><figcaption>History over one year: signal, lock, C/N0 and drift.</figcaption></figure>
+        <figure><img src="img/win-42-gui-stability.png" alt="Stability page with availability, Allan deviation and drift"><figcaption>Stability: availability, Allan deviation and drift.</figcaption></figure>
+        <figure><img src="img/win-46-gui-alerts-page.png" alt="Alerts page"><figcaption>Alerts: actions, limits, reports, output off.</figcaption></figure>
+        <figure><img src="img/win-47-gui-events.png" alt="Events page"><figcaption>Events: changes and losses with UTC time.</figcaption></figure>
+    </div>
+    <div class="foot">
+        <div><b>LBE-Mini GPSDO Control @EDITION@ &middot; Windows</b><span>Pictures: built-in simulator, made-up history.</span></div>
+    </div>
+</section>
+
+<section class="sheet back roomy">
+    <div class="band">Specification</div>
+    <table class="spec">
+        <tr><th>Supported device</th><td>Leo Bodnar Mini Precision GPS Reference Clock (USB 1DD2:2211); one at a time, chosen by serial number</td></tr>
+        <tr><th>Output</th><td>365 Hz to 812.5 MHz; published range of the device 400 Hz to 810 MHz, with a note outside it. Drive 8, 16, 24 or 32 mA (+6.4, +9.0, +9.9, +10.3 dBm at 10 MHz, figures of Leo Bodnar). Output on or off</td></tr>
+        <tr><th>System</th><td>Windows 11, 64-bit (x64). No driver, runtime or administrator rights. Windows 10 has not been tested</td></tr>
+        <tr><th>Programs</th><td>Windows app with 18 pages; command-line program with the same functions</td></tr>
+        <tr><th>History</th><td>1 s resolution for the last hour, averages for up to 5 years; about 6 MB</td></tr>
+        <tr><th>Exports</th><td>CSV; PDF report, A4, three pages; log to CSV from one row per second</td></tr>
+        <tr><th>TCP ports</th><td>NMEA 10110, status 10111, UBX 10112. Off until switched on; this PC only unless other computers are allowed</td></tr>
+        <tr><th>Time over USB</th><td>Tens of milliseconds late with a varying delay: no replacement for a receiver with a pulse per second</td></tr>
+        <tr><th>Appearance</th><td>Light, Dark, Dark blue, Black, or as the system</td></tr>
+        <tr><th>Without a device</th><td>Built-in simulator: start with <code>--sim</code></td></tr>
+        <tr><th>Licence</th><td>BSD 3-Clause; free of charge, source code available</td></tr>
+    </table>
+    <div class="cols">
+        <div class="box blue"><h3>New since version 1.0.3</h3>
+            <ul>
+                <li>Frequencies with decimal places and periods, alternative plans, check of the lock after a write</li>
+                <li>Search for plans extended: more frequencies use a higher GPS reference</li>
+                <li>Pages Alerts and Events, reports, more alert limits, output off after a long loss of lock</li>
+                <li>Read-only mode, hidden position, start time of the lock, ready indication</li>
+                <li>Saved antenna tests, position survey, self-test</li>
+                <li>Background service with a web app (<code>serve</code>) and text dashboard (<code>tui</code>) in the command-line program</li>
+            </ul>
+        </div>
+        <div class="box orange"><h3>What has been tested</h3>
+            <p>All functions: automatic tests with the simulator on Windows 11.</p>
+            <p>Not tested: version 1.1.0 for Windows with a real device (the last settings written from Windows to a real device were with version 0.0.30), webhooks to real services, several real devices, the output frequency with a counter.</p>
+            <p>Before use as a reference, check the output with your own instrument.</p>
+        </div>
+    </div>
+    <div class="box green"><h3>Download</h3>
+        <p><b>lbe-mini-gpsdo-control-1.1.0.zip</b>: app, command-line program, help guide (PDF), licence. Unpack and start. Manual, installation guide and sources are on the same page:<br><code>https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html</code></p>
+    </div>
+    <div class="foot">
+        <div><b>LBE-Mini GPSDO Control @EDITION@ &middot; Stratuo &middot; www.stratuo.com &middot; support@stratuo.com</b></div>
         <div><span>For the Leo Bodnar Mini Precision GPS Reference Clock. Not made or endorsed by Leo Bodnar Electronics.</span></div>
     </div>
 </section>

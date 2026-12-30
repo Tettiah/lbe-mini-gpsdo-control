@@ -320,7 +320,7 @@ static int export_pdf(const char *path, unsigned secs, char *err, size_t errn)
         "All times are UTC, from this computer's clock. The graphs use the same time range as the app.",
         "Older data is averaged: 1 second for the last hour, 10 seconds for a day, 5 minutes for 30 days, 1 hour beyond.",
         "GPS, PLL and holdover times are exact seconds, added up over each period.",
-        "The X-Y plot shows the two values chosen in the app. Position values are not part of this report." };
+        "The X-Y plot shows the two values chosen in the app. Latitude and longitude are not part of this report." };
     static const char *const stab_notes[] = {
         "About these figures",
         "The table always covers the last 24 hours, 7 days, 30 days, 1 year and 5 years, whatever range the app shows.",

@@ -6,7 +6,8 @@
 Description=LBE-Mini GPSDO Control service
 Documentation=https://www.stratuo.com
 # a missing or unplugged device ends the program; it is tried again for ever, but less and less often
-# (RestartSteps below) so that an unplugged device does not fill the journal. Untested.
+# (RestartSteps below) so that an unplugged device does not fill the journal. Not tried with a device
+# that stays unplugged.
 StartLimitIntervalSec=0
 
 [Service]

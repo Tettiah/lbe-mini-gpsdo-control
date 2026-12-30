@@ -21,7 +21,9 @@ def sample(t, step, lost):
 data = b'LBEHIST1' + struct.pack('<3I', 96, 248, 4)
 for step, cap in ((1, 3600), (10, 8640), (300, 8640), (3600, 9000)):
     last = now // step * step - step
-    rows = [sample(last - step * (cap - 1 - i), step, 45 if step == 300 and i in (3000, 6500) else 0) for i in range(cap)]
+    if step == 300: losses = [last - step * (cap - 1 - i) for i in (3000, 6500)]                   # the same two losses in the averages of an hour
+    rows = [sample(t, step, 45 if step == 300 and t in losses or step == 3600 and any(t <= x < t + 3600 for x in losses) else 0)
+            for t in (last - step * (cap - 1 - i) for i in range(cap))]
     data += struct.pack('<3I', step, len(rows), 0) + bytes(248) + b''.join(rows)
 (hist / 'history.bin').write_bytes(data)
 

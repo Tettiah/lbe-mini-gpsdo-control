@@ -1,6 +1,8 @@
 # Web app and API of the service
 
-The service (`serve`, and the systemd service on the Raspberry Pi) has a web app: a page for any browser, and the API that the page itself uses. It is off until a password is set.
+The service (`serve`, and the systemd service on the Raspberry Pi) has a web app: a page for any browser, and the API that the page itself uses. It is off until a password is set. This text describes version 1.1.0 with web interface 0.4.0.
+
+It was tested with the simulator on Windows 11 and on a Raspberry Pi 5, and used with one real device on that Raspberry Pi. Several devices were only simulated.
 
 ## Set it up (Raspberry Pi)
 
@@ -11,6 +13,8 @@ sudo lbe-mini-gpsdo-control-cli web-password --lan
 It asks for a password twice (8 characters or more) and prints the address, such as `http://192.0.2.10:10114/`. The running service opens it within 5 seconds; no restart. Run it again to change the password: everybody then has to log in again. `sudo lbe-mini-gpsdo-control-cli web-password off` closes the web app. Without `--lan` only the Pi itself can open it, for an SSH tunnel or a proxy.
 
 Settings in `/etc/lbe-mini-gpsdo-control.conf`: `web=` another port or `off`; `web_host=` one more name for the address (below); `readonly=yes` refuses every change of the device but the blinking LED; `hide_position=yes` hides the position. `lan=` does not matter here: it is for the other servers, which have no password.
+
+On Windows the same works without `sudo`: `lbe-mini-gpsdo-control-cli web-password`, then `lbe-mini-gpsdo-control-cli serve`. There is no Windows service; the web app is there while `serve` runs.
 
 ## Which way in?
 
@@ -46,8 +50,8 @@ Base address `http://ADDRESS:10114/api/v1/`. Bodies and answers are JSON. Errors
 |---|---|
 | `POST login` `{"password":"...","token":true}` | With `"token":true` the answer holds a token for the header `Authorization: Bearer TOKEN`. Without it a cookie is set (for browsers). |
 | `POST logout` `{}` | Ends this login. |
-| `GET live` | Status as in `/status` of port 10111 (`status`), satellite positions (`sky`), position, device, read-only state; `plan`: the frequency plan in the device, `gps_hz`, `n31`, `n2`, `n1`, `vco_hz`, `bwsel`; `acquiring_s`: seconds since the start while there has been no GPS signal yet, for 180 s at most, else null. |
-| `GET history?seconds=3600` | Averages for a time range from 60 to 157680000 s: `columns` names the values of each of the `rows`, at the end the signal of each network (`cno_gps` ...). `now` and the times of the rows go by GPS time when the clock of the service's computer is a minute or more off; the same goes for `stability`, `fixes` and `history.csv`. |
+| `GET live` | Status as in `/status` of port 10111 (`status`), satellite positions (`sky`), position, device, read-only state; `build`, `released` and `platform`: version, release date and processor of the program; `plan`: the frequency plan in the device, `gps_hz`, `n31`, `n2`, `n1`, `vco_hz`, `bwsel`; `acquiring_s`: seconds since the start while there has been no GPS signal yet, for 180 s at most, else null. |
+| `GET history?seconds=3600` | Averages for a time range from 60 to 158000000 s: `columns` names the values of each of the `rows`, at the end the signal of each network (`cno_gps` ...). `now` and the times of the rows go by GPS time when the clock of the service's computer is a minute or more off; the same goes for `stability`, `fixes` and `history.csv`. |
 | `GET events` | The newest entries of the event log. `kind` is `power` for a power loss or a low supply voltage. |
 | `GET presets` | Common frequencies. |
 | `POST plan` `{"frequency":"28.8M"}` | Calculates; writes nothing. |
@@ -148,7 +152,7 @@ Automatic profiles are profiles kept by the service. `auto_connect` is applied w
 | `GET devices` | The devices connected to this computer: `devices` with `serial`, `product`, `firmware` and `current` (the one in use). `changeable`, and in `why` the reason if it is not. `missing`: the serial number of the chosen device while another one stands in for it. `several`: more than one device is known, so automatic profiles need a serial number. `kept`: false if the choice could not be saved and ends with the service. `error`: why the last change did not work. |
 | `POST device` `{"serial":"..."}` | Changes over to another connected device: 200 at once, then the service lets go of the one and opens the other. That takes a few seconds, in which it does not answer; running commands, antenna tests and recordings end, and other changes are refused with 409. With the serial number of a device that stands in for a missing one, that one becomes the chosen one. The login stays. 400 for a device that is not connected, 403 with `serial=` or `web_settings=no` in the configuration and when the service was started read-only. |
 
-One device is in use at a time; `live`, the servers, the alerts and the history are about that one, and the others are not watched. Nothing is written to a device by the change. The choice is kept in `web-device.conf` in the data folder; `serial=` in the configuration wins. Each device has its own history: the first one of a folder keeps it (`history-device.txt` names it), others have a folder `device-SERIAL` in it. A history from before there was that file is given to nobody while several devices are known and none is named by `serial=`: `history-device.txt` then holds a `?`, and each device records into its own folder. Write the serial number in place of the `?` to go on with the old history. Reports and the CSV log of every device but the first have the serial number in their names (`report-2026-W52-SERIAL.txt`, `gpsdo-SERIAL.csv`). If the chosen device is back but cannot be opened, the service stays with the other one and looks again.
+One device is in use at a time; `live`, the servers, the alerts and the history are about that one, and the others are not watched. Nothing is written to a device by the change. The choice is kept in `web-device.conf` in the data folder; `serial=` in the configuration wins. Each device has its own history: the first one of a folder keeps it (`history-device.txt` names it), others have a folder `device-SERIAL` in it. A history from before there was that file is given to nobody while several devices are known and none is named by `serial=`: `history-device.txt` then holds a `?`, and each device records into its own folder. Write the serial number in place of the `?` to go on with the old history. Reports and the CSV log of every device but the first have the serial number in their names (`report-2026-w52-SERIAL.txt`, `gpsdo-SERIAL.csv`). If the chosen device is back but cannot be opened, the service stays with the other one and looks again.
 
 Send `X-LBE-Device: SERIAL` with a `POST` to be sure which device it reaches: with another one in use the answer is 409, and nothing is changed.
 

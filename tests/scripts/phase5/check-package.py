@@ -90,7 +90,7 @@ check([cmpv('1.0~rc1', '1.0'), cmpv('1.0', '1.0+x'), cmpv('1.9', '1.10'), cmpv('
 v = top[1] if top else ''
 check(v.split('+')[0] == app, f'changelog: version {v} is for MINIGPS_VERSION {app}')
 if '+' in v:
-    nxt = [app.rsplit('.', 1)[0] + f'.{int(app.rsplit(".", 1)[1]) + 1}', '1.1.0', '1.4.0']
+    a, b, c = map(int, app.split('.')); nxt = [f'{a}.{b}.{c + 1}', f'{a}.{b + 1}.0', f'{a + 1}.0.0']
     check(cmpv(app, v) < 0 and all(cmpv(v, n) < 0 for n in nxt), f'{app} < {v} < {", ".join(nxt)}')
     check(cmpv(v, app + '+dev20991231.2359') < 0, 'a later test build is newer')
 

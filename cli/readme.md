@@ -2,13 +2,13 @@
 
 Command-line tool of **LBE-Mini GPSDO Control**, for the Leo Bodnar **mini Precision GPS Reference Clock** (USB 1DD2:2211).
 It replaces the VB6 "mini GPS Clock Configuration" app, using the protocol decoded in ../analysis.md.
-It is one static Windows executable with no runtime to install.
+On Windows it is one static executable with no runtime to install; for the Raspberry Pi it is in the package `lbe-mini-gpsdo-control`.
 
-This file describes the working files. What is marked with a version from 1.1.0 to 1.7.0 in square brackets is written but not released: the number is the planned one, `MINIGPS_VERSION` is still 1.0.3. These parts were tried with the simulator only; details, also of what is untested on Linux, are in the section Unreleased of [../changelog.md](../changelog.md).
+Current version: **1.1.0**, released on 30 December 2026. What is new since 1.0.3, and what was not tried, is in [../changelog.md](../changelog.md).
 
 ## Build
 
-MSYS2 MINGW64 shell, from this folder. The commands themselves are in the core, `../core/lbe-mini-gpsdo-control-core.c`, and everything that talks to Windows is in the platform layer, `../plat/plat-win.c`; both are compiled in. The core file `#include`s its other parts from the same folder, so the command names only the first: `-output.c` (plans, writing and checking, read-only, output off), `-timing.c` (ready, clock, leap second, chrony, USB delay, hidden position), `-events.c` (event log, messages, reports; it includes `-history.c` and `-histfile.c`, the long-term history), `-survey.c` (antenna tests, survey, self-test), `-service.c` (`serve` and the control channel) and `-tui.c`, each with `lbe-mini-gpsdo-control` in front.
+MSYS2 MINGW64 shell, from this folder. The commands themselves are in the core, `../core/lbe-mini-gpsdo-control-core.c`, and everything that talks to Windows is in the platform layer, `../plat/plat-win.c`; both are compiled in. The core file `#include`s its other parts from the same folder, so the command names only the first: `-output.c` (plans, writing and checking, read-only, output off), `-timing.c` (ready, clock, leap second, chrony, USB delay, hidden position), `-events.c` (event log, messages, reports; it includes `-history.c` and `-histfile.c`, the long-term history), `-survey.c` (antenna tests, survey, self-test), `-service.c` (`serve` and the control channel), `-web.c`, `-webrun.c`, `-webset.c` and `-webdata.c` (the web app and its API; the page is in `-webpage.h`, made from `../web` by `../tools/web-page.py`) and `-tui.c`, each with `lbe-mini-gpsdo-control` in front.
 
 ```
 windres lbe-mini-gpsdo-control-cli.rc -O coff -o lbe-mini-gpsdo-control-cli-res.o
@@ -17,7 +17,15 @@ gcc -m64 -O2 -Wall -Wextra -o lbe-mini-gpsdo-control-cli.exe lbe-mini-gpsdo-cont
 
 The resource adds `lbe-mini-gpsdo-control-cli.manifest` (UTF-8 code page) and the version information.
 
-The Linux build [1.1.0] uses `../plat/plat-linux.c` and `../makefile.linux` (`make -f makefile.linux` in the project folder); it runs on a Raspberry Pi 5 with Raspberry Pi OS (64-bit).
+The Linux build uses `../plat/plat-linux.c` and `../makefile.linux`. On Raspberry Pi OS (Debian 13, 64-bit), in the project folder:
+
+```
+sudo apt install build-essential debhelper pkgconf libhidapi-dev libcurl4-openssl-dev libgtk-4-dev
+make -f makefile.linux                    the command line program, in build/linux
+make -f makefile.linux deb RELEASE=1      the two packages, in build/deb
+```
+
+Without `RELEASE=1` the packages get a version such as `1.1.0+dev20261230.1530` and count as a test build. `NO_GTK=1` leaves out the desktop app and `libgtk-4-dev`. The head of `../makefile.linux` lists the other targets.
 
 ## Commands
 
@@ -26,61 +34,63 @@ lbe-mini-gpsdo-control-cli list                     connected devices (serial, f
 lbe-mini-gpsdo-control-cli info                     output on/off, drive, current frequency plan
 lbe-mini-gpsdo-control-cli status [-t SEC] [--sats] live GPS fix, UTC, position, PLL lock, receiver clock drift, time accuracy
 lbe-mini-gpsdo-control-cli ready [--after MIN] [--wait] [-t SEC]
-                                 has the PLL been locked for MIN minutes (default 15)? [1.7.0]
+                                 has the PLL been locked for MIN minutes (default 15)?
 lbe-mini-gpsdo-control-cli clock [-t SEC] [--delay MS]
-                                 this computer's clock against GPS time (20 s); sets nothing [1.7.0]
+                                 this computer's clock against GPS time (20 s); sets nothing
 lbe-mini-gpsdo-control-cli log [-t SEC] [-i SEC] [-o FILE]
                                  record status to CSV (until Ctrl+C by default)
 lbe-mini-gpsdo-control-cli watch [-t SEC]           alert on lost GPS signal, fix or PLL lock
 lbe-mini-gpsdo-control-cli events [-n N] [--since YYYY-MM-DD] [-o FILE] [-y] [--system]
-                                 the event log, the newest 20 by default (UTC) [1.7.0]
+                                 the event log, the newest 20 by default (UTC)
 lbe-mini-gpsdo-control-cli presets                  frequency presets, usable as e.g. 'set rtlsdr'
 lbe-mini-gpsdo-control-cli plan 28.8M [--plan N]    compute a plan only (no device needed)
-lbe-mini-gpsdo-control-cli plans 28.8M [-n 1..20]   the best plans for a frequency (default 5) [1.7.0]
+lbe-mini-gpsdo-control-cli plans 28.8M [-n 1..20]   the best plans for a frequency (default 5)
 lbe-mini-gpsdo-control-cli set 10M [-y] [--plan N] [--no-wait]
                                  compute, confirm, write, read back and verify, wait for the PLL
 lbe-mini-gpsdo-control-cli sky [-t SEC]             sky plot and table of satellite positions
 lbe-mini-gpsdo-control-cli antenna [-t SEC] [--name TEXT]
                                  average signal strength to compare antenna positions; --name saves it
 lbe-mini-gpsdo-control-cli antenna --list | --delete N
-                                 the saved tests, best first; remove one [1.7.0]
-lbe-mini-gpsdo-control-cli survey [-t SEC]          average position over a long time (default 172800 s, two days; at least 60) [1.7.0]
+                                 the saved tests, best first; remove one
+lbe-mini-gpsdo-control-cli survey [-t SEC]          average position over a long time (default 172800 s, two days; at least 60)
 lbe-mini-gpsdo-control-cli selftest [-t SEC] [-o FILE]
-                                 check device, reception and computer (20 s), read-only [1.7.0]
+                                 check device, reception and computer (20 s), read-only
 lbe-mini-gpsdo-control-cli nmea [-t SEC] [-p PORT] [--lan] [--print]
                                  serve NMEA 0183 over TCP (this PC only unless --lan; port 10110)
 lbe-mini-gpsdo-control-cli ntp [-t SEC] [-p PORT] [--lan] [--delay MS]
                                  serve GPS time over NTP (this PC only unless --lan; port 123)
 lbe-mini-gpsdo-control-cli http [-t SEC] [-p PORT] [--lan]
                                  status for monitoring tools: /status (JSON), /metrics (port 10111);
-                                 a page for a browser or phone at / [1.7.0]
+                                 a page for a browser or phone at /
+lbe-mini-gpsdo-control-cli web-password [off] [--lan]
+                                 set the password of the web app of 'serve' (port 10114), which is closed without one
 lbe-mini-gpsdo-control-cli ubx [-t SEC] [-p PORT] [--lan]
                                  pass the receiver's UBX messages on over TCP, read-only (port 10112)
-lbe-mini-gpsdo-control-cli serve [options]          keep the device open for servers, a log, alerts and other commands [1.2.0]
-lbe-mini-gpsdo-control-cli tui [-t SEC]             full-screen text dashboard for a terminal or SSH, from 80 x 24 [1.3.0]
+lbe-mini-gpsdo-control-cli serve [options]          keep the device open for servers, a log, alerts and other commands
+lbe-mini-gpsdo-control-cli tui [-t SEC]             full-screen text dashboard for a terminal or SSH, from 80 x 24
 lbe-mini-gpsdo-control-cli chrony-status [--clients]
-                                 does chrony use this device, and who takes the time from here (Linux) [1.7.0]
+                                 does chrony use this device, and who takes the time from here (Linux)
 lbe-mini-gpsdo-control-cli measure-delay [-t SEC] [--server HOST[:PORT]]...
-                                 how late GPS time arrives over USB (600 s, at least 30); sets nothing [1.7.0]
+                                 how late GPS time arrives over USB (600 s, at least 30); sets nothing
 lbe-mini-gpsdo-control-cli report FILE              reliability and Allan deviation from a log file (no device needed)
 lbe-mini-gpsdo-control-cli report --period week|month [--previous] [--history DIR] [--system]
-                                 availability, losses and signal from the long-term history [1.7.0]
+                                 availability, losses and signal from the long-term history
 lbe-mini-gpsdo-control-cli diag                     details for a bug report (no position)
 lbe-mini-gpsdo-control-cli save FILE [-y]           save the device's settings to a profile file
 lbe-mini-gpsdo-control-cli load FILE [-y] [--no-wait]
                                  apply a profile, then read back and verify, wait for the PLL
 lbe-mini-gpsdo-control-cli output on|off [-y]
 lbe-mini-gpsdo-control-cli drive 8|16|24|32 [-y]
-lbe-mini-gpsdo-control-cli blink on|off             identify a unit
+lbe-mini-gpsdo-control-cli blink on|off             identify a device
 lbe-mini-gpsdo-control-cli reg ADDR VALUE --force   raw PLL register write (0-255, decimal or 0x hex)
 ```
 
-Add `-s SERIAL` before or after the command when more than one device is connected; `--sim` works anywhere on the line. So do `--read-only` (refuse every change of frequency, output, drive and registers; `blink` stays), `--hide-position` (leave the position out) [both 1.7.0] and `--direct` (open the device here even when a service has it) [1.2.0].
+Add `-s SERIAL` before or after the command when more than one device is connected; `--sim` works anywhere on the line. So do `--read-only` (refuse every change of frequency, output, drive and registers; `blink` stays), `--hide-position` (leave the position out) and `--direct` (open the device here even when a service has it).
 `COMMAND --help` prints the help. Commands, options and values are checked before the device is opened; an option the command does not take, such as `watch -o`, is refused.
 
-Frequencies take `k`, `M` and `G` suffixes and must be from 365 Hz to 812.5 MHz. Up to 1.0.3 they were rounded to whole Hz. Now [1.7.0] they are kept exactly, with up to 9 decimal places (`1000.5`, `10.0000005M`), and a period with `s`, `ms`, `us` or `ns` works as well (`100us`, `2.5ms`, `40ns`; about 1.231 ns to 2.739 ms). More decimals are refused.
-`--plan N` [1.7.0] takes number N of the list that `plans` prints (1 to 20) instead of the first.
-`--no-wait`, `antenna --name` and the time accuracy in `status` are new in 1.7.0 too. `output` and `drive` ask first when standard input is a terminal [1.7.0]; `-y` skips the question, and scripts are not asked.
+Frequencies take `k`, `M` and `G` suffixes and must be from 365 Hz to 812.5 MHz. They are kept exactly, with up to 9 decimal places (`1000.5`, `10.0000005M`); up to 1.0.3 they were rounded to whole Hz. A period with `s`, `ms`, `us` or `ns` works as well (`100us`, `2.5ms`, `40ns`; about 1.231 ns to 2.739 ms). More decimals are refused.
+`--plan N` takes number N of the list that `plans` prints (1 to 20) instead of the first.
+`output` and `drive` ask first when standard input is a terminal; `-y` skips the question, and scripts are not asked.
 
 Exit codes:
 
@@ -89,11 +99,11 @@ Exit codes:
 | 0 | Done. |
 | 1 | Failed, for example no device with that serial, a log file that cannot be opened, a profile for `load` that cannot be read, a write that reads back differently, or a change that `--read-only` refused. |
 | 2 | Wrong command line: unknown command or option, an option the command does not take, missing or extra word, bad value, or a configuration file for `serve` that is wrong or cannot be read. Nothing is sent to the device. |
-| 3 | `watch` saw an alert, or a condition was never good while it watched. From 1.7.0 also: `set` or `load` wrote and verified the settings, but the PLL did not lock within 30 s; a check of `selftest` failed; `chrony-status` found chrony running without using this device. |
-| 4 | `ready`: not yet [1.7.0]. |
+| 3 | `watch` saw an alert, or a condition was never good while it watched. `set` or `load` wrote and verified the settings, but the PLL did not lock within 30 s; a check of `selftest` failed; `chrony-status` found chrony running without using this device. |
+| 4 | `ready`: not yet. |
 
 The program stops when its output pipe is closed (for example after `| more`), the servers `http`, `ubx` and `nmea` included; with no output at all it keeps running.
-When the console window or the terminal of an SSH session closes, the running command ends by itself: it switches the receiver messages off and finishes its file [1.3.0]. Without a terminal (`ssh HOST COMMAND`) `log` and `watch` may run on; `ssh -t` avoids it.
+When the console window or the terminal of an SSH session closes, the running command ends by itself: it switches the receiver messages off and finishes its file. Without a terminal (`ssh HOST COMMAND`) `log` and `watch` may run on; `ssh -t` avoids it.
 File names may use any letters, for example `log -o "log-łś.csv"` or `report "時計.csv"` (Windows 10 version 1903 or later,
 through the UTF-8 manifest); the console shows them as typed.
 
@@ -104,31 +114,33 @@ through the UTF-8 manifest); the console shows them as typed.
   It also shows NAV-CLOCK drift and frequency accuracy. All extra messages are switched off again on exit.
 - The divider search is exact and computed directly (no 156 KB table, no hardcoded presets), and it takes well under a second.
   It uses the app's two VCO windows (4.85–5.67 GHz first, then 4.2–6.5 GHz). If no exact plan exists it offers the closest value it finds within about a second, with its deviation; up to 1.0.3 that was the nearest integer frequency.
-- Writes are confirmed, then read back and verified. From 1.7.0 every field of the plan is compared, the first that differs is named, and `set` and `load` wait up to 30 s for the PLL to lock (`--no-wait` leaves the wait out).
+- Writes are confirmed, then read back and verified. Every field of the plan is compared, the first that differs is named, and `set` and `load` wait up to 30 s for the PLL to lock (`--no-wait` leaves the wait out).
 
 ## Logging
 
 `log` writes one CSV row every `-i` seconds (default 1) and prints only alerts and recoveries (and a hint if there is no signal or lock after start-up).
 Without `-o` the file is `lbe-mini-gpsdo-control-log-<date>-<time>.csv`; an existing file is added to, starting on a new line if its last line was cut off.
-A field is left blank when no data has arrived for 5 seconds. Logs contain your position, unless `--hide-position` leaves it out [1.7.0].
+A field is left blank when no data has arrived for 5 seconds. Logs contain your position, unless `--hide-position` leaves it out.
 
 ## Alerts
 
 `watch` and `log` report lost GPS signal, fix and PLL lock, and recovery. `--hold SEC` (default 3) sets how long a
-change must last (0 to 3600); `--beep` adds a sound. On each alert and recovery `--event-log` writes to the Windows Event Log (`--syslog` to the system log on Linux [1.1.0]), `--run "COMMAND"` runs a command and `--webhook URL` posts a message. `watch` exits with code 3 after any alert, or if a condition was never good while it watched.
+change must last (0 to 3600); `--beep` adds a sound. On each alert and recovery `--event-log` writes to the Windows Event Log (`--syslog` to the system log on Linux), `--run "COMMAND"` runs a command and `--webhook URL` posts a message. `watch` exits with code 3 after any alert, or if a condition was never good while it watched.
 
-More limits [1.7.0], 0 = off and off unless set: `--min-sats N` (fewer satellites in use, 0 to 50), `--min-signal DBHZ` (mean signal of the satellites in use, 0 to 60) and `--max-holdover MIN` (0 to 10080).
-The first two wait while signal or fix is lost and for 30 s after. `--webhook-format auto|json|ntfy` [1.7.0] chooses the message: `auto` posts readable text when the host begins with `ntfy.`, JSON to all others.
+More limits, 0 = off and off unless set: `--min-sats N` (fewer satellites in use, 0 to 50), `--min-signal DBHZ` (mean signal of the satellites in use, 0 to 60) and `--max-holdover MIN` (0 to 10080).
+The first two wait while signal or fix is lost and for 30 s after. `--webhook-format auto|json|ntfy` chooses the message: `auto` posts readable text when the host begins with `ntfy.`, JSON to all others.
 
 Test with the simulator: set `GPSDO_SIM_FAULT=12,8` to lose everything 12 s after start, for 8 s.
 
-## Service, event log and reports (not released)
+## Service, web app, event log and reports
 
-`serve` [1.2.0] keeps the device open; the commands that need the device then run through it instead of finding it busy (on Windows over a named pipe for this user), and both apps show live data through it. It takes `--nmea`, `--http`, `--ubx` and `--ntp` (a port, `on` or `off`), `-o FILE` with `-i SEC` for a CSV log, `--history DIR|on|off` for the long-term history, `--config FILE` for a file of `key=value` lines (example: `../plat/lbe-mini-gpsdo-control.conf`), and on Linux `--chrony SOCKET` and `--system`. On Windows and with `--sim` the history is kept only when a folder is named.
+`serve` keeps the device open; the commands that need the device then run through it instead of finding it busy (on Windows over a named pipe for this user), and both apps show live data through it. It takes `--nmea`, `--http`, `--ubx` and `--ntp` (a port, `on` or `off`), `-o FILE` with `-i SEC` for a CSV log, `--history DIR|on|off` for the long-term history, `--config FILE` for a file of `key=value` lines (example: `../plat/lbe-mini-gpsdo-control.conf`), and on Linux `--chrony SOCKET` and `--system`. With more than one device it uses the one that `-s` or `serial=` names, else the one chosen in the web app, else the first. On Windows and with `--sim` the history is kept only when a folder is named.
 
-`tui` [1.3.0] shows the output frequency with up to 9 decimals. It draws with ASCII characters when the locale is not UTF-8 (on Windows: when `LC_ALL`, `LC_CTYPE` or `LANG` says so, for example `LC_ALL=C`), and without colours when `NO_COLOR` is set.
+The web app is a page for a browser with every page of the Windows app, and an API: port 10114 (`--web PORT|off`), closed until `web-password` sets a password, for this computer only unless `web-password --lan` was given. It is plain HTTP, for a local network. See [../docs/web-api.md](../docs/web-api.md).
 
-From 1.7.0 `serve` also takes these; all of them are off unless given:
+`tui` shows the output frequency with up to 9 decimals. It draws with ASCII characters when the locale is not UTF-8 (on Windows: when `LC_ALL`, `LC_CTYPE` or `LANG` says so, for example `LC_ALL=C`), and without colours when `NO_COLOR` is set.
+
+`serve` also takes these; all of them are off unless given:
 
 | Option | Meaning |
 |---|---|
@@ -138,6 +150,10 @@ From 1.7.0 `serve` also takes these; all of them are off unless given:
 | `--report-send` | Also send the main figures to the webhook, which must be given. |
 | `--output-off-after MIN` | Switch the output off when the PLL has been without lock for 1 to 1440 minutes (`on` is 30) after it had been locked. It is not switched on again. |
 | `--read-only`, `--hide-position` | As above, for the clients too. |
+| `--nmea-lan`, `--http-lan`, `--ubx-lan`, `--ntp-lan yes\|no` | `--lan` for one server only. |
+| `--auto-connect PROFILE`, `--auto-connect-serial SERIAL` | Apply a profile kept by the service when it opens the device; with a serial number only to that device. |
+| `--auto-time HH:MM`, `--auto-time-profile PROFILE` | Apply a profile once a day at this local time. |
+| `--web-settings no` | The web app shows the settings but cannot change them. |
 
 `--ready-after MIN` (1 to 1440, default 15) sets when the device counts as ready, for `ready` and the status server. `ready` is a rule of time, not a measurement; without a service it counts from its own start.
 
@@ -147,6 +163,7 @@ The data folder is `%LOCALAPPDATA%\lbe-mini-gpsdo-control` (Linux: `~/.local/sha
 - `antenna.csv`, the tests saved with `antenna --name`.
 - `survey.csv`, the results of `survey`, with the position. With a hidden position only the spread is shown and nothing is saved.
 - `reports`, the reports of the service and the app.
+- for the service also the password of the web app (`web.txt`), the settings changed there (`web-settings.conf`), the device chosen there (`web-device.conf`) and the profiles kept there (`profiles`).
 
 With a hidden position `ubx` does not run (exit code 2), because its data contains the position; the long-term history still keeps the average position.
 
@@ -162,12 +179,12 @@ drive=32
 frequency=28.8M
 ```
 
-`frequency=` also takes decimals and periods [1.7.0].
+`frequency=` also takes decimals and periods.
 
 ## Antenna test and startup check
 
 `antenna` averages the four strongest signals and the satellites used for 60 s (higher is better). Run it once the PLL
-has locked, move the antenna, and run it again. With `--name TEXT` (up to 40 characters) the result is saved, and `--list` shows the saved tests, best first, with the difference to the newest [1.7.0].
+has locked, move the antenna, and run it again. With `--name TEXT` (up to 40 characters) the result is saved, and `--list` shows the saved tests, best first, with the difference to the newest.
 
 Until a GPS signal has been seen, it is shown as acquiring. After 3 minutes without signal or PLL lock, `status`, `log`,
 `watch` and the app print a hint. In the simulator, `GPSDO_SIM_ACQUIRE=SECONDS` shortens that wait for testing.
@@ -181,15 +198,16 @@ holdover. This is inferred from the signal flag; the device does not report hold
 
 `lbe-mini-gpsdo-control-cli --sim COMMAND` (or `GPSDO_SIM=1`) runs every command against a simulated device. It starts at the factory 10 MHz plan, keeps changes in `%TEMP%\lbe-mini-gpsdo-control-sim.dat` (delete it to reset), and `status` replays a cold start with GPS acquisition and PLL lock.
 The simulated reports go through the same decoding and UBX parsing as real ones.
-The event log, saved antenna tests, surveys and reports of the simulator go to `%TEMP%\lbe-mini-gpsdo-control-sim-data`, or to the folder in `GPSDO_DATA_DIR`, never to the real data folder [1.7.0]. `GPSDO_SIM_RELOCK=SECONDS` sets how long the PLL is unlocked after a new plan (about 3 s), `GPSDO_SIM_LEAP=SECONDS` announces a leap second; the other variables for tests are in [../tests/scripts/choice27/readme.md](../tests/scripts/choice27/readme.md).
+The event log, saved antenna tests, surveys and reports of the simulator go to `%TEMP%\lbe-mini-gpsdo-control-sim-data`, or to the folder in `GPSDO_DATA_DIR`, never to the real data folder. `GPSDO_SIM_DEVICES=1..4` simulates several devices. `GPSDO_SIM_RELOCK=SECONDS` sets how long the PLL is unlocked after a new plan (about 3 s), `GPSDO_SIM_LEAP=SECONDS` announces a leap second; the other variables for tests are in [../tests/scripts/choice27/readme.md](../tests/scripts/choice27/readme.md).
 
 ## Versions
 
-The version is `MINIGPS_VERSION` in `../core/lbe-mini-gpsdo-control-core.h` (in `lbe-mini-gpsdo-control-cli.c` up to 1.0.2), shared by the CLI and the Windows app (`lbe-mini-gpsdo-control-cli --version`, the app's title bar).
-Up to 0.0.33 every version added one to the last number (0.0.02, 0.0.03, …). Since 0.3.5 the numbers follow semantic versioning: fixes raise the last number, new features the middle one. The versions 1.1.0 to 1.7.0 named in this file are planned; they have no copies and no row here yet. Each version keeps a frozen copy of the sources and executables:
+The version is `MINIGPS_VERSION` in `../core/lbe-mini-gpsdo-control-core.h` (in `lbe-mini-gpsdo-control-cli.c` up to 1.0.2), shared by the CLI and the desktop apps (`lbe-mini-gpsdo-control-cli --version`, the app's title bar).
+Up to 0.0.33 every version added one to the last number (0.0.02, 0.0.03, …). Since 0.3.5 the numbers follow semantic versioning: fixes raise the last number, new features the middle one. Each version keeps a frozen copy of the sources and executables:
 
 | Version | Files | Changes |
 |---|---|---|
+| 1.1.0 | `cli/lbe-mini-gpsdo-control-cli-1.1.0.c/.exe`, `gui/lbe-mini-gpsdo-control-1.1.0.c/.exe`, and `<name>-1.1.0.c/.h` of every other source file in `core`, `plat`, `gui` and `gui/gtk` | First release for the Raspberry Pi: service, web app with API, desktop app, packages. In all programs: shared device, frequencies with decimals and periods, choice of plans, check after a write, read-only, hidden position, event log, alerts from the service, reports, `tui`. |
 | 1.0.3 | `cli/lbe-mini-gpsdo-control-cli-1.0.3.c/.exe`, `gui/lbe-mini-gpsdo-control-1.0.3.c/.exe`, `core/lbe-mini-gpsdo-control-core-1.0.3.c/.h`, `core/compat-1.0.3.h`, `plat/plat-1.0.3.h`, `plat/plat-win-1.0.3.c` | Internal structure: a core shared by the CLI and the app (`core/`), a platform layer for Windows (`plat/`) and output callbacks; preparation for Raspberry Pi 5. No change in behaviour. |
 | 1.0.2 | `cli/lbe-mini-gpsdo-control-cli-1.0.2.c/.exe`, `gui/lbe-mini-gpsdo-control-1.0.2.c/.exe` | Beta fixes: status server request checks (400, 431, Host), `log` stamps and cut-off last line, impossible dates skipped, webhooks do not follow redirects, options that do not apply refused, servers stop when their reader closes; app: damaged history kept as `.bad`, history lock, Stability counts and newest minutes, decimal comma refused, long text refused, start-up options checked. |
 | 1.0.1 | `cli/lbe-mini-gpsdo-control-cli-1.0.1.c/.exe`, `gui/lbe-mini-gpsdo-control-1.0.1.c/.exe` | Fixes: UTF-8 manifest for the CLI (file names in any letters; build runs `windres` first), NTP Correction limited to -10000..10000 ms, first window inside the work area, `report` whole minutes without ".0". |
@@ -242,7 +260,7 @@ The working files (`lbe-mini-gpsdo-control-cli.c`, `../gui/lbe-mini-gpsdo-contro
 
 ## Windows app
 
-[../gui](../gui/readme.md) holds `lbe-mini-gpsdo-control.exe`, a Windows app built on the same core. It links `../core/lbe-mini-gpsdo-control-core.c` and `../plat/plat-win.c` in, and runs `cli_main()` for every command in its terminal pane, so the CLI and the app always behave the same.
+[../gui](../gui/readme.md) holds `lbe-mini-gpsdo-control.exe`, a Windows app built on the same core. It links `../core/lbe-mini-gpsdo-control-core.c` and `../plat/plat-win.c` in, and runs `cli_main()` for every command in its terminal pane, so the CLI and the app always behave the same. `../gui/gtk` holds the desktop app for the Raspberry Pi, built the same way.
 
 ## Documentation
 
@@ -255,7 +273,9 @@ The working files (`lbe-mini-gpsdo-control-cli.c`, `../gui/lbe-mini-gpsdo-contro
 
 ## Tested on hardware
 
-Changing settings was tested on a real device with version 0.0.30: output on and off, drive strength, frequency, profiles and factory defaults all read back correctly. Version 0.7.0 was tested with a real device, firmware 1.17, without changing its settings: `list`, `info`, `status`, `diag`, `log` and `report`, the status server and the UBX bridge (command line and app), the webhook test, and both automatic profiles. Alerts were not raised, as the signal never dropped, and u-center itself was not tried with the bridge. Versions 1.0.0 to 1.0.3 were checked only with the simulator. Plan maths, report encoding and decoding, and the UBX parser are also checked offline.
+Changing settings was tested on a real device with version 0.0.30: output on and off, drive strength, frequency, profiles and factory defaults all read back correctly. Version 0.7.0 was tested with a real device, firmware 1.17, without changing its settings: `list`, `info`, `status`, `diag`, `log` and `report`, the status server and the UBX bridge (command line and app), the webhook test, and both automatic profiles. Alerts were not raised, as the signal never dropped, and u-center itself was not tried with the bridge. Versions 1.0.0 to 1.0.3 were checked only with the simulator.
+
+Version 1.1.0: every function was tested automatically with the simulator, on Windows 11 and on a Raspberry Pi 5 (Raspberry Pi OS 64-bit, Debian 13). On that Raspberry Pi the service ran with one real device, firmware 1.17: web app, history, events, NMEA, status server and time samples for chrony, which only compared them. Changed from the web app and put back: drive (8, 16 and 24 mA), LED blink, output off and on, 10 to 5 MHz and back with a profile, read-only. The Windows programs of 1.1.0 were not used with a real device. Plan maths, report encoding and decoding, and the UBX parser are also checked offline.
 
 ## License
 

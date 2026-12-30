@@ -24,16 +24,18 @@
    frozen copies of every source file as <name>-<version>.<ext> beside it, with the #include lines in the copies
    pointing to the copies:
      core/  compat.h, lbe-mini-gpsdo-control-core.c and .h, and the parts the core includes: -output.c, -timing.c,
-            -events.c, -survey.c, -service.c, -tui.c, -history.c and -histfile.c
+            -events.c, -survey.c, -service.c, -tui.c, -history.c, -histfile.c, -web.c, -webrun.c, -webset.c,
+            -webdata.c and -webpage.h (made by tools/web-page.py)
      plat/  plat.h, plat-win.c, plat-linux.c
      cli/   lbe-mini-gpsdo-control-cli.c and .exe
      gui/   lbe-mini-gpsdo-control.c and .exe, and what it includes: draw.h, draw-gdi.c, charts-*.c, pages-*.c
-     gui/gtk/  every .c and .h, with gui/draw-cairo.c */
-#define MINIGPS_VERSION "1.0.3"
-#define MINIGPS_RELEASED "2026-12-18"
+     gui/gtk/  every .c and .h, with gui/draw-cairo.c
+   tools/release/release110/finish110.py makes them. */
+#define MINIGPS_VERSION "1.1.0"
+#define MINIGPS_RELEASED "2026-12-30"
 /* the button "Visit website" of the apps; the web app has the same address in web/output.js */
 #define MINIGPS_DOCS_URL "https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html"
-#ifndef MINIGPS_BUILD                                     /* a package gives its own version, such as 1.0.3+dev20261230.0120 */
+#ifndef MINIGPS_BUILD                                     /* a package gives its own version, such as 1.1.0, or 1.1.0+dev20261230.0120 for a test build */
 #define MINIGPS_BUILD MINIGPS_VERSION
 #endif
 #if defined(_WIN64) || (!defined(_WIN32) && defined(__x86_64__))

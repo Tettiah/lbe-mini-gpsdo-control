@@ -808,7 +808,7 @@ void plat_conn_close(plat_conn_t *c)
 }
 
 /* What chrony's SOCK driver reads, one datagram per sample. Compared on 2026-12-22 with chrony's
-   refclock_sock.c (master): same fields, magic and sign; not yet tried with chronyd. chrony drops a datagram of another size or without the magic. */
+   refclock_sock.c (master): same fields, magic and sign; tried with chronyd on Raspberry Pi OS. chrony drops a datagram of another size or without the magic. */
 struct sock_sample {
     struct timeval tv;                           /* system time of the sample */
     double offset;                               /* true time minus system time, s */

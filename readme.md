@@ -19,18 +19,21 @@ Control and monitoring software for the **Leo Bodnar Mini Precision GPS Referenc
 - GPS signal, fix and PLL lock with the start of the present lock, holdover and loss count
 - Sky plot, C/N0 per satellite, antenna test, position scatter
 - Up to five years of history, Allan deviation of the receiver clock, CSV and PDF export
-- Event log and alerts (system log, command, webhook)
+- Event log, alerts (system log, command, webhook) and weekly or monthly reports
+- Several devices: one in use at a time, each with a history of its own
 - NMEA 0183 server, JSON and Prometheus status, read-only UBX bridge, JSON API
 - Time samples for chrony on Linux
 
 ## State
 
-**Development version.** The last released version is 1.0.3 (Windows only); the sources still carry that number. The service, the web app and the Raspberry Pi programs are not released yet. They run on a Raspberry Pi 5 with a real device. Not tried yet: the desktop app on a real screen of the Pi, and browsers other than Chrome and Edge. Details are in [changelog.md](changelog.md).
+**Version 1.1.0, released 2026-12-30**, for Windows 11 (64-bit) and Raspberry Pi OS (64-bit). The web interface has a number of its own, 0.4.0. All changes are in [changelog.md](changelog.md).
+
+The service and the web app run on a Raspberry Pi 5 with a real device. Not tried with a real device: the Windows app of version 1.1.0, the change between several devices, and the desktop app on a screen of the Raspberry Pi. The web app was tried in Chrome and Edge.
 
 ## Install
 
 - [Windows](docs/guides/install-windows.pdf)
-- [Raspberry Pi 5](docs/guides/install-raspberry-pi.pdf), with preparation of the card and wiring
+- [Raspberry Pi](docs/guides/install-raspberry-pi.pdf), with preparation of the card and wiring
 
 ## Build
 
@@ -40,7 +43,7 @@ Control and monitoring software for the **Leo Bodnar Mini Precision GPS Referenc
 
 ```
 sudo apt install build-essential debhelper pkgconf libhidapi-dev libcurl4-openssl-dev libgtk-4-dev
-make -f makefile.linux deb
+make -f makefile.linux deb RELEASE=1
 ```
 
 The packages are written to `build/deb`. `NO_GTK=1` leaves the desktop app out.
@@ -50,6 +53,7 @@ The packages are written to `build/deb`. `NO_GTK=1` leaves the desktop app out.
 ## Documentation
 
 - Brochures: [Windows](docs/brochure/lbe-mini-gpsdo-control-brochure-windows.pdf), [Raspberry Pi](docs/brochure/lbe-mini-gpsdo-control-brochure-raspberry-pi.pdf)
+- Manuals: [Windows](docs/manual/lbe-mini-gpsdo-control-manual-windows-1.1.0.pdf), [Raspberry Pi](docs/manual/lbe-mini-gpsdo-control-manual-raspberry-pi-1.1.0.pdf)
 - [Help guide](docs/lbe-mini-gpsdo-control-help.pdf)
 - [Web API](docs/web-api.md)
 - [Tests of the web app](tests/scripts/web/readme.md)

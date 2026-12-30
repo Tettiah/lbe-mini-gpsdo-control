@@ -1,8 +1,7 @@
-lbe-mini-gpsdo-control (1.0.3+dev20261222) UNRELEASED; urgency=medium
+lbe-mini-gpsdo-control (1.1.0) stable; urgency=medium
 
-  * First Debian package: the command line program with its service, and the
-    desktop app in a package of its own.
-  * Test build of the work planned as 1.1.0 to 1.7.0; see changelog.md in the
-    sources for what is new.
+  * First release for the Raspberry Pi: the command line program with its
+    background service and web app, and the desktop app in a package of its
+    own. See changelog.md in the sources for everything that is new.
 
- -- Stratuo <support@stratuo.com>  Tue, 22 Dec 2026 12:00:00 +0000
+ -- Stratuo <support@stratuo.com>  Wed, 30 Dec 2026 12:00:00 +0000

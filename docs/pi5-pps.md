@@ -1,10 +1,10 @@
-# Raspberry Pi 5: exact time with a second receiver (PPS)
+# Raspberry Pi: exact time with a second receiver (PPS)
 
-Draft, 2026-12-23. **Not tried yet**: nothing on this page has been connected or run. It needs no function of the program that the service does not already have.
+**Not tried**: nothing on this page has been connected or run. It was written from the documentation of chrony and of the Raspberry Pi. It needs no function of the program that the service does not already have.
 
 ## Why a second receiver
 
-The LBE-Mini has no pulse per second on USB. Its time comes as a message, which is some tens of milliseconds late and varies by milliseconds. That is enough to know *which* second it is, not to set a clock to microseconds. A GNSS module with a PPS output gives the exact *start* of each second. chrony puts the two together: the pulse for the start, the LBE-Mini for the number.
+The LBE-Mini has no pulse per second on USB. Its time comes as a message, which is some tens of milliseconds late, and the delay varies (51 to 69 ms in two runs). That is enough to know *which* second it is, not to set a clock to microseconds. A GNSS module with a PPS output gives the exact *start* of each second. chrony puts the two together: the pulse for the start, the LBE-Mini for the number.
 
 The LBE-Mini's own output (10 MHz or another frequency) is not a substitute: its phase says nothing about the start of a second.
 
@@ -19,7 +19,7 @@ The LBE-Mini's own output (10 MHz or another frequency) is not a substitute: its
 
 Switch the Pi off and unplug it before you connect anything.
 
-| Module | Raspberry Pi 5, 40-pin header |
+| Module | Raspberry Pi, 40-pin header |
 |---|---|
 | PPS (3.3 V) | pin 12 (GPIO 18) |
 | GND | pin 14 (GND) |
@@ -49,9 +49,11 @@ Another PPS source, for example a network port with a hardware clock, can take t
 
 ## Service and chrony
 
+Both example files are in `/usr/share/doc/lbe-mini-gpsdo-control/examples` (in the sources: `plat`).
+
 1. Measure the USB delay and enter it: `lbe-mini-gpsdo-control-cli measure-delay --server HOST`, then `delay=` in `/etc/lbe-mini-gpsdo-control.conf`.
-2. In the same file: `chrony=/run/chrony.lbe-mini.sock`. Restart the service. The rights for the socket are described in `plat/chrony-lbe-mini.conf`.
-3. Put the lines of `plat/chrony-pps.conf` into chrony's configuration, in place of those from `chrony-lbe-mini.conf`, and restart chrony.
+2. In the same file: `chrony=/run/chrony.lbe-mini.sock`. Restart the service. The rights for the socket are described in `chrony-lbe-mini.conf`.
+3. Put the lines of `chrony-pps.conf` into chrony's configuration, in place of those from `chrony-lbe-mini.conf`, and restart chrony.
 
 ## Check
 

@@ -20,7 +20,10 @@ part "staged copy (tools/build-deb.sh --stage-only)"
 check "a test build's copy" "DEB_OUT='$W/deb' STAMP=20261222.1530 sh '$ROOT/tools/build-deb.sh' --stage-only"
 S=$W/deb/src
 ( cd "$S" && find . -type f | sort ) > "$W/staged.txt"; echo "      $(wc -l < "$W/staged.txt") files"
-check "RELEASE=1 is refused: no changelog entry for the release yet" "! DEB_OUT='$W/deb-rel' RELEASE=1 sh '$ROOT/tools/build-deb.sh' --stage-only 2> '$W/rel.err'"
+# a release needs its entry at the top of debian/changelog: with one the copy is made, without one it is refused
+APPV=$(sed -n 's/^#define MINIGPS_VERSION "\(.*\)"/\1/p' "$ROOT/core/lbe-mini-gpsdo-control-core.h")
+if head -n 1 "$ROOT/debian/changelog" | grep -qF "($APPV) " && ! head -n 1 "$ROOT/debian/changelog" | grep -q UNRELEASED; then NOT=; WHAT="is taken: the changelog has its entry"; else NOT='!'; WHAT="is refused: no changelog entry for the release yet"; fi
+check "RELEASE=1 $WHAT" "$NOT DEB_OUT='$W/deb-rel' RELEASE=1 sh '$ROOT/tools/build-deb.sh' --stage-only 2> '$W/rel.err'"
 cat "$W/rel.err"
 check "a wrong STAMP is refused" "! DEB_OUT='$W/deb-rel' STAMP=x sh '$ROOT/tools/build-deb.sh' --stage-only 2> /dev/null"
 [ "$(uname -s)" = Linux ] || check "without --stage-only it refuses to run here" "! DEB_OUT='$W/deb-rel' sh '$ROOT/tools/build-deb.sh' 2> /dev/null"

@@ -1,6 +1,6 @@
 
     @page { size: A4; margin: 0; }
-    :root { --black: #000000; --card: #0b0b0b; --line: #3a4250; --accent: #0a84ff; --ink: #f2f5f9; --muted: #a3adbb; }
+    :root { --black: #000000; --card: #0b0b0b; --line: #3a4250; --accent: #0a84ff; --ink: #f2f5f9; --muted: #b9c3d1; }
     * { box-sizing: border-box; }
     html, body { margin: 0; background: #555; }
     body { font: 10.5pt/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); }
@@ -28,33 +28,34 @@
     .front .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: end; color: var(--muted); font-size: 9pt; }
     .front .foot b { color: #fff; font-size: 12pt; display: block; }
 
-    /* Back: light */
-    .back { background: #f5f7fa; color: #1b2230; padding: 14mm 16mm; }
-    .back h2 { font-size: 18pt; margin: 0 0 4mm; letter-spacing: -0.5px; }
-    .back h3 { font-size: 11.5pt; margin: 0 0 1.2mm; }
-    .back code { font-size: 9pt; color: #0b3b75; }
-    .features { display: grid; grid-template-columns: 1fr 1fr; gap: 4.5mm 8mm; margin-bottom: 7mm; }
-    .feature { border-top: 3px solid var(--accent); padding-top: 2.2mm; }
-    .feature p { margin: 0; color: #444c59; font-size: 9.5pt; line-height: 1.45; }
-    .shots { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; margin-bottom: 7mm; }
-    .shots figure { margin: 0; }
-    .shots img { width: 100%; border-radius: 5px; display: block; border: 1px solid #d3d9e2; }
-    .shots figcaption { font-size: 8.5pt; line-height: 1.4; color: #586170; margin-top: 1.5mm; }
-    .embed { display: grid; grid-template-columns: 1.5fr 1fr; gap: 7mm; align-items: start; }
-    pre { margin: 0; background: var(--card); color: #d6dee8; padding: 3.5mm 4mm; border-radius: 6px; font-size: 7.6pt; line-height: 1.45; white-space: pre; overflow: hidden; }
-    pre .cmd { color: #5aa9ff; }
-    .note { font-size: 8.8pt; line-height: 1.45; color: #586170; margin: 2mm 0 0; }
-    .steps { margin: 0; padding-left: 5mm; font-size: 9.5pt; line-height: 1.45; }
-    .steps li { margin-bottom: 1.4mm; }
-    .back .foot { position: absolute; left: 16mm; right: 16mm; bottom: 11mm; font-size: 8.3pt; line-height: 1.5; color: #5d6573; border-top: 1px solid #d3d9e2; padding-top: 2.5mm; }
-    .back .foot div { display: flex; justify-content: space-between; gap: 8mm; }
-    .back .foot b { color: #1b2230; font-weight: 600; }
+    .heroes { display: grid; grid-template-columns: 120.8mm 53.4mm; justify-content: space-between; align-items: start; }
+    .heroes .hero { width: 100%; height: auto; }
 
-    .spec { width: 100%; border-collapse: collapse; font-size: 9pt; line-height: 1.4; }
-    .spec th, .spec td { text-align: left; vertical-align: top; padding: 1.1mm 2mm; border-bottom: 1px solid #d3d9e2; }
-    .spec th { width: 33%; font-weight: 600; color: #0b3b75; }
-    .band { background: #000; color: #fff; padding: 1.6mm 3mm; font: 600 10.5pt/1.3 "Segoe UI", sans-serif; border-left: 5px solid var(--accent); margin: 0 0 2mm; }
-    .heroes { display: grid; grid-template-columns: 125mm 1fr; gap: 4mm; align-items: start; }
-    .heroes .hero { height: 118.9mm; }
-    .heroes .phone { object-fit: cover; object-position: top left; }
-    .shots img { aspect-ratio: 1.27; object-fit: cover; object-position: top left; }
+    /* Inner pages: light, dark text, one colour for each group of functions */
+    .back { background: #ffffff; color: #0d1320; padding: 12mm 16mm; --c: #0a66d6; }
+    .blue { --c: #0a66d6; --t: #e6f0ff; } .green { --c: #0f7a37; --t: #e2f5e8; } .orange { --c: #b84a00; --t: #fdeee2; } .violet { --c: #7a2bbf; --t: #f3e9fd; }
+    .back code { font-size: 8.8pt; color: #0b3b75; }
+    .band { background: #000; color: #fff; padding: 1.8mm 3.5mm; font: 600 13pt/1.25 "Segoe UI", sans-serif; border-left: 6px solid var(--c); margin: 0 0 3mm; }
+    .features { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2mm 6mm; margin-bottom: 5mm; }
+    .feature { background: var(--t); border-left: 4px solid var(--c); padding: 2mm 3.5mm 2.4mm; }
+    .feature h3 { font-size: 11pt; line-height: 1.3; margin: 0 0 .8mm; color: var(--c); }
+    .feature p { margin: 0; font-size: 9.2pt; line-height: 1.42; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm 6mm; margin: 0 0 5mm; }
+    .pair figure { margin: 0; }
+    .pair img { width: 100%; display: block; border: 1px solid #6b7688; border-radius: 4px; }
+    .pair figcaption { font-size: 8.8pt; line-height: 1.35; color: #333d4d; margin-top: 1.2mm; }
+    .spec { width: 100%; border-collapse: collapse; font-size: 9.1pt; line-height: 1.38; margin: 0 0 4.5mm; }
+    .spec th, .spec td { text-align: left; vertical-align: top; padding: 1mm 2.5mm; border-bottom: 1px solid #aab4c4; }
+    .spec th { width: 33mm; font-weight: 600; color: #fff; background: #0b3b75; border-bottom-color: #3c659a; }
+    .spec tr:nth-child(even) td { background: #eef3fa; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin: 0 0 4mm; }
+    .box { border: 1.5px solid var(--c); background: var(--t); padding: 2.4mm 3.5mm; font-size: 9pt; line-height: 1.4; }
+    .box h3 { font-size: 11pt; margin: 0 0 1mm; color: var(--c); }
+    .box p { margin: 0 0 1.4mm; } .box p:last-child { margin: 0; }
+    .box ul { margin: 0; padding-left: 4.2mm; } .box li { margin-bottom: .7mm; }
+    .back .foot { position: absolute; left: 16mm; right: 16mm; bottom: 8mm; font-size: 8.3pt; line-height: 1.45; color: #333d4d; border-top: 1.5px solid #0a66d6; padding-top: 1.6mm; }
+    .back .foot div { display: flex; justify-content: space-between; gap: 8mm; }
+    .back .foot b { color: #0d1320; font-weight: 600; }
+    .front.pi .pills { margin-top: 9mm; } .front.pi .trio { margin-top: 9mm; font-size: 10.6pt; } .front.pi .trio b { font-size: 12.5pt; }
+    .roomy .spec { font-size: 10pt; line-height: 1.42; margin-bottom: 6mm; } .roomy .spec th { width: 36mm; } .roomy .box { font-size: 9.9pt; line-height: 1.45; padding: 3mm 4mm; } .roomy .cols { margin-bottom: 6mm; }
+    .spec.small { font-size: 9pt; margin: 0; }

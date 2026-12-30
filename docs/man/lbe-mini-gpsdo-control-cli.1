@@ -1,6 +1,6 @@
 .\" Manual page of lbe-mini-gpsdo-control-cli. The makefile puts the version in.
 .\" tests/scripts/phase5/check-man.py compares its commands, options and keys with the program.
-.TH LBE-MINI-GPSDO-CONTROL-CLI 1 2026-12-24 "LBE-Mini GPSDO Control @VERSION@" "User Commands"
+.TH LBE-MINI-GPSDO-CONTROL-CLI 1 2026-12-30 "LBE-Mini GPSDO Control @VERSION@" "User Commands"
 .SH NAME
 lbe-mini-gpsdo-control-cli \- control a Leo Bodnar Mini Precision GPS Reference Clock
 .SH SYNOPSIS
@@ -332,7 +332,7 @@ Switch the output on or off.
 Output drive strength in mA.
 .TP
 .BR blink " " on | off
-Blink the front LED, to identify the unit.
+Blink the front LED, to identify the device.
 .TP
 .BR reg " \fIADDR VALUE\fR " \-\-force
 Write a raw PLL register; both numbers are 0 to 255, decimal or 0x hexadecimal.
@@ -357,6 +357,7 @@ A browser gets a page with the state at /, also on a phone; it does not hold the
 Set the password of the web app of
 .BR serve ,
 a page for watching and changing the device from a browser, and its API, port 10114.
+It has every page of the desktop app.
 Without a password there is no web app;
 .B off
 takes it away.
@@ -715,7 +716,12 @@ and
 .I events-1.csv
 with the older ones once that has passed 4 MB), the time it was last running
 .RI ( alive.txt ,
-removed by an orderly stop: a start that finds it reports a power loss), its reports
+removed by an orderly stop: a start that finds it reports a power loss), the password, the changed settings and the chosen
+device of the web app
+.RI ( web.txt ", " web-settings.conf ", " web-device.conf ),
+its kept profiles
+.RI ( profiles/ ),
+its reports
 .RI ( reports/report-2026-w51.txt " or " reports/report-2026-12.txt ;
 only root and the service can open that folder),
 and its CSV log if one is set.

@@ -1,0 +1,1667 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>LBE-Mini GPSDO Control 1.1.0 Raspberry Pi manual</title>
+<style>
+/* Printed to PDF by Edge, A4. Look of the Windows manual: ink #0E1116, accent #2F6FD0. */
+@page { size: A4; margin: 20mm 18mm 20mm 18mm;
+  @bottom-left { content: "LBE-Mini GPSDO Control 1.1.0 Raspberry Pi manual"; font: 8.5pt "Segoe UI", sans-serif; color: #6b7280; }
+  @bottom-right { content: counter(page); font: 8.5pt "Segoe UI", sans-serif; color: #6b7280; } }
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html { font: 10.5pt/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #0e1116; }
+body { margin: 0; counter-reset: fig chap; }
+a { color: #2f6fd0; text-decoration: none; }
+
+/* cover */
+.cover { height: 297mm; background: #000; color: #fff; padding: 38mm 24mm 22mm; position: relative; break-after: page; }
+.cover .kicker { font: 600 11pt "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: #8ec2ff; margin: 0 0 8mm; }
+.cover h1 { font: 600 54pt/1.02 "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 0; letter-spacing: -0.02em; color: #fff; }
+.cover .sub { font: 400 20pt/1.3 "Segoe UI Variable Display", "Segoe UI", sans-serif; color: #c9d2de; margin: 6mm 0 0; max-width: 140mm; }
+.cover img.icon { width: 34mm; height: 34mm; margin-bottom: 10mm; display: block; }
+.cover .facts { position: absolute; left: 24mm; right: 24mm; bottom: 22mm; border-top: 0.3mm solid #3a4350; padding-top: 6mm; font-size: 10pt; color: #9aa6b6; display: flex; justify-content: space-between; gap: 10mm; }
+.cover .facts strong { display: block; color: #fff; font-weight: 600; font-size: 11pt; }
+
+/* headings */
+h2 { counter-increment: chap; counter-reset: sec; font: 600 18pt/1.2 "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 11mm 0 4mm; padding-bottom: 2mm; border-bottom: 0.6mm solid #0e1116; break-after: avoid; }
+h2::before { content: counter(chap) "  "; color: #2f6fd0; }
+h2.app::before { content: none; }
+h2.app { counter-increment: none; }
+h3 { counter-increment: sec; font: 600 12.5pt "Segoe UI Variable Display", "Segoe UI", sans-serif; color: #2f6fd0; margin: 7mm 0 2mm; break-after: avoid; }
+h3::before { content: counter(chap) "." counter(sec) "  "; }
+h3.plain::before { content: none; }
+h4 { font: 600 10.5pt "Segoe UI Variable Display", "Segoe UI", sans-serif; margin: 4mm 0 1.5mm; break-after: avoid; }
+.pb { break-before: page; }
+
+p, li, td { color: #2b313b; }
+p { margin: 0 0 2.6mm; orphans: 3; widows: 3; }
+strong { font-weight: 600; color: #0e1116; }
+ul, ol { margin: 0 0 3mm; padding-left: 7mm; }
+li { margin-bottom: 1.4mm; }
+ol li::marker { color: #2f6fd0; font-weight: 600; }
+code, kbd { font-family: "Cascadia Mono", Consolas, monospace; font-size: 9pt; background: #f4f6f9; border: 0.2mm solid #e1e5ec; border-radius: 1mm; padding: 0.2mm 1.2mm; color: #0e1116; }
+kbd { border-bottom-width: 0.5mm; }
+pre { font: 8.8pt/1.45 "Cascadia Mono", Consolas, monospace; background: #f4f6f9; border: 0.25mm solid #e1e5ec; border-radius: 1.5mm; padding: 3mm 4mm; margin: 2mm 0 4mm; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; color: #0e1116; }
+pre.wide { font-size: 7.4pt; }
+pre.split { break-inside: auto; }
+.together { break-inside: avoid; }
+.side { display: flex; gap: 6mm; align-items: flex-start; margin: 3mm 0 4mm; break-inside: avoid; }
+.side > .fig { flex: 0 0 50%; margin: 0; }
+.side > .fig img { width: 100%; }
+.side > div { flex: 1 1 auto; }
+pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+/* tables */
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4.5mm; font-size: 9.5pt; }
+table.keep { break-inside: auto; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { text-align: left; font-weight: 600; color: #0e1116; padding: 1.6mm 3mm 1.6mm 0; border-bottom: 0.5mm solid #0e1116; }
+td { vertical-align: top; padding: 1.6mm 3mm 1.6mm 0; border-bottom: 0.25mm solid #e1e5ec; }
+td:first-child { font-weight: 600; color: #0e1116; }
+table.plain td:first-child { font-weight: 400; color: #2b313b; }
+table.compact th, table.compact td { padding-top: 1.1mm; padding-bottom: 1.1mm; }
+
+/* call-out boxes */
+.box { border-left: 1.2mm solid #2f6fd0; background: #eef3fb; padding: 2.5mm 4mm; margin: 3mm 0 4.5mm; border-radius: 0 1.2mm 1.2mm 0; break-inside: avoid; }
+.box.warn { border-left-color: #e6a700; background: #fff8e6; }
+.box.tip { border-left-color: #1f9d55; background: #eefaf3; }
+.box p:last-child, .box ul:last-child { margin-bottom: 0; }
+.box ul { margin-top: 1mm; }
+.box .label { font-weight: 600; color: #0e1116; }
+
+/* figures: picture, caption, numbered legend */
+.fig { margin: 3mm 0 5mm; break-inside: avoid; }
+.fig img { display: block; max-width: 100%; height: auto; border: 0.25mm solid #cfd6e0; border-radius: 1.5mm; margin: 0 auto; }
+.fig img.w100 { width: 100%; } .fig img.w90 { width: 90%; } .fig img.w85 { width: 85%; } .fig img.w80 { width: 80%; } .fig img.w75 { width: 75%; } .fig img.w70 { width: 70%; } .fig img.w65 { width: 65%; } .fig img.w60 { width: 60%; } .fig img.w50 { width: 50%; } .fig img.w55 { width: 55%; } .fig img.w40 { width: 40%; }
+.fig figcaption { font-size: 9pt; color: #4c5564; margin: 1.5mm 0 2.5mm; text-align: center; }
+.fig figcaption strong { color: #0e1116; }
+.fig .row { display: flex; gap: 5mm; align-items: flex-start; justify-content: center; }
+.fig .row > div { flex: 0 1 auto; }
+.fig .row figcaption { margin-bottom: 0; }
+ol.legend { list-style: none; counter-reset: n; margin: 0; padding: 0; columns: 2; column-gap: 8mm; font-size: 9.5pt; }
+ol.legend.one { columns: 1; }
+ol.legend li { counter-increment: n; position: relative; display: inline-block; width: 100%; padding-left: 8.5mm; margin-bottom: 1.8mm; break-inside: avoid; }
+ol.legend li::before { content: counter(n); position: absolute; left: 0; top: 0.2mm; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: #dc2626; color: #fff; font: 700 8.5pt/5.6mm "Segoe UI", sans-serif; text-align: center; }
+
+/* diagram */
+.diagram { margin: 3mm 0 5mm; break-inside: avoid; }
+.diagram svg { width: 100%; height: auto; display: block; }
+.toc { columns: 2; column-gap: 10mm; margin: 4mm 0 6mm; padding: 0; list-style: none; }
+.toc li { margin-bottom: 1.6mm; break-inside: avoid; }
+.toc b { color: #2f6fd0; display: inline-block; width: 7mm; }
+.toc span { color: #6b7280; font-size: 9pt; }
+.small { font-size: 9pt; color: #4c5564; }
+.fig img.w95 { width: 95%; } .fig img.w45 { width: 45%; } .fig img.w35 { width: 35%; } .fig img.w30 { width: 30%; } .fig img.w25 { width: 25%; }
+html { font-size: 10pt; line-height: 1.43; } @page { margin: 16mm 17mm 17mm 17mm; } @page :first { margin: 0; } table { font-size: 9pt; } ol.legend { font-size: 9pt; } ol.legend li { margin-bottom: 1.3mm; } ol.legend li::before { width: 5mm; height: 5mm; font: 700 8pt/5mm "Segoe UI", sans-serif; }
+p:has(+ pre), p:has(+ table), p:has(+ ul) { break-after: avoid; } table.few { break-inside: avoid; }
+.side.phone > .fig { flex: 0 0 27%; } .side.phone > .fig img { width: 82%; } .side.phone h3 { margin-top: 5mm; }
+li { break-inside: avoid; } code.nw { white-space: nowrap; }
+li:first-child, li:nth-last-child(2), tbody tr:nth-child(-n+2), tbody tr:nth-last-child(2) { break-after: avoid; }
+.toc li { display: flex; } .toc a { color: inherit; text-decoration: none; flex: 1; } .toc i { font-style: normal; color: #4c5564; font-variant-numeric: tabular-nums; }
+h2 { margin-top: 9mm; margin-bottom: 3mm; } h3 { margin-top: 5mm; } td, th { padding-top: 1mm; padding-bottom: 1mm; }
+</style>
+</head>
+<body>
+<section class="cover">
+  <img class="icon" src="img/lbe-mini-gpsdo-control-logo.svg" alt="">
+  <p class="kicker">User manual</p>
+  <h1>LBE-Mini GPSDO Control</h1>
+  <p class="sub">Raspberry Pi: background service, web app, desktop app and command line for the Leo Bodnar Mini Precision GPS Reference Clock.</p>
+  <div class="facts">
+    <div><strong>Version 1.1.0</strong>for Raspberry Pi OS, 64-bit</div>
+    <div><strong>Stratuo</strong>www.stratuo.com</div>
+    <div><strong>30 December 2026</strong>Manual edition 1</div>
+  </div>
+</section>
+<h2 class="app" style="margin-top:0">Contents</h2>
+<ul class="toc">
+  <li><a href="#c-1"><b>1</b>About the program</a><i>3</i></li>
+  <li><a href="#c-2"><b>2</b>What is needed</a><i>4</i></li>
+  <li><a href="#c-3"><b>3</b>Installing, updating, removing</a><i>5</i></li>
+  <li><a href="#c-4"><b>4</b>The service</a><i>8</i></li>
+  <li><a href="#c-5"><b>5</b>The configuration file</a><i>9</i></li>
+  <li><a href="#c-6"><b>6</b>The web app: access and layout</a><i>13</i></li>
+  <li><a href="#c-7"><b>7</b>The 18 pages of the web app</a><i>17</i></li>
+  <li><a href="#c-8"><b>8</b>Protection and security</a><i>36</i></li>
+  <li><a href="#c-9"><b>9</b>Several devices</a><i>38</i></li>
+  <li><a href="#c-10"><b>10</b>The desktop app</a><i>39</i></li>
+  <li><a href="#c-11"><b>11</b>Command line and text dashboard</a><i>41</i></li>
+  <li><a href="#c-12"><b>12</b>Time for chrony, NTP and PPS</a><i>44</i></li>
+  <li><a href="#c-13"><b>13</b>Events, alerts, reports and automation</a><i>46</i></li>
+  <li><a href="#c-14"><b>14</b>Monitoring and web API</a><i>48</i></li>
+  <li><a href="#c-15"><b>15</b>Troubleshooting</a><i>50</i></li>
+  <li><a href="#c-16"><b>16</b>Limits, and what was tested</a><i>52</i></li>
+  <li><a href="#c-17"><b>17</b>Technical data</a><i>54</i></li>
+  <li><a href="#c-A"><b>A</b>Files and folders</a><i>55</i></li>
+  <li><a href="#c-B"><b>B</b>Glossary</a><i>56</i></li>
+  <li><a href="#c-C"><b>C</b>Version history</a><i>57</i></li>
+  <li><a href="#c-D"><b>D</b>Credits, licence and privacy</a><i>58</i></li>
+</ul>
+<div class="box"><p><span class="label">How to read the pictures.</span> Red numbers in a picture belong to the numbered list below it. Text on a button or a page is printed <strong>like this</strong>. What you type, file names and keys of the configuration are printed <code class="nw">like this</code>.</p></div>
+<div class="box tip"><p><span class="label">All pictures come from the simulator.</span> It reports 12 satellites over a test position in Greenwich, London. The history in the charts is made up. No picture shows a real device or a real position. The pictures of the web app and of the desktop app were made with the Windows build of the same version. On a Raspberry Pi the first line under <strong>Versions</strong> on the page About, and the list of addresses of a server, read differently.</p></div>
+<p>In the examples the Raspberry Pi has the name <code class="nw">gpsdo-pi</code> and the address <code class="nw">192.0.2.10</code>, and the account is <code class="nw">user</code>. Put your own in their place. "The device" is always the LBE-Mini, "the service" the background service of this program.</p>
+
+<h2 id="c-1" class="pb">About the program</h2>
+<p>LBE-Mini GPSDO Control sets and monitors the Leo Bodnar Mini Precision GPS Reference Clock (LBE-Mini), a GPS-disciplined frequency reference with a USB connection. On a Raspberry Pi it runs as a system service. The service keeps the device open day and night, records its history and an event log, sends alerts, and serves its state to the network. The Raspberry Pi needs no monitor and no keyboard.</p>
+<p>It is not made or endorsed by Leo Bodnar Electronics.</p>
+<h3>Ways to use the device</h3>
+<figure class="diagram">
+<svg viewBox="0 0 860 372" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" role="img" aria-label="Block diagram: device, service and the programs that use it">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#2f6fd0"/></marker></defs>
+<rect x="196" y="14" width="456" height="344" rx="10" fill="#f4f6f9" stroke="#cfd6e0"/><text x="212" y="38" font-size="13" font-weight="600" fill="#4c5564">Raspberry Pi</text>
+<g fill="#fff" stroke="#0e1116" stroke-width="1.4"><rect x="12" y="150" width="140" height="72" rx="8"/><rect x="240" y="134" width="170" height="104" rx="8" stroke="#2f6fd0" stroke-width="2.2"/></g>
+<text x="82" y="181" text-anchor="middle" font-size="15" font-weight="600" fill="#0e1116">LBE-Mini</text><text x="82" y="202" text-anchor="middle" font-size="12" fill="#4c5564">antenna, RF output</text>
+<text x="325" y="170" text-anchor="middle" font-size="16" font-weight="600" fill="#0e1116">Service</text><text x="325" y="191" text-anchor="middle" font-size="12" fill="#4c5564">history, events, alerts,</text><text x="325" y="208" text-anchor="middle" font-size="12" fill="#4c5564">reports, profiles, servers</text>
+<g fill="#fff" stroke="#8a94a3"><rect x="476" y="52" width="158" height="46" rx="7"/><rect x="476" y="110" width="158" height="46" rx="7"/><rect x="476" y="168" width="158" height="46" rx="7"/><rect x="476" y="226" width="158" height="46" rx="7"/><rect x="476" y="284" width="158" height="46" rx="7"/></g>
+<g font-size="13.5" font-weight="600" fill="#0e1116"><text x="488" y="72">Web app and API</text><text x="488" y="130">Status server</text><text x="488" y="188">NMEA, UBX</text><text x="488" y="246">Command line, tui</text><text x="488" y="304">Desktop app, chrony</text></g>
+<g font-size="11.5" fill="#4c5564"><text x="488" y="89">port 10114, password</text><text x="488" y="147">port 10111, reading only</text><text x="488" y="205">ports 10110 and 10112</text><text x="488" y="263">through a local socket</text><text x="488" y="321">on the Raspberry Pi itself</text></g>
+<g font-size="12.5" fill="#2b313b"><text x="700" y="72">Browser on a PC,</text><text x="700" y="88">tablet or phone</text><text x="700" y="130">Prometheus, phone</text><text x="700" y="146">page, scripts</text><text x="700" y="188">Navigation and time</text><text x="700" y="204">programs, u-center</text><text x="700" y="253">SSH from a PC</text></g>
+<g stroke="#2f6fd0" stroke-width="1.8" fill="none"><path d="M156 186H234" marker-start="url(#a)" marker-end="url(#a)"/><path d="M412 160C450 150 440 75 470 75" marker-end="url(#a)"/><path d="M412 172C450 168 445 133 470 133" marker-end="url(#a)"/><path d="M412 190H470" marker-end="url(#a)"/><path d="M412 205C448 210 445 249 470 249" marker-end="url(#a)"/><path d="M412 218C450 228 440 307 470 307" marker-end="url(#a)"/><path d="M638 75H692" marker-end="url(#a)"/><path d="M638 133H692" marker-end="url(#a)"/><path d="M638 191H692" marker-end="url(#a)"/><path d="M638 249H692" marker-end="url(#a)"/></g>
+<text x="195" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="#2f6fd0">USB</text>
+</svg>
+<figcaption class="small" style="text-align:center"><strong>Block diagram.</strong>&nbsp; Only the service has the device open. All other programs work through it.</figcaption>
+</figure>
+<table class="few">
+  <thead><tr><th style="width:22%">Access</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td>Web app</td><td>State, charts and settings in a browser, with a password. Chapters 6 and 7.</td></tr>
+    <tr><td>Web API</td><td>The same functions as JSON for programs. Chapter 14.</td></tr>
+    <tr><td>Command line</td><td>Single commands and the text dashboard <code class="nw">tui</code>, on the Raspberry Pi or over SSH. Chapter 11.</td></tr>
+    <tr><td>Status server</td><td>A page for a phone, JSON and Prometheus values. It only shows and never gives the position. Chapter 14.</td></tr>
+    <tr><td>Desktop app</td><td>A GTK 4 app for a screen on the Raspberry Pi, with a layout for touch screens. Chapter 10.</td></tr>
+  </tbody>
+</table>
+<p>The service can also give GPS time to chrony, load frequency profiles by itself, write weekly or monthly reports, and record power interruptions of the Raspberry Pi.</p>
+<h3>Two packages</h3>
+<table class="few">
+  <thead><tr><th style="width:38%">Package</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td>lbe-mini-gpsdo-control</td><td>Command-line program with the service and its web app, configuration file, udev rule, manual page, examples. Enough for a Raspberry Pi without a screen. Recommends chrony.</td></tr>
+    <tr><td>lbe-mini-gpsdo-control-gtk</td><td>Desktop app, menu entry, icon, manual page and the help guide as a PDF. Needs the first package in the same version.</td></tr>
+  </tbody>
+</table>
+<h3>What it does not do</h3>
+<ul>
+  <li>It does not measure the output. It reads back what the device has stored and what the device reports. The accuracy and level of the signal at the connector need a frequency counter and a power meter.</li>
+  <li>"PLL locked" says that the PLL follows its reference. "Ready to use" is a rule of time, 15 minutes of lock at first, after the maker's advice of 10 to 15 minutes.</li>
+  <li>USB carries no pulse per second. GPS time from the device arrives tens of milliseconds late, with a delay that is not constant: 51 to 69 ms in two test runs. See chapter 12.</li>
+</ul>
+
+<h2 id="c-2">What is needed</h2>
+<table class="few">
+  <thead><tr><th style="width:20%">Part</th><th>Requirement</th></tr></thead>
+  <tbody>
+    <tr><td>Computer</td><td>A Raspberry Pi with a 64-bit processor: Raspberry Pi 3, 4, 5 or Zero 2 W. Tested only on a Raspberry Pi 5 with 4 GB of memory. The Raspberry Pi 1, Zero and Zero W have 32-bit processors and do not run the packages.</td></tr>
+    <tr><td>System</td><td>Raspberry Pi OS, 64-bit, based on Debian 13 "Trixie". The 32-bit edition does not work.</td></tr>
+    <tr><td>Power supply</td><td>The official 27 W USB-C supply (5 V, 5 A) is recommended for a Raspberry Pi 5. A 5 V, 3 A supply also works, but the Raspberry Pi 5 then limits its USB ports to 600 mA in total.</td></tr>
+    <tr><td>Memory card</td><td>microSD, 32 GB or more, and a card reader for the PC.</td></tr>
+    <tr><td>Device</td><td>Leo Bodnar Mini Precision GPS Reference Clock (USB 1dd2:2211) with its USB cable and GPS antenna. Firmware 1.17 is the only version tried.</td></tr>
+    <tr><td>Network</td><td>Ethernet cable or Wi-Fi.</td></tr>
+    <tr><td>Display</td><td>Only for the desktop app. The touch layout is made for 7 inches and 1280 × 720 pixels in landscape.</td></tr>
+  </tbody>
+</table>
+<div class="box warn"><p><span class="label">Supply and cable matter.</span> With a 5 V, 2 A supply the test Raspberry Pi reported low voltage at each start. A 5 V, 3 A supply and a better cable removed the fault. Avoid multi-port chargers shared with other equipment: some interrupt every port for a moment when something is plugged in.</p></div>
+<h3>Preparing the memory card</h3>
+<ol>
+  <li>Install Raspberry Pi Imager from www.raspberrypi.com/software on the PC, insert the card and start Imager.</li>
+  <li>Device: choose your model. System: <strong>Raspberry Pi OS (64-bit)</strong>. Storage: your card. Everything on it is erased.</li>
+  <li>Enter the settings of the table below, write the card and wait until it has been verified.</li>
+</ol>
+<table class="few">
+  <thead><tr><th style="width:20%">Setting</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Hostname</td><td><code class="nw">gpsdo-pi</code>, or a name of your own.</td></tr>
+    <tr><td>Localisation</td><td>Your capital city. Check the time zone: the daily profile and the periods of the reports use local time.</td></tr>
+    <tr><td>User</td><td>A user name in lower case and a strong password.</td></tr>
+    <tr><td>Wi-Fi</td><td>Only without a network cable.</td></tr>
+    <tr><td>Remote access</td><td>Enable SSH. Password authentication is the simplest, public-key authentication the safer one.</td></tr>
+  </tbody>
+</table>
+<h3>Connecting</h3>
+<ol>
+  <li>Insert the card. Leave the power off.</li>
+  <li>Connect the GPS antenna to the device and place it with a clear view of the sky.</li>
+  <li>Connect the device to a USB port of the Raspberry Pi, directly and not through a hub. The port supplies power and data.</li>
+  <li>Connect the network cable, unless you use Wi-Fi.</li>
+  <li>Connect the power supply last. The first start takes a few minutes.</li>
+  <li>Connect the RF output to your equipment only after the frequency and the drive have been checked with <code class="nw">info</code>.</li>
+</ol>
+<h3>First log-in</h3>
+<p>On the PC, in a terminal:</p>
+<pre><code>ssh user@gpsdo-pi.local</code></pre>
+<p>Answer <code class="nw">yes</code> to the question about the host key at the first connection, then enter the password. If the name is not found, use the address that the router shows for the Raspberry Pi. Then check the system:</p>
+<pre><code>grep VERSION_CODENAME /etc/os-release; dpkg --print-architecture</code></pre>
+<p>The answer must be <code class="nw">VERSION_CODENAME=trixie</code> and <code class="nw">arm64</code>. If it differs, prepare the card again with the 64-bit system. Otherwise bring the system up to date:</p>
+<pre><code>sudo apt update &amp;&amp; sudo apt full-upgrade -y
+sudo reboot</code></pre>
+<p>Enter commands one at a time. Where a line in this manual ends with a backslash <code class="nw">\</code> or with <code class="nw">&amp;&amp;</code>, the command goes on in the next line; enter these lines together. The first <code class="nw">sudo</code> asks for your password, and lines pasted along with it would be taken for the password.</p>
+
+<h2 id="c-3">Installing, updating, removing</h2>
+<h3>Installing the packages</h3>
+<p>The packages come in one ZIP file, <code>lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip</code>, on the page of the program in Stratuo Docs: <a href="https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html">https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html</a></p>
+<p>It holds <code class="nw">lbe-mini-gpsdo-control_1.1.0_arm64.deb</code>, <code class="nw">lbe-mini-gpsdo-control-gtk_1.1.0_arm64.deb</code> and the licence. The page also gives its size and SHA-256 sum. If you download it on a PC, copy it to the Raspberry Pi:</p>
+<pre><code>scp lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip user@gpsdo-pi.local:</code></pre>
+<p>On the Raspberry Pi, compare the sum with the one on the page, then unpack and install:</p>
+<pre><code>sha256sum lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip
+unzip lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip -d lbe-mini &amp;&amp;
+sudo apt install ./lbe-mini/*.deb</code></pre>
+<p>Without the desktop app, install the first package only:</p>
+<pre><code>sudo apt install ./lbe-mini/lbe-mini-gpsdo-control_1.1.0_arm64.deb</code></pre>
+<ul>
+  <li>apt adds the libraries that are missing. It also installs chrony, which takes the place of systemd-timesyncd. To leave chrony out, put <code class="nw">--no-install-recommends</code> behind <code class="nw">install</code>.</li>
+  <li>The installation creates the account <code class="nw">lbe-mini</code> for the service and loads the udev rule.</li>
+  <li>The service is neither enabled nor started, because it takes the device. That is a step of its own, see below.</li>
+</ul>
+<p>The program can be tried without the device. <code class="nw">--sim</code> stands for the built-in simulator:</p>
+<pre><code>lbe-mini-gpsdo-control-cli --sim status -t 8</code></pre>
+<h3>Groups and access to the device</h3>
+<p>No program needs root to use the device. The udev rule <code class="nw">70-lbe-mini.rules</code> gives it to the user at the desktop and to the group <code class="nw">plugdev</code>. It matches only the USB identification 1dd2:2211.</p>
+<table class="few">
+  <thead><tr><th style="width:16%">Group</th><th>Members may</th></tr></thead>
+  <tbody>
+    <tr><td>lbe-mini</td><td>Use the device through the service, and read the event log and the history of the service.</td></tr>
+    <tr><td>plugdev</td><td>Open the device themselves over SSH, when no service runs or with <code class="nw">--direct</code>.</td></tr>
+  </tbody>
+</table>
+<pre><code>sudo usermod -aG lbe-mini,plugdev $USER
+exit</code></pre>
+<p>A new group counts from the next log-in. <code class="nw">id</code> shows the groups you are in. A user who may only look belongs in <code class="nw">lbe-mini</code> alone, together with <code class="nw">readonly=yes</code> in the configuration: a member of <code class="nw">plugdev</code> can go around the service with <code class="nw">--direct</code>.</p>
+<h3>First check</h3>
+<p>Start the service and ask it:</p>
+<pre><code>sudo systemctl enable --now lbe-mini-gpsdo-control
+systemctl is-active lbe-mini-gpsdo-control
+lbe-mini-gpsdo-control-cli info
+lbe-mini-gpsdo-control-cli status -t 10</code></pre>
+<p>Expected are <code class="nw">active</code>, then the device with its settings:</p>
+<pre><code>Device     mini GPS reference (simulated)  serial SIM0001  firmware 1.17
+Output     enabled, drive 32 mA (+10.3 dBm at 10 MHz, vendor figure)
+Frequency plan:
+  GPS reference  97600 Hz   (N31 = 1, f3 = 97600.000 Hz)
+  Feedback  N2   10 x 6250   -&gt;  Fosc = 6.100000 GHz
+  Output    N1   5 x 122   (NC2_LS = 122)
+  BWSEL          9
+  Output         10000000.000 Hz</code></pre>
+<p>and one line a second with the reception, printed here in two:</p>
+<pre><code>GPS ok        PLL locked   losses 0   fix 3D   sv 10  2026-12-30 11:14:47 UTC
+    51.477916,-0.001474 46m  tAcc 25 ns  drift -3 ns/s fAcc 380 ps/s</code></pre>
+<p><code class="nw">GPS ok</code> and <code class="nw">PLL locked</code> are the two that count. After a cold start this can take several minutes; in one test the PLL locked about five and a half minutes after plugging in. From now on the service starts with the Raspberry Pi. <code class="nw">selftest</code> runs 14 checks of the device, the reception and the computer in about 20 s and changes nothing.</p>
+<p><code class="nw">info</code> prints the serial number and <code class="nw">status</code> the position. Remove both before you publish the output.</p>
+<p>The next step is the password of the web app, chapter 6:</p>
+<pre><code>sudo lbe-mini-gpsdo-control-cli web-password --lan</code></pre>
+<h3>Updating</h3>
+<p>Unpack the ZIP of the newer version into a new, empty folder and install it in the same way. A running service is restarted. Settings and history are kept. Browsers have to log in to the web app again.</p>
+<p>If both you and the new package have changed the configuration file, dpkg asks which one to use; <kbd>Enter</kbd> keeps yours. For an installation without a terminal, <code class="nw">-o Dpkg::Options::=--force-confold</code> gives the same answer. A configuration file that you deleted does not come back, and the service does not run without one. Copy it from <code class="nw">/usr/share/doc/lbe-mini-gpsdo-control/examples</code>.</p>
+<h3>Removing</h3>
+<table class="few">
+  <thead><tr><th style="width:44%">Command</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code class="nw">sudo apt remove lbe-mini-gpsdo-control</code></td><td>Stops the service and removes the program. The desktop app goes with it. Configuration, history, event log and reports stay.</td></tr>
+    <tr><td><code class="nw">sudo apt purge lbe-mini-gpsdo-control</code></td><td>Also deletes the configuration file and <code class="nw">/var/lib/lbe-mini-gpsdo-control</code>. This cannot be undone.</td></tr>
+  </tbody>
+</table>
+<p>These remain in every case: the account <code class="nw">lbe-mini</code> (<code class="nw">sudo userdel lbe-mini</code> removes it), the files in the home folders, lines entered with <code class="nw">systemctl edit</code>, and the setup of chrony, which chapter 12 undoes.</p>
+<h3>Building from source</h3>
+<p>The sources are in <code class="nw">lbe-mini-gpsdo-control-1.1.0-source.zip</code>, on the same page as the packages. In the unpacked source folder on the Raspberry Pi:</p>
+<pre><code>sudo apt install build-essential debhelper pkgconf \
+  libhidapi-dev libcurl4-openssl-dev libgtk-4-dev
+make -f makefile.linux deb RELEASE=1</code></pre>
+<p>The packages are then in <code class="nw">build/deb</code>. Without <code class="nw">RELEASE=1</code> they get a longer version number, such as <code class="nw">1.1.0+dev20261230.1530</code>, and count as a test build. <code class="nw">NO_GTK=1</code> behind <code class="nw">deb</code> leaves out the desktop app. <code class="nw">makefile.linux</code> also installs without packages (<code class="nw">install-service</code>, <code class="nw">install-gui</code>); that way has not been tried. Use one way of installing only: files of a <code class="nw">make install</code> are used instead of those of the package.</p>
+
+<h2 id="c-4">The service</h2>
+<h3>Starting and stopping</h3>
+<table class="few">
+  <thead><tr><th style="width:30%">Task</th><th>Command</th></tr></thead>
+  <tbody>
+    <tr><td>Start, and start with the Raspberry Pi</td><td><code>sudo systemctl enable --now lbe-mini-gpsdo-control</code></td></tr>
+    <tr><td>State</td><td><code class="nw">systemctl status lbe-mini-gpsdo-control</code></td></tr>
+    <tr><td>Restart, needed after each change of the configuration file</td><td><code class="nw">sudo systemctl restart lbe-mini-gpsdo-control</code></td></tr>
+    <tr><td>Stop until the next start of the Raspberry Pi</td><td><code class="nw">sudo systemctl stop lbe-mini-gpsdo-control</code></td></tr>
+    <tr><td>Stop, and do not start with the Raspberry Pi</td><td><code>sudo systemctl disable --now lbe-mini-gpsdo-control</code></td></tr>
+    <tr><td>Last messages</td><td><code class="nw">journalctl -u lbe-mini-gpsdo-control -n 20</code></td></tr>
+    <tr><td>Messages as they come</td><td><code class="nw">journalctl -u lbe-mini-gpsdo-control -f</code></td></tr>
+  </tbody>
+</table>
+<h3>One device, several programs</h3>
+<p>Only one program can have the device open. While the service runs, the commands, <code class="nw">tui</code> and the desktop app work through it, up to 16 at once. They reach it through the socket <code class="nw">/run/lbe-mini-gpsdo-control/control.sock</code>, which only the group <code class="nw">lbe-mini</code> can use. Questions are asked, and files read and written, where the command was typed.</p>
+<p>A server of its own (<code class="nw">nmea</code>, <code class="nw">http</code>, <code class="nw">ubx</code>, <code class="nw">ntp</code>) or an alert action (<code class="nw">--run</code>, <code class="nw">--webhook</code>, <code class="nw">--syslog</code>) is refused for a command beside the service. Set it in the configuration or in the web app.</p>
+<h3>When something fails</h3>
+<table class="few">
+  <thead><tr><th style="width:38%">Cause</th><th>Behaviour</th></tr></thead>
+  <tbody>
+    <tr><td>The device is unplugged or missing</td><td>The service ends with exit code 1. systemd starts it again after 5 s, then at growing intervals of up to 1 min, without a limit on the number of attempts.</td></tr>
+    <tr><td>A server of the configuration file cannot start, for example because its port is taken</td><td>The same.</td></tr>
+    <tr><td>A server that was switched on in the web app cannot start</td><td>The service goes on and tries the server again every 10 s.</td></tr>
+    <tr><td>The port of the web app is taken</td><td>The service goes on, says so in the journal and tries again every 5 s.</td></tr>
+    <tr><td>A mistake in the configuration file</td><td>The service ends with exit code 2. systemd does not try again. The journal names the line.</td></tr>
+    <tr><td>Power cut</td><td>The Raspberry Pi starts the service again. Up to 5 min of history are lost. The event log gets an entry, see chapter 13.</td></tr>
+  </tbody>
+</table>
+<h3>Limits of the unit</h3>
+<p>The service does not run as root. The systemd unit limits it, and with it any command started with <code class="nw">run=</code>:</p>
+<table class="few">
+  <thead><tr><th style="width:16%">Limit</th><th>Setting</th></tr></thead>
+  <tbody>
+    <tr><td>Account</td><td><code class="nw">lbe-mini</code>, no log-in, additional group <code class="nw">plugdev</code>. No capabilities, no new privileges.</td></tr>
+    <tr><td>Devices</td><td><code class="nw">/dev/hidraw*</code> only.</td></tr>
+    <tr><td>Files</td><td>The system is read-only and home folders are hidden. Writing is possible in <code class="nw">/var/lib/lbe-mini-gpsdo-control</code>, in <code class="nw">/run/lbe-mini-gpsdo-control</code> and in a <code class="nw">/tmp</code> of its own.</td></tr>
+    <tr><td>Kernel</td><td>No access to the system clock, host name, kernel log, modules, tunables or control groups. No namespaces, no real-time priority.</td></tr>
+    <tr><td>Network</td><td>IPv4, IPv6, Unix sockets and netlink. The servers listen on IPv4 only.</td></tr>
+    <tr><td>Ports</td><td>1024 and above only.</td></tr>
+  </tbody>
+</table>
+<h3>Trying the service with the simulator</h3>
+<p>Run <code class="nw">sudo systemctl edit lbe-mini-gpsdo-control</code>, enter these lines and restart the service. The other commands then need <code class="nw">--sim</code>.</p>
+<pre><code>[Service]
+Environment=GPSDO_SIM=1</code></pre>
+
+<h2 id="c-5">The configuration file</h2>
+<p>The service reads <code class="nw">/etc/lbe-mini-gpsdo-control.conf</code> at its start:</p>
+<pre><code>sudo nano /etc/lbe-mini-gpsdo-control.conf
+sudo systemctl restart lbe-mini-gpsdo-control</code></pre>
+<ul>
+  <li>Each line has the form <code class="nw">key=value</code>. A line that starts with <code class="nw">#</code> is a comment.</li>
+  <li>A switch takes <code class="nw">yes</code> or <code class="nw">no</code>. <code class="nw">on</code>, <code class="nw">off</code>, <code class="nw">1</code> and <code class="nw">0</code> also work.</li>
+  <li>An unknown key, an empty value, a value out of range or a file over 32 KB is refused with exit code 2.</li>
+  <li>Most settings can also be changed in the web app, without a restart. Those win over the file, see section 5.7.</li>
+</ul>
+<p>As installed, the file switches on the NMEA server and the status server for the Raspberry Pi itself, and nothing for the network. "At first" in the tables is the value when the key is missing.</p>
+<h3>Servers</h3>
+<table class="compact">
+  <thead><tr><th style="width:15%">Key</th><th style="width:22%">Values</th><th style="width:13%">At first</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>nmea</td><td>Port, <code class="nw">on</code> (10110), <code class="nw">off</code></td><td>off; installed as on</td><td>NMEA 0183 over TCP, for up to 8 programs.</td></tr>
+    <tr><td>http</td><td>Port, <code class="nw">on</code> (10111), <code class="nw">off</code></td><td>off; installed as on</td><td>Status server: phone page, <code class="nw">/status</code>, <code class="nw">/metrics</code>. No position.</td></tr>
+    <tr><td>ubx</td><td>Port, <code class="nw">on</code> (10112), <code class="nw">off</code></td><td>off</td><td>UBX bridge, read-only. It always contains the exact position.</td></tr>
+    <tr><td>ntp</td><td>Port from 1024 up, <code class="nw">off</code></td><td>off</td><td>The program's own NTP server, experimental and unsupported. <code class="nw">on</code> means port 123, for which the service has no right: it would not start.</td></tr>
+    <tr><td>lan</td><td>yes, no</td><td>no</td><td>Opens all four servers to other computers, NMEA and UBX with the exact position and without a password.</td></tr>
+    <tr><td>nmea_lan, http_lan, ubx_lan, ntp_lan</td><td>yes, no</td><td>as lan</td><td>The same for one server. Wins over <code class="nw">lan</code>.</td></tr>
+    <tr><td>sentences</td><td>List of RMC, GGA, ZDA, GSA, GSV, VTG, GLL</td><td>RMC, GGA, ZDA, GSA, GSV</td><td>NMEA sentences to send. Written with commas and without spaces.</td></tr>
+    <tr><td>talker</td><td><code class="nw">auto</code>, <code class="nw">gp</code>, <code class="nw">gn</code></td><td>auto</td><td>NMEA talker ID.</td></tr>
+    <tr><td>position</td><td><code class="nw">exact</code>, <code class="nw">rounded</code>, <code class="nw">none</code></td><td>exact</td><td>Position in the NMEA output: exact, rounded to about 1 km, or left out.</td></tr>
+  </tbody>
+</table>
+<h3>Web app</h3>
+<table class="compact few">
+  <thead><tr><th style="width:15%">Key</th><th style="width:22%">Values</th><th style="width:13%">At first</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>web</td><td>Port, <code class="nw">on</code> (10114), <code class="nw">off</code></td><td>10114</td><td>Web app and API. Closed until a password is set. <code class="nw">lan</code> does not apply to it: <code class="nw">web-password --lan</code> opens it to the network.</td></tr>
+    <tr><td>web_host</td><td>Host name, up to 120 characters, without a port</td><td>none</td><td>One more name that the web app answers to, such as that of an HTTPS proxy.</td></tr>
+    <tr><td>web_settings</td><td>yes, no</td><td>yes</td><td>no: the web app shows the settings of the service but cannot change them. Earlier changes stay in force.</td></tr>
+  </tbody>
+</table>
+<h3>Log, history and time</h3>
+<table class="compact few">
+  <thead><tr><th style="width:15%">Key</th><th style="width:22%">Values</th><th style="width:13%">At first</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>log</td><td>File name</td><td>none</td><td>CSV log. A relative name goes to <code class="nw">/var/lib/lbe-mini-gpsdo-control</code>, the only permanent place where the service can write. The file is appended to and never shortened. It contains the exact position unless <code class="nw">hide_position=yes</code>.</td></tr>
+    <tr><td>interval</td><td>1 to 86400 s</td><td>1</td><td>Seconds between two rows of the CSV log. Without effect if <code class="nw">log</code> is not set.</td></tr>
+    <tr><td>history</td><td><code class="nw">on</code>, <code class="nw">off</code>, folder</td><td>on</td><td>Long-term history for the charts, up to 5 years, about 6 MB when full. It contains the average position. Saved every 5 min and when the service stops.</td></tr>
+    <tr><td>chrony</td><td>Path of a socket</td><td>none</td><td>Sends one time sample per second to this refclock SOCK socket of chrony. See chapter 12.</td></tr>
+    <tr><td>delay</td><td>-10000 to 10000 ms, whole number</td><td>0</td><td>Added to the time for chrony and for the NTP server, to correct the USB delay.</td></tr>
+  </tbody>
+</table>
+<h3>Device and protection</h3>
+<table class="compact few">
+  <thead><tr><th style="width:15%">Key</th><th style="width:22%">Values</th><th style="width:13%">At first</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>serial</td><td>Serial number shown by <code class="nw">list</code></td><td>none</td><td>Which device to use when several are connected. See chapter 9.</td></tr>
+    <tr><td>readonly</td><td>yes, no</td><td>no</td><td>Nobody can change frequency, output, drive or registers through the service. The LED can still be made to blink. The web app cannot change the settings of the service either.</td></tr>
+    <tr><td>hide_position</td><td>yes, no</td><td>no</td><td>No position in status, log and NMEA. Together with <code class="nw">ubx</code> the service does not start, because UBX data contains the position. The history file keeps the average position unless <code class="nw">history=off</code>.</td></tr>
+    <tr><td>ready_after</td><td>1 to 1440 min</td><td>15</td><td>How long the PLL must be locked before the device counts as ready.</td></tr>
+    <tr><td>output_off_after</td><td>1 to 1440 min, <code class="nw">on</code> (30), <code class="nw">off</code></td><td>off</td><td>Switches the output off when the PLL has lost its lock for this long. The service does not switch it on again. With <code class="nw">readonly=yes</code> the output stays on and the event log says so.</td></tr>
+    <tr><td>system</td><td>yes, no</td><td>no</td><td>Uses the socket and folders of the system service. The unit already sets this. Leave it out.</td></tr>
+  </tbody>
+</table>
+<h3>Alerts, messages and reports</h3>
+<table class="compact">
+  <thead><tr><th style="width:15%">Key</th><th style="width:22%">Values</th><th style="width:13%">At first</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>alerts</td><td>yes, no</td><td>no</td><td>Alerts for a lost GPS signal, fix or PLL lock, an unplugged device, power problems of the Raspberry Pi, and each recovery. Without an action they appear in the journal and the event log only.</td></tr>
+    <tr><td>hold</td><td>0 to 3600 s</td><td>3</td><td>How long a change must last before it is reported.</td></tr>
+    <tr><td>min_sats</td><td>0 to 50</td><td>0 (off)</td><td>Also alert below this number of satellites in use.</td></tr>
+    <tr><td>min_signal</td><td>0 to 60 dBHz</td><td>0 (off)</td><td>Also alert when the mean signal of the satellites in use is below this.</td></tr>
+    <tr><td>max_holdover</td><td>0 to 10080 min</td><td>0 (off)</td><td>Also alert after this time in holdover.</td></tr>
+    <tr><td>syslog</td><td>yes, no</td><td>no</td><td>Action: write to the system log.</td></tr>
+    <tr><td>run</td><td>Command, up to 511 characters</td><td>none</td><td>Action: run a command as <code class="nw">lbe-mini</code>. The text is in <code class="nw">GPSDO_ALERT</code>; <code class="nw">GPSDO_RAISED</code> is 1 for an alert, 0 for a recovery or another message.</td></tr>
+    <tr><td>webhook</td><td>http or https address, up to 511 characters</td><td>none</td><td>Action: send the message to this address.</td></tr>
+    <tr><td>webhook_format</td><td><code class="nw">auto</code>, <code class="nw">json</code>, <code class="nw">ntfy</code></td><td>auto</td><td>auto: readable text for ntfy (host <code class="nw">ntfy.sh</code> or <code class="nw">ntfy.*</code>), JSON for others.</td></tr>
+    <tr><td>heartbeat</td><td>1 to 168 h, <code class="nw">off</code></td><td>off</td><td>"Still running" message through the same actions. The first one comes after one period. Works without <code class="nw">alerts=yes</code>.</td></tr>
+    <tr><td>report</td><td><code class="nw">week</code>, <code class="nw">month</code>, <code class="nw">off</code></td><td>off</td><td>Writes a report when a week (from Monday) or a month has ended. Needs the history, otherwise the service ends with exit code 2.</td></tr>
+    <tr><td>report_send</td><td>yes, no</td><td>no</td><td>Also sends the main figures to the webhook. Without <code class="nw">webhook</code> the service ends with exit code 2.</td></tr>
+  </tbody>
+</table>
+<p>Example: alerts to the system log and to a phone, with a message once a day and a report each month.</p>
+<pre><code>alerts=yes
+syslog=yes
+webhook=https://ntfy.sh/your-topic
+min_sats=5
+heartbeat=24
+report=month
+report_send=yes</code></pre>
+<p>As installed, every user of the Raspberry Pi can read the configuration file. If it holds a webhook address that must stay secret:</p>
+<pre><code>sudo chown root:lbe-mini /etc/lbe-mini-gpsdo-control.conf
+sudo chmod 640 /etc/lbe-mini-gpsdo-control.conf</code></pre>
+<h3>Automatic profiles</h3>
+<p>The names are those of profiles kept by the service, saved on the page Frequency of the web app. Write them in lower case, as the service stores them.</p>
+<table class="compact few">
+  <thead><tr><th style="width:21%">Key</th><th style="width:14%">Values</th><th style="width:12%">At first</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>auto_connect</td><td>Profile name</td><td>none</td><td>Applied when the service has opened the device, so also at each start of the service.</td></tr>
+    <tr><td>auto_connect_serial</td><td>Serial number</td><td>any device</td><td>Limits <code class="nw">auto_connect</code> to this device. Required when several devices are connected.</td></tr>
+    <tr><td>auto_time</td><td>HH:MM</td><td>none</td><td>Local time at which <code class="nw">auto_time_profile</code> is applied once a day, if the service runs then.</td></tr>
+    <tr><td>auto_time_profile</td><td>Profile name</td><td>none</td><td>The profile for every day.</td></tr>
+  </tbody>
+</table>
+<div class="box warn"><p><span class="label">Applied without a question.</span> Automatic profiles change the signal at the output. Nothing is written if the device already has the settings. <code class="nw">readonly=yes</code> prevents them. Each attempt is in the event log.</p></div>
+<h3>Settings changed in the web app</h3>
+<p>Changes made in the web app work at once and are kept in <code>/var/lib/lbe-mini-gpsdo-control/web-settings.conf</code>. The web app never changes the configuration file. The order is: web app, then options on the command line of <code class="nw">serve</code>, then the configuration file.</p>
+<ul>
+  <li>To return to the configuration file, stop the service, delete <code class="nw">web-settings.conf</code> and start the service. This also drops <strong>Read-only</strong>, <strong>Hide the position</strong> and the output switch-off if they were set only in the web app. Check them in the file first.</li>
+  <li>Only in the configuration file: <code class="nw">run</code>, <code class="nw">web</code>, <code class="nw">web_host</code>, <code class="nw">web_settings</code>, <code class="nw">lan</code>, <code class="nw">system</code>, <code class="nw">serial</code>, <code class="nw">log</code>, <code class="nw">interval</code>, <code class="nw">chrony</code> and the folder of <code class="nw">history</code>.</li>
+  <li><code class="nw">readonly=yes</code> and <code class="nw">hide_position=yes</code> of the file cannot be switched off from the web app.</li>
+</ul>
+
+<h2 id="c-6">The web app: access and layout</h2>
+<p>The web app is a page of the service. It has the functions of the desktop app for a browser on a PC, tablet or phone that reaches the Raspberry Pi. Nothing is installed on that computer, and the page loads nothing from other sites. The service carries out every command. Settings, profiles and saved results are kept by the service and are the same in every browser.</p>
+<h3>Setting the password</h3>
+<p>The page exists only when a password is set. On the Raspberry Pi:</p>
+<pre><code>sudo lbe-mini-gpsdo-control-cli web-password --lan</code></pre>
+<p>The command asks twice for a new password of 8 to 128 characters and prints the address, for example <code class="nw">http://192.0.2.10:10114/</code>. The running service opens the page within 5 s, without a restart. <code class="nw">http://gpsdo-pi.local:10114/</code> works too. It must be <code class="nw">http://</code>, not <code class="nw">https://</code>.</p>
+<table class="few">
+  <thead><tr><th style="width:26%">Command</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code class="nw">web-password --lan</code></td><td>Sets the password and serves the page to the local network.</td></tr>
+    <tr><td><code class="nw">web-password</code></td><td>Sets the password and serves the page to the Raspberry Pi itself only (127.0.0.1). Other computers need an SSH tunnel or a proxy, see section 8.4; neither was tested.</td></tr>
+    <tr><td><code class="nw">web-password off</code></td><td>Removes the password and closes the page. Every login ends; commands started from the page are ended after 10 s.</td></tr>
+  </tbody>
+</table>
+<p>A forgotten password cannot be read back. Set a new one with the same command.</p>
+<div class="box warn"><p><span class="label">For a network you trust.</span> The page uses HTTP without encryption. Who can record the traffic in the network can read the password. Do not forward the port in the router. Section 8.4 has the ways in from outside, which were not tested.</p></div>
+<h3>Logging in</h3>
+<figure class="fig">
+  <img class="w35" src="img-pi-1.1.0/login.png" alt="The login. There is one password and no user name.">
+  <figcaption><strong>Figure 1.</strong>&nbsp; The login. There is one password and no user name.</figcaption>
+</figure>
+<p>Who knows the password can use every function. The page carries a hidden user name, <code class="nw">lbe-mini</code>, so that a password manager can store the entry (Figure 1).</p>
+<table class="few">
+  <thead><tr><th style="width:26%">Wrong passwords</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td>1 to 4</td><td>"Wrong password." No wait.</td></tr>
+    <tr><td>5th from one address</td><td>This address waits 30 s. Each further wrong one: 1, 2, 4, 8, then 16 min. The count is forgotten after one hour.</td></tr>
+    <tr><td>40 from all addresses together</td><td>Addresses without an earlier login wait 10 s between attempts. One attempt is taken off the count every 10 s.</td></tr>
+  </tbody>
+</table>
+<p>A correct password is not accepted before the wait is over. Up to 16 browsers can be logged in at once; a 17th login ends the session that was unused for the longest time. A login ends when</p>
+<ul>
+  <li><strong>Log out</strong> is chosen, for this browser only,</li>
+  <li>it was not used for 24 h, or the browser drops the cookie, after 30 days at the latest,</li>
+  <li>the password is changed or removed,</li>
+  <li>the service starts again, which also happens when the device is unplugged.</li>
+</ul>
+<p>The service checks the name in the address bar. With <code class="nw">--lan</code> it accepts an IP address, a name without a dot, and names that end in <code class="nw">.local</code>, <code class="nw">.lan</code>, <code class="nw">.home</code>, <code class="nw">.home.arpa</code>, <code class="nw">.internal</code>, <code class="nw">.localdomain</code> or <code class="nw">.fritz.box</code>. Any other name gets the answer 403 until it is set with <code class="nw">web_host=</code>.</p>
+<h3>Menu, top bar and Home</h3>
+<p>Figure 2 shows the page <strong>Home</strong>, which opens after the login, with the menu and the bar that every page has.</p>
+<figure class="fig">
+  <img class="w85" src="img-pi-1.1.0/home.png" alt="Home, with the menu at the left and the bar at the top. The lower charts continue below the picture.">
+  <figcaption><strong>Figure 2.</strong>&nbsp; Home, with the menu at the left and the bar at the top. The lower charts continue below the picture.</figcaption>
+  <ol class="legend">
+  <li>Folds the menu to a column of icons and opens it again. The browser remembers the choice.</li>
+  <li>The menu with the 15 working pages. Each page has its own address, such as <code class="nw">http://192.0.2.10:10114/#sky</code>, so it can be a bookmark.</li>
+  <li><strong>Help</strong>, <strong>About</strong>, <strong>Settings</strong> and <strong>Log out</strong>.</li>
+  <li>Hides the menu altogether and brings it back.</li>
+  <li><strong>Device</strong>: serial number of the device in use, with model, firmware and state. It changes over to another device, see chapter 9.</li>
+  <li><strong>Full screen</strong>: the page takes the whole screen, without the menu. <kbd>Esc</kbd> or the same button leaves it.</li>
+  <li><strong>Appearance</strong>: text size, width and colours, see Figure 3.</li>
+  <li>Four cards with the state, see the table below.</li>
+  <li>Eight tiles with key figures, see section 7.1.</li>
+  <li>The device, its position, the running plan, and the clock of the Raspberry Pi against GPS time.</li>
+  <li>Small charts. The heading opens the full page.</li>
+  </ol>
+</figure>
+<p>The four cards on top have the state:</p>
+<table class="few">
+  <thead><tr><th style="width:20%">Card</th><th>Content</th></tr></thead>
+  <tbody>
+    <tr><td>GPS signal</td><td>OK, Acquiring (up to 180 s after the start), Holdover with the time without signal, No signal or Unknown. Below it the type of fix.</td></tr>
+    <tr><td>PLL</td><td>Locked or Unlocked, and since when. "Since about" and "at least since" mark a time that the service did not see exactly itself.</td></tr>
+    <tr><td>Ready to use</td><td>Yes when the PLL has been locked for the set time, 15 min at first; Settling with the time so far; or No. This is a rule of time, not a measurement of the output.</td></tr>
+    <tr><td>UTC</td><td>Time and date from the receiver, and the local time.</td></tr>
+  </tbody>
+</table>
+<h3>Charts, notices and entries</h3>
+<ul>
+  <li>The mouse pointer or a finger on a chart shows the values at that point.</li>
+  <li>The symbol at the top right of a chart, or a double click on it, enlarges it to the whole browser window. <kbd>Esc</kbd> or the same symbol closes it. The small charts on Home and Dashboard open their page instead.</li>
+  <li>A gap in the data is a gap in the line. A chart has at most 480 points.</li>
+  <li>A new alert opens a box on every page, with the last lines, <strong>Close</strong> and a link to <strong>Events</strong>. A box with an alert stays until it is closed. No answer from the service for 30 s is a notice too.</li>
+  <li>A number or text applies when the box is left or with <kbd>Enter</kbd>. <kbd>Esc</kbd> puts the old value back. A value out of its range is refused with the reason.</li>
+  <li>Home and Satellites ask for new data every second, the other pages every 2 s, a page in a hidden tab every 15 s. When the service does not answer, a red bar gives the time of the values shown and the page turns grey. It tries again by itself.</li>
+</ul>
+<h3>Full screen and hidden menu</h3>
+<p><strong>Full screen</strong> is meant for a display on a wall or bench: the page fills the screen in full width, without the menu. The browser itself allows this only after a click. The button at the left of the page name hides only the menu, and keeps it hidden on every page until the button is pressed again. In that state the pages can be changed through their addresses, or by showing the menu for a moment.</p>
+<h3>Appearance</h3>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/appearance.png" alt="The panel Appearance, here with the colour Light.">
+  <figcaption><strong>Figure 3.</strong>&nbsp; The panel Appearance, here with the colour Light.</figcaption>
+  <ol class="legend">
+  <li>Opens and closes the panel.</li>
+  <li><strong>Text</strong>: Small, Standard or Large, charts included.</li>
+  <li><strong>Width</strong>: Standard, up to 1240 pixels, or Wide, the whole window.</li>
+  <li><strong>Color</strong>: System follows light or dark of the computer; Light, Dark, Dark blue and Black are fixed. Black is the first choice.</li>
+  <li><strong>Color blindness</strong>: colours for red-green or blue-yellow blindness, or high contrast, for each light and dark colour.</li>
+  <li><strong>Hide</strong>, <kbd>Esc</kbd> or a click beside the panel closes it.</li>
+  </ol>
+</figure>
+<p>The choices work at once and on every page. They belong to the browser: each browser can differ. Times are shown in local time or UTC, which is chosen on <strong>Settings</strong>.</p>
+<h3>On a phone</h3>
+<div class="side phone">
+<figure class="fig">
+  <img class="w80" src="img-pi-1.1.0/phone.png" alt="Home on a phone, 390 pixels wide.">
+  <figcaption><strong>Figure 4.</strong>&nbsp; Home on a phone, 390 pixels wide.</figcaption>
+</figure>
+<div>
+<p>In windows up to 760 pixels wide the menu becomes a strip of icons on top that is moved sideways (Figure 4). Only the current page shows its name. Cards stand below each other, tiles in two columns. In the top bar the device stands on a line of its own.</p>
+<h3>Time range and exports</h3>
+<p>Dashboard, Satellites, History, Stability and X-Y plot share one time range. The browser keeps it; it is 1 hour at first. The pictures show 24 hours.</p>
+<table class="compact few">
+  <thead><tr><th style="width:34%">Range</th><th>One value per</th></tr></thead>
+  <tbody>
+    <tr><td>5 min, 15 min, 1 h</td><td>1 s</td></tr>
+    <tr><td>6 h, 24 h</td><td>10 s</td></tr>
+    <tr><td>7 d, 30 d</td><td>5 min</td></tr>
+    <tr><td>90 d, 1 y, 5 y</td><td>1 h</td></tr>
+  </tbody>
+</table>
+</div></div>
+<p>Losses of GPS and PLL and the holdover are kept as seconds in every value, so a short loss does not disappear in an average.</p>
+<ul>
+  <li><strong>Export CSV...</strong> downloads the values of the range in the resolution of the table: time in UTC, seconds without GPS and PLL and in holdover, signals, satellites, signal per network and clock drift. A dialog asks whether to include the position; <strong>No</strong> is preselected.</li>
+  <li><strong>Export PDF...</strong> opens the print window of the browser; choose "Save as PDF" there. The report has three A4 pages in light colours. Latitude and longitude are not in it, but an X-Y plot with East, North or Altitude is.</li>
+</ul>
+
+<h2 id="c-7">The 18 pages of the web app</h2>
+<h3>Home</h3>
+<p>See Figure 2 for the page. The tiles:</p>
+<table class="compact">
+  <thead><tr><th style="width:24%">Tile</th><th>Content</th></tr></thead>
+  <tbody>
+    <tr><td>PLL locked for</td><td>Duration, with the start in Unix time ("since epoch"). The PLL card has it as a date and time.</td></tr>
+    <tr><td>Output</td><td>Frequency, on or OFF, and drive in mA.</td></tr>
+    <tr><td>Satellites used</td><td>Satellites in the fix, the number with a signal, and the best signal in dBHz.</td></tr>
+    <tr><td>Time accuracy</td><td>The receiver's own estimate, in ns or µs.</td></tr>
+    <tr><td>Receiver clock</td><td>Drift of the receiver's oscillator in ns/s and its accuracy estimate in ps/s.</td></tr>
+    <tr><td>Signal losses</td><td>The counter of the device.</td></tr>
+    <tr><td>GPS signal, 24 hours</td><td>Share of the recorded time with signal. A value below 100 % is never rounded up to 100 %.</td></tr>
+    <tr><td>PLL locked, 24 hours</td><td>The same for the lock.</td></tr>
+  </tbody>
+</table>
+<p>The row <strong>Computer clock</strong> compares the clock of the Raspberry Pi with GPS time. It includes the delay of the USB connection, less the correction if one is set. A row <strong>Leap second</strong> appears only when one is announced. Below the charts of the picture follow GPS and PLL over 24 hours and the last five alerts since the service started.</p>
+<h3>Dashboard</h3>
+<figure class="fig">
+  <img class="w70" src="img-pi-1.1.0/dashboard.png" alt="Dashboard: seven charts on one page.">
+  <figcaption><strong>Figure 5.</strong>&nbsp; Dashboard: seven charts on one page.</figcaption>
+  <ol class="legend">
+  <li>GPS, PLL, signal losses, and since when and for how long the PLL has been locked, also in Unix time ("epoch").</li>
+  <li>Shows the whole Dashboard over the browser window, for a display on a wall or bench.</li>
+  <li>Time range and exports, see section 6.8.</li>
+  <li>Sky plot. A click on a chart opens its page.</li>
+  <li>Position scatter of the last hour.</li>
+  <li>X-Y plot with the axes chosen on its page.</li>
+  <li>Signal of each satellite.</li>
+  <li>History: bars for GPS and PLL, signal, clock drift.</li>
+  <li>Satellites seen and used over the time range.</li>
+  <li>Average signal of each network.</li>
+  </ol>
+</figure>
+<p>The charts follow the choices on their pages: trails or heat map, position style, axes, colours by network.</p>
+<h3>Sky plot</h3>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/sky.png" alt="Sky plot just after the start, before trails have formed. North is on top.">
+  <figcaption><strong>Figure 6.</strong>&nbsp; Sky plot just after the start, before trails have formed. North is on top.</figcaption>
+  <ol class="legend">
+  <li><strong>Mask</strong>: elevation mask in degrees. <code class="nw">10</code> applies all round; <code class="nw">90-180:35</code> is 35° between azimuth 90° and 180°, clockwise. Several entries are separated by commas; the higher one counts.</li>
+  <li><strong>Show trails</strong>: paths of the last 3 hours, coloured by signal. On at first.</li>
+  <li><strong>Heat map</strong>: average signal in cells of 10° azimuth by 5° elevation, red for weak to green for strong. It replaces the trails.</li>
+  <li><strong>Sky estimate</strong>: estimated skyline and share of open sky, from the signals so far. Needs data in at least 18 of 36 directions. A rough guide only.</li>
+  <li><strong>Clear trails</strong> deletes trails and heat map for all browsers, also the saved ones. Asks first.</li>
+  <li>Enlarges the plot.</li>
+  <li>Networks, with satellites used and received.</li>
+  <li>Full dot: used in the fix. Ring: received, not used. Outline: no signal.</li>
+  <li>Colours of the trails by signal.</li>
+  </ol>
+</figure>
+<p>Colours: GPS green, GLONASS blue, Galileo purple, BeiDou pink, SBAS gold, QZSS teal. The label is the letter of the network and the number. The pointer shows signal, elevation and azimuth.</p>
+<p>The mask is kept by the service for all browsers. It affects only the display: satellites behind it have a dotted ring. It is not sent to the receiver. The service collects the sky all the time, also while no page is open, and saves it every 5 min.</p>
+<h3>Satellites</h3>
+<figure class="fig">
+  <img class="w80" src="img-pi-1.1.0/satellites.png" alt="Satellites, upper part: signals and charts.">
+  <figcaption><strong>Figure 7.</strong>&nbsp; Satellites, upper part: signals and charts.</figcaption>
+  <ol class="legend">
+  <li>Time range of the two lower charts.</li>
+  <li>Exports, see section 6.8.</li>
+  <li><strong>Colour by network</strong> gives the bars the colours of the sky plot.</li>
+  <li>Signal of each satellite in dBHz. Green is used in the fix, grey is received only.</li>
+  <li>Enlarges the chart.</li>
+  <li>Satellites seen and active over the time range.</li>
+  <li>Average signal of each network.</li>
+  </ol>
+</figure>
+<p>Above 35 dBHz a signal is strong, below 20 dBHz marginal. The lower part of the page has the table of the satellites and the antenna test (Figure 8).</p>
+<figure class="fig">
+  <img class="w85" src="img-pi-1.1.0/antenna.png" alt="Satellites, lower part: table and antenna test.">
+  <figcaption><strong>Figure 8.</strong>&nbsp; Satellites, lower part: table and antenna test.</figcaption>
+  <ol class="legend">
+  <li>Satellites used and received. A filled bar is used in the fix, an outlined one is not.</li>
+  <li>Name of the test, up to 40 characters. Without a name the result is not saved.</li>
+  <li>Length, 10 to 3600 s, 60 at first.</li>
+  <li><strong>Start test</strong>; while it runs, <strong>Stop test</strong>.</li>
+  <li>Result: average of the strongest four signals, satellites used and received.</li>
+  <li>Saved tests, the best first. <strong>Delete</strong> asks first.</li>
+  </ol>
+</figure>
+<p>The antenna test compares antennas or places. Leave the antenna still while it runs. The test goes on in the service when the page is closed. The constellation changes over the hours, so compare tests made soon after each other.</p>
+<h3>History</h3>
+<figure class="fig">
+  <img class="w85" src="img-pi-1.1.0/history.png" alt="History over 24 hours. A fourth chart, Clock drift, follows below the picture.">
+  <figcaption><strong>Figure 9.</strong>&nbsp; History over 24 hours. A fourth chart, Clock drift, follows below the picture.</figcaption>
+  <ol class="legend">
+  <li>Time range, from 5 minutes to 5 years.</li>
+  <li>Exports, see section 6.8.</li>
+  <li><strong>Record log...</strong> makes the service write one CSV row per second, see below.</li>
+  <li>How much time one point of the charts stands for.</li>
+  <li>Enlarges the chart.</li>
+  <li>GPS and PLL. Green: good. Amber: GPS lost, PLL in holdover. Red: GPS lost, or PLL unlocked.</li>
+  <li>Best signal, and the average of the satellites used.</li>
+  <li>Satellites seen and active.</li>
+  </ol>
+</figure>
+<p>If the history of the service is off, the page says so, and the charts, the CSV export and the 24-hour figures on Home are empty.</p>
+<p><strong>Record log...</strong> goes on with the page closed, until <strong>Stop recording</strong> or 16 MB. <strong>Download log</strong> then saves it on the computer of the browser. The log contains the position. The service keeps it only in memory, until twelve newer commands have ended or it starts again. For a permanent log on the Raspberry Pi use <code class="nw">log=</code> in the configuration.</p>
+<h3>Stability</h3>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/stability.png" alt="Stability: reliability, Allan deviation and drift.">
+  <figcaption><strong>Figure 10.</strong>&nbsp; Stability: reliability, Allan deviation and drift.</figcaption>
+  <ol class="legend">
+  <li>Time range of the two lower charts.</li>
+  <li>Exports, see section 6.8.</li>
+  <li>Reliability, with a row for each of 24 hours, 7 days, 30 days, 1 year and 5 years, whatever the time range is.</li>
+  <li>What drift and stability refer to: the receiver's own oscillator, not the output.</li>
+  <li>Allan deviation over the averaging time tau, both axes logarithmic.</li>
+  <li>One value of the curve, with its averaging time.</li>
+  <li>Share of the time in each band of drift.</li>
+  </ol>
+</figure>
+<table class="compact few">
+  <thead><tr><th style="width:24%">Column</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Recorded</td><td>Time covered by the history.</td></tr>
+    <tr><td>GPS signal, PLL locked</td><td>Share of the recorded time.</td></tr>
+    <tr><td>Losses, Unlocks</td><td>Number of interruptions.</td></tr>
+    <tr><td>Longest loss, Holdover</td><td>Longest interruption of the signal, and the time in holdover.</td></tr>
+    <tr><td>Largest drift</td><td>Largest drift of the receiver's oscillator.</td></tr>
+  </tbody>
+</table>
+<p>Both charts describe the oscillator of the GPS receiver against GPS time. They do not measure the output of the device; that takes a reference and a frequency counter. The receiver reports its drift in whole nanoseconds per second, so the deviation at a few seconds stays at a few parts in 10<sup>10</sup> on a real device.</p>
+<h3>Position</h3>
+<figure class="fig">
+  <img class="w70" src="img-pi-1.1.0/position.png" alt="Position: the fixes of the last hour as a heat map.">
+  <figcaption><strong>Figure 11.</strong>&nbsp; Position: the fixes of the last hour as a heat map.</figcaption>
+  <ol class="legend">
+  <li>Latitude, longitude, altitude above mean sea level and height above the ellipsoid.</li>
+  <li><strong>Reference</strong>: latitude and longitude in decimal degrees. Empty: the average of the fixes. Kept by the service for all browsers.</li>
+  <li><strong>Clear points</strong> deletes the fixes for all browsers. Asks first.</li>
+  <li><strong>Heat map</strong> or <strong>Dots</strong>.</li>
+  <li>Satellite for the error line: the one with the weakest signal, or a chosen one in use.</li>
+  <li>Enlarges the plot.</li>
+  <li>Number of fixes, and the centre of the plot.</li>
+  <li>Radii that hold 50 % and 95 % of the fixes.</li>
+  <li>How far an error of 1 m in the range of that satellite moves the position, in which direction, and the HDOP.</li>
+  </ol>
+</figure>
+<p>The plot is in metres. The fixes are kept only in the memory of the service. <strong>Heat map</strong> shows the density of the fixes in four steps, yellow for the densest, then green, red and blue, and the satellites as stars in their direction. <strong>Dots</strong> shows every fix, the latest in orange, with a circle for 50 % and one for 95 %.</p>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/survey.png" alt="The survey, at the bottom of the page Position.">
+  <figcaption><strong>Figure 12.</strong>&nbsp; The survey, at the bottom of the page Position.</figcaption>
+  <ol class="legend">
+  <li>Length, 0.02 to 1000 hours, 48 at first.</li>
+  <li><strong>Start survey</strong>. It runs in the service, also with the page closed.</li>
+  <li><strong>Use as reference</strong> puts the result into the plot.</li>
+  </ol>
+</figure>
+<p>A survey averages the position and needs at least 10 fixes. The last 20 results are listed with time, length, fixes, position, altitude and spread. A survey is for the plots. It does not change the device and does not improve its timing.</p>
+<h3>X-Y plot</h3>
+<figure class="fig">
+  <img class="w95" src="img-pi-1.1.0/xy.png" alt="X-Y plot: altitude over time.">
+  <figcaption><strong>Figure 13.</strong>&nbsp; X-Y plot: altitude over time.</figcaption>
+  <ol class="legend">
+  <li>Time range.</li>
+  <li>Exports, see section 6.8.</li>
+  <li><strong>X</strong>: quantity of the horizontal axis.</li>
+  <li><strong>Y</strong>: quantity of the vertical axis.</li>
+  <li><strong>Swap X and Y</strong> exchanges them.</li>
+  <li>Enlarges the plot.</li>
+  <li>Number of samples shown.</li>
+  <li>The newest value, orange.</li>
+  </ol>
+</figure>
+<p>The plot sets any two quantities against each other: Time, Best signal, Average signal in use, Satellites used, Receiver clock drift, East, North and Altitude. With Time on X the values are a line, otherwise dots. East and North are metres from the reference of the page Position, or from the average. The browser keeps the choice.</p>
+<h3>Frequency</h3>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/frequency.png" alt="Frequency: output, plans, presets and profiles.">
+  <figcaption><strong>Figure 14.</strong>&nbsp; Frequency: output, plans, presets and profiles.</figcaption>
+  <ol class="legend">
+  <li><strong>Output on</strong> switches the output. Asks first in both directions.</li>
+  <li><strong>Drive</strong>: 8, 16, 24 or 32 mA, with Leo Bodnar's level figures at 10 MHz. Asks first.</li>
+  <li><strong>Blink LED</strong> makes the LED of the device blink, to find it. No question.</li>
+  <li>The new frequency, such as <code class="nw">10M</code>, <code class="nw">28.8M</code> or <code class="nw">1000.5</code>, or a period such as <code class="nw">100us</code>.</li>
+  <li><strong>Calculate</strong> shows the plan under Preview and writes nothing.</li>
+  <li><strong>Write to device</strong> calculates, asks and writes.</li>
+  <li><strong>Other plans...</strong> lists up to ten plans, see Figure 16.</li>
+  <li>The plan in use.</li>
+  <li>The calculated plan: exact or the nearest one, and the VCO range.</li>
+  <li>Presets. They fill the box and calculate.</li>
+  <li><strong>My frequencies</strong>: up to six buttons of your own, kept by the service. <strong>Edit...</strong> sets them.</li>
+  <li><strong>Factory defaults</strong> writes 10 MHz with the factory plan, output on and 32 mA. Asks first.</li>
+  <li><strong>Save profile...</strong> keeps the settings of the device in the service. <strong>Load profile...</strong> takes a file of the browser's computer, shows it, asks and writes it.</li>
+  <li>The profiles kept by the service, see Figure 17.</li>
+  </ol>
+</figure>
+<div class="box warn"><p><span class="label">Before you raise the drive or load the factory defaults</span> check what the connected input tolerates. 32 mA is the highest drive. The figures are +6.4 dBm for 8 mA, +9.0 dBm for 16 mA, +9.9 dBm for 24 mA and +10.3 dBm for 32 mA at 10 MHz.</p></div>
+<figure class="fig">
+  <img class="w45" src="img-pi-1.1.0/write.png" alt="The question before a frequency is written. Enter chooses Cancel.">
+  <figcaption><strong>Figure 15.</strong>&nbsp; The question before a frequency is written. Enter chooses Cancel.</figcaption>
+</figure>
+<p>Only <strong>Write to device</strong>, <strong>Load</strong>, <strong>Load profile...</strong> and <strong>Factory defaults</strong> change the frequency. They ask first (Figure 15). After every write the settings are read back and compared. The service then waits up to 30 s for the lock of the PLL and says how it ended. During the change the PLL is unlocked and the output is not a valid reference. The device keeps the setting without power.</p>
+<p>The box takes up to nine decimals. The dividers reach from 365 Hz to 812.5 MHz; the published range of the device is 400 Hz to 810 MHz, and outside it the page adds a remark. A decimal comma is refused. If a frequency cannot be made exactly, the closest one is offered with its difference.</p>
+<figure class="fig">
+  <img class="w55" src="img-pi-1.1.0/plans.png" alt="Other plans for the frequency in the box, the best first.">
+  <figcaption><strong>Figure 16.</strong>&nbsp; Other plans for the frequency in the box, the best first.</figcaption>
+  <ol class="legend">
+  <li>The chosen plan. A star marks the plan in the device.</li>
+  <li>In-spec or extended range of the VCO.</li>
+  <li>Writes the chosen plan at once, without another question.</li>
+  </ol>
+</figure>
+<p>The best plan has the highest GPS reference. Whether the output of one plan is cleaner than that of another has not been measured. Section 17.2 has the arithmetic.</p>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/profiles.png" alt="Profiles kept by the service.">
+  <figcaption><strong>Figure 17.</strong>&nbsp; Profiles kept by the service.</figcaption>
+  <ol class="legend">
+  <li>Name, contents and time of saving.</li>
+  <li><strong>Load</strong> writes the profile to the device. Asks first.</li>
+  <li><strong>Download</strong> saves it as an <code class="nw">.ini</code> file.</li>
+  <li><strong>Delete</strong> asks first.</li>
+  <li><strong>Upload a file...</strong> adds a file to the list without writing it to the device.</li>
+  </ol>
+</figure>
+<p>A profile is a small text file with the plan, the output and the drive. The service keeps up to 50. A name has 1 to 40 letters, digits, spaces or the characters <code class="nw">-</code>, <code class="nw">_</code> and <code class="nw">.</code>, does not begin with a dot and is stored in lower case. Automatic profiles use these names.</p>
+<h3>NMEA server</h3>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/nmea.png" alt="NMEA server for navigation and time programs.">
+  <figcaption><strong>Figure 18.</strong>&nbsp; NMEA server for navigation and time programs.</figcaption>
+  <ol class="legend">
+  <li>Switches the server on or off.</li>
+  <li><strong>Allow other computers</strong>: off, it answers only the Raspberry Pi; on, the local network. Asks when switched on.</li>
+  <li>Port, 10110 at first. Port and <strong>Allow other computers</strong> can be changed only while the server is off.</li>
+  <li>The address for the other program. <strong>Copy</strong> puts it on the clipboard.</li>
+  <li>State of the server, with the reason if it cannot start.</li>
+  <li>The sentences. RMC, GGA, ZDA, GSA and GSV at first. One must stay on.</li>
+  <li><strong>Talker ID</strong>: automatic, always GP or always GN. Older programs may need GP.</li>
+  <li><strong>Position</strong>: exact, rounded to about 1 km, or left out. GLL is not available when it is left out.</li>
+  <li>The programs that are connected, each with <strong>Disconnect</strong>.</li>
+  </ol>
+</figure>
+<p>The server sends NMEA 0183 over TCP to up to eight programs. The configuration installed on the Raspberry Pi has it on, for the Raspberry Pi itself. It has no password: whoever can reach it gets the position as set here. Changes to sentences, talker and position apply at once. A program that was disconnected may connect again by itself.</p>
+<p>GPS time in the sentences arrives tens of milliseconds late over USB. Do not use it where fractions of a second matter.</p>
+<h3>Automation</h3>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/automation.png" alt="Automation: servers for programs, and automatic profiles.">
+  <figcaption><strong>Figure 19.</strong>&nbsp; Automation: servers for programs, and automatic profiles.</figcaption>
+  <ol class="legend">
+  <li><strong>Status server</strong> for monitoring programs and for a phone, see chapter 14.</li>
+  <li><strong>Allow other computers</strong>, for each server by itself.</li>
+  <li>Ports, 10111 and 10112 at first.</li>
+  <li>Addresses, each with <strong>Copy</strong>.</li>
+  <li>State. For the status server it has the number of requests answered.</li>
+  <li><strong>UBX bridge</strong>: passes the messages of the receiver to programs such as u-center or PyGPSClient.</li>
+  <li>The programs connected to the bridge, up to eight.</li>
+  <li>Loads a profile when a device connects, any or the one with this serial number.</li>
+  <li>Loads a profile once a day, in the local time of the Raspberry Pi.</li>
+  <li>Why no profile can be chosen, or the last result.</li>
+  </ol>
+</figure>
+<ul>
+  <li><strong>Status server</strong> never gives the position and changes nothing. It gives the serial number.</li>
+  <li><strong>UBX bridge</strong> is read-only: nothing from the programs reaches the device. It passes the exact position, so it cannot run while the position is hidden.</li>
+  <li><strong>Automatic profiles</strong> are applied without asking, at once when they are switched on, and at every start of the service. Nothing is written when the device already has these settings. Read-only mode wins.</li>
+</ul>
+<h3>Alerts</h3>
+<figure class="fig">
+  <img class="w80" src="img-pi-1.1.0/alerts.png" alt="Alerts: actions, limits, messages and reports.">
+  <figcaption><strong>Figure 20.</strong>&nbsp; Alerts: actions, limits, messages and reports.</figcaption>
+  <ol class="legend">
+  <li><strong>Report alerts with these actions</strong> switches the actions below on. The event log and the notices of the page work without it.</li>
+  <li>Writes alerts to the system log of the Raspberry Pi.</li>
+  <li>The alert command of the configuration file (<code class="nw">run=</code>). It cannot be set from here.</li>
+  <li><strong>Webhook URL</strong>: an http or https address that receives the alerts. Redirects are not followed.</li>
+  <li><strong>Test</strong> sends a message and shows the result.</li>
+  <li>Automatic, JSON or text for ntfy.</li>
+  <li>State of the actions.</li>
+  <li>Limits. 0 switches a limit off, except for the first line, how long a change must last.</li>
+  <li>Sends a "still running" message with the state every 1 to 168 hours.</li>
+  <li>Switches the output off after a long loss of lock, 1 to 1440 minutes. Asks when switched on.</li>
+  <li>Report every week or every month.</li>
+  <li>Also sends the main figures of a report to the webhook.</li>
+  <li>Shows the report of the current month so far, or of the week if that is chosen, with <strong>Download</strong>.</li>
+  </ol>
+</figure>
+<p>Chapter 13 describes alerts, messages and reports in full.</p>
+<h3>Events</h3>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/events.png" alt="Events: the log of the service.">
+  <figcaption><strong>Figure 21.</strong>&nbsp; Events: the log of the service.</figcaption>
+  <ol class="legend">
+  <li>Filter by type, each with its number of entries. Only types that have entries are shown.</li>
+  <li><strong>Refresh</strong> reads the log now. <strong>Export CSV</strong> downloads all of it.</li>
+  <li>A click on a heading sorts by this column.</li>
+  <li>What happened. Alerts are red.</li>
+  </ol>
+</figure>
+<p>The page shows the newest 500 entries and refreshes itself about every 15 s. The types are Alerts, Changes, GPS, Logins, PLL, Power and Service. <strong>From</strong> names the program part: service, app or command. The position and the webhook address are never in the log. Logins name the network address of the other computer. Chapter 13 has more on the event log.</p>
+<h3>NTP server</h3>
+<figure class="fig">
+  <img class="w65" src="img-pi-1.1.0/ntp.png" alt="NTP server: experimental, off at first. On a Raspberry Pi a second card, chrony, stands beside this one.">
+  <figcaption><strong>Figure 22.</strong>&nbsp; NTP server: experimental, off at first. On a Raspberry Pi a second card, chrony, stands beside this one.</figcaption>
+  <ol class="legend">
+  <li>Switches the server on or off.</li>
+  <li><strong>Allow other computers</strong>. Asks when switched on.</li>
+  <li>Port. The service has no right to port 123 on a Raspberry Pi and needs one from 1024 up.</li>
+  <li><strong>Correction</strong>, -10,000 to 10,000 ms, added to the time to make up for the USB delay. It also counts for chrony and for the row Computer clock on Home.</li>
+  <li>The address for the clients.</li>
+  <li>State of the server.</li>
+  <li>Limits of this server, see section 12.4.</li>
+  </ol>
+</figure>
+<p>For a time server on a Raspberry Pi use chrony, which the service can feed (chapter 12). The card <strong>chrony</strong> shows its state and its clients with requests, requests not answered and last contact. The page can be taken out of the menu on <strong>Settings</strong>.</p>
+<h3>Terminal</h3>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/terminal.png" alt="Terminal: the commands of the program.">
+  <figcaption><strong>Figure 23.</strong>&nbsp; Terminal: the commands of the program.</figcaption>
+  <ol class="legend">
+  <li>Output of the commands, also of those that buttons of other pages started.</li>
+  <li>A command, with its answer below.</li>
+  <li>One command of up to 500 characters. <kbd>Up</kbd> and <kbd>Down</kbd> recall the last 32.</li>
+  <li><strong>Run</strong>, or <kbd>Enter</kbd>.</li>
+  <li><strong>Stop</strong>, or <kbd>Ctrl</kbd>+<kbd>C</kbd>, ends the newest running command.</li>
+  <li><strong>Command list</strong> runs <code class="nw">help</code>.</li>
+  </ol>
+</figure>
+<p>The page runs the commands of <code class="nw">lbe-mini-gpsdo-control-cli</code> in the service. It is not a shell, and it reads or writes no file on the Raspberry Pi by a name that you type. Up to four commands run at once. They go on when the page is closed, and their output is shown again later, in every browser.</p>
+<ul>
+  <li>A command that changes the device asks in a dialog. <code class="nw">-y</code> counts as a yes and skips it.</li>
+  <li>When a command makes a file (<code class="nw">log -o</code>, <code class="nw">save</code>, <code class="nw">selftest -o</code>), the page offers it as a download.</li>
+  <li><code class="nw">load NAME</code> loads a kept profile; without one of that name the page offers to choose a file.</li>
+  <li>The service keeps the last twelve ended commands with up to 256 KB of output each.</li>
+  <li>The end of a command that failed shows <code class="nw">[exit code N]</code>.</li>
+  <li><code class="nw">clear</code> or <kbd>Ctrl</kbd>+<kbd>L</kbd> empties the page.</li>
+</ul>
+<p>Section 8.3 lists the commands that are refused here.</p>
+<h3>Help</h3>
+<figure class="fig">
+  <img class="w85" src="img-pi-1.1.0/help.png" alt="Help: a short guide in the page, upper part without the top bar.">
+  <figcaption><strong>Figure 24.</strong>&nbsp; Help: a short guide in the page, upper part without the top bar.</figcaption>
+  <ol class="legend">
+  <li>Every page with one line about it, as a link.</li>
+  <li>What asks first, and what a change does.</li>
+  </ol>
+</figure>
+<p>Below the picture follow notes on the buttons of the top bar, on several devices and on several browsers, and a button for the command list.</p>
+<h3>About</h3>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/about.png" alt="About, without the top bar. The rest of Privacy and the buttons follow below the picture.">
+  <figcaption><strong>Figure 25.</strong>&nbsp; About, without the top bar. The rest of Privacy and the buttons follow below the picture.</figcaption>
+  <ol class="legend">
+  <li>Versions. The first line is the program, on a Raspberry Pi with the title Raspberry Pi and <code class="nw">arm64</code>. The web interface has a number of its own, 0.4.0 in this version.</li>
+  <li>Model, firmware and serial number of the device in use.</li>
+  <li>Author and company.</li>
+  <li>Licence.</li>
+  <li>What uses the network, and what it gives away.</li>
+  </ol>
+</figure>
+<ul>
+  <li><strong>Visit website</strong> opens the page of the program in Stratuo Docs, <strong>View license</strong> the licence.</li>
+  <li><strong>Copy diagnostics</strong> puts a text for a support request on the clipboard. It contains the serial number of the device and the recent alerts, not the position.</li>
+  <li><strong>Self-test</strong> runs 14 checks in about 20 s, each with PASS, WARN, FAIL or SKIP. It only reads. The result can be copied or saved.</li>
+</ul>
+<h3>Settings</h3>
+<figure class="fig">
+  <img class="w75" src="img-pi-1.1.0/settings.png" alt="Settings of the browser and of the service, without the top bar.">
+  <figcaption><strong>Figure 26.</strong>&nbsp; Settings of the browser and of the service, without the top bar.</figcaption>
+  <ol class="legend">
+  <li>The same choice as <strong>Color</strong> in the panel Appearance.</li>
+  <li>Local time or UTC, for Home, charts and events.</li>
+  <li>Three beeps for an alert. <strong>Play it</strong> tries it. A browser plays a sound only after a click in the page.</li>
+  <li>The notice box on every page, on at first.</li>
+  <li><strong>Read-only</strong> locks the settings of the device, see section 8.1.</li>
+  <li><strong>Hide the position</strong>, see section 8.2.</li>
+  <li>Time of lock for "Ready to use", 1 to 1440 min.</li>
+  <li>Saves the history for up to 5 years. Switching it off asks; what is saved stays.</li>
+  <li>Deletes the saved history and clears the charts. Asks first; it cannot be undone.</li>
+  <li>Shows the page NTP server in the menu. Hiding it while the server runs asks and stops the server.</li>
+  </ol>
+</figure>
+<p>Numbers 1 to 4 and 10 are kept by the browser, numbers 5 to 8 by the service for everybody. The controls for the service are locked when the configuration file has <code class="nw">readonly=yes</code> or <code class="nw">web_settings=no</code>.</p>
+
+<h2 id="c-8">Protection and security</h2>
+<h3>Read-only mode</h3>
+<p>The service refuses changes of frequency, output, drive and registers, from the web app and from everywhere else. Automatic profiles and the output switch-off do nothing. These still work: Calculate, the list of other plans, Blink LED, saving and deleting kept profiles, antenna tests, surveys, and clearing charts.</p>
+<ul>
+  <li>Switched on in the web app, it protects against mistakes: everybody with the password can switch it off again.</li>
+  <li>With <code class="nw">readonly=yes</code> in the configuration file it cannot be switched off from the web app, and all other settings of the service are locked too.</li>
+  <li>Members of the group <code class="nw">plugdev</code> can still go around the service with <code class="nw">--direct</code>.</li>
+</ul>
+<h3>Hidden position</h3>
+<ul>
+  <li>Home shows Hidden. The page Position has no coordinates and no plot; a survey gives only the spread and saves nothing.</li>
+  <li>East, North and Altitude in the X-Y plot are empty.</li>
+  <li>CSV exports, logs and NMEA sentences have no position. The UBX bridge is off.</li>
+  <li>Earlier output of commands is replaced by a sentence, and files with a position cannot be downloaded until the position is shown again. Text already on the page Terminal of a browser stays until it is cleared.</li>
+  <li>The saved history on the Raspberry Pi still holds the average position, unless <code class="nw">history=off</code>. <code class="nw">survey.csv</code> of earlier surveys contains the position. The sky plot stays visible.</li>
+</ul>
+<p><code class="nw">hide_position=yes</code> in the configuration file locks only this switch.</p>
+<h3>What asks first, and what is refused</h3>
+<table class="compact">
+  <thead><tr><th style="width:40%">Action in the web app</th><th style="width:30%">Asks first</th><th>In the event log</th></tr></thead>
+  <tbody>
+    <tr><td>Write a frequency</td><td>Yes; in Other plans the button writes at once</td><td>Yes</td></tr>
+    <tr><td>Output on or off, drive</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Load a profile, factory defaults</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Write a register</td><td>Yes (Terminal, <code class="nw">reg --force</code>)</td><td>Yes</td></tr>
+    <tr><td>Blink LED</td><td>No</td><td>No</td></tr>
+    <tr><td>Save a profile</td><td>Only to replace one</td><td>Yes</td></tr>
+    <tr><td>Delete a profile or a test</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Automatic profile, output switch-off</td><td>When switched on</td><td>Yes, also each result</td></tr>
+    <tr><td>Allow other computers</td><td>When switched on</td><td>Yes</td></tr>
+    <tr><td>Read-only</td><td>When switched off</td><td>Yes</td></tr>
+    <tr><td>Hide the position</td><td>When shown again; when hidden with the UBX bridge on</td><td>Yes</td></tr>
+    <tr><td>Keep history</td><td>When switched off</td><td>Yes</td></tr>
+    <tr><td>Clear history, clear trails</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Clear points, Record log</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Webhook test, Disconnect</td><td>No</td><td>No</td></tr>
+    <tr><td>Other settings of the service</td><td>No</td><td>Yes; for the webhook address and a serial number only that they changed</td></tr>
+    <tr><td>Mask, reference, My frequencies</td><td>No</td><td>No</td></tr>
+    <tr><td>Log in</td><td>No</td><td>Yes, with the address; logging out is not recorded</td></tr>
+  </tbody>
+</table>
+<p>The page Terminal refuses these:</p>
+<table class="compact">
+  <thead><tr><th style="width:36%">Refused</th><th>Reason or replacement</th></tr></thead>
+  <tbody>
+    <tr><td><code class="nw">nmea</code>, <code class="nw">ntp</code>, <code class="nw">http</code>, <code class="nw">ubx</code></td><td>The servers have their own pages.</td></tr>
+    <tr><td><code class="nw">web-password</code></td><td>The password is set only on the Raspberry Pi.</td></tr>
+    <tr><td><code class="nw">serve</code>, <code class="nw">tui</code></td><td>A second service, or a program that needs a real terminal.</td></tr>
+    <tr><td><code class="nw">--run</code>, <code class="nw">--webhook</code>, <code class="nw">--webhook-format</code></td><td>No shell command and no other receiver from here.</td></tr>
+    <tr><td><code class="nw">--event-log</code>, <code class="nw">--syslog</code></td><td>The system log is switched on the page Alerts.</td></tr>
+    <tr><td><code class="nw">--direct</code>, <code class="nw">--sim</code>, <code class="nw">-s</code></td><td>Only the device of the service.</td></tr>
+    <tr><td><code class="nw">--config</code>, <code class="nw">--system</code>, <code class="nw">--history</code></td><td>No files or folders of the Raspberry Pi.</td></tr>
+    <tr><td><code class="nw">events -o</code>, <code class="nw">report FILE</code></td><td>Use the exports on Events and Alerts.</td></tr>
+  </tbody>
+</table>
+<h3>Network security</h3>
+<p>The web app speaks plain HTTP. In a home or laboratory network that you trust this is the usual compromise. What the service does itself:</p>
+<ul>
+  <li>It refuses requests that come from pages of other sites, and names in the address that only an outside network would use.</li>
+  <li>The login cookie cannot be read by scripts and is not sent from other sites.</li>
+  <li>It slows down guessing of the password. The password is stored only as a salted hash (PBKDF2-HMAC-SHA-256, 210,000 rounds).</li>
+  <li>The alert command cannot be set from the web app, because it would give whoever has the password a shell on the Raspberry Pi.</li>
+</ul>
+<p>What is left to you:</p>
+<ul>
+  <li>Do not forward port 10114, or any other port of this program, in the router.</li>
+  <li>Use a password that no other site or device has.</li>
+  <li>The NMEA server, the status server, the UBX bridge and the NTP server have no password. Open them to the network only where everybody may read them.</li>
+</ul>
+<p>None of these ways in from outside has been tested in this project:</p>
+<table class="few">
+  <thead><tr><th style="width:34%">From outside, not tested</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td>VPN such as WireGuard or Tailscale, or Raspberry Pi Connect</td><td>The web app should then work as at home.</td></tr>
+    <tr><td>SSH tunnel</td><td>On the PC: <code class="nw">ssh -N -L 10114:127.0.0.1:10114 user@gpsdo-pi</code>. While it runs, the page is at <code class="nw">http://127.0.0.1:10114/</code> on that PC. It does not need <code class="nw">--lan</code>.</td></tr>
+    <tr><td>HTTPS proxy on the Raspberry Pi</td><td>Set the password without <code class="nw">--lan</code> and give the public name in <code class="nw">web_host=</code>. The proxy has to pass <code class="nw">Host</code> on and set <code class="nw">X-Forwarded-Proto</code> and <code class="nw">X-Forwarded-For</code>.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c-9">Several devices</h2>
+<p>With several devices on the same Raspberry Pi the service uses one at a time. This was tested with simulated devices only.</p>
+<h3>Changing over</h3>
+<figure class="fig">
+  <img class="w60" src="img-pi-1.1.0/devices.png" alt="Changing to another device. The page in the background shows the first one.">
+  <figcaption><strong>Figure 27.</strong>&nbsp; Changing to another device. The page in the background shows the first one.</figcaption>
+  <ol class="legend">
+  <li><strong>Device</strong> lists all that are connected, by serial number.</li>
+  <li>State of the device in use, and how many there are.</li>
+  <li><strong>Change over</strong> makes the change. It takes a few seconds; the login stays.</li>
+  </ol>
+</figure>
+<p>The list <strong>Device</strong> in the top bar changes to another device, after a question (Figure 27). Nothing is written to either device. Running commands, antenna tests and recordings end; the question names them. A change that a page sends for one device is refused when the service has another by then.</p>
+<ul>
+  <li>All pages, the servers, the alerts and the history are then about the new device, for everybody who uses the service. The others are not watched.</li>
+  <li>The choice is kept over a restart. If that device is missing then, another one is used until it is back. <strong>Keep using this one</strong> in the top bar ends the waiting.</li>
+  <li>With <code class="nw">serial=</code> or <code class="nw">web_settings=no</code> in the configuration, or a service that was started read-only, no other device can be chosen.</li>
+  <li>"Output off" and the alert limits hold for the device in use.</li>
+  <li>An automatic profile is loaded only into the device whose serial number is given for it.</li>
+</ul>
+<h3>Files of each device</h3>
+<table class="few">
+  <thead><tr><th style="width:30%">Kind</th><th>First device</th><th>Every other device</th></tr></thead>
+  <tbody>
+    <tr><td>History, trails, heat map</td><td><code class="nw">/var/lib/lbe-mini-gpsdo-control</code></td><td>The folder <code class="nw">device-SERIAL</code> in it</td></tr>
+    <tr><td>Reports</td><td><code class="nw">report-2026-w52.txt</code></td><td><code class="nw">report-2026-w52-SERIAL.txt</code></td></tr>
+    <tr><td>CSV log, with <code class="nw">log=gpsdo.csv</code></td><td><code class="nw">gpsdo.csv</code></td><td><code class="nw">gpsdo-SERIAL.csv</code></td></tr>
+  </tbody>
+</table>
+<p><code class="nw">lbe-mini-gpsdo-control-cli list</code> prints the serial numbers. <code class="nw">report --period month --system -s SERIAL</code> evaluates the history of one device. On the command line a command with <code class="nw">-s</code> and the serial number of a device that the service does not use opens that device directly, which needs the group <code class="nw">plugdev</code>.</p>
+<h3>A history without a name</h3>
+<p>The file <code class="nw">history-device.txt</code> holds the serial number of the device to which the history in the same folder belongs. The service writes it when it first uses the folder. A history without this file, for example one copied from another computer, has no owner. While several devices are connected and none is named by <code class="nw">serial=</code>, the service gives it to no device: it stays as it is, each device records into its own folder, and <code class="nw">history-device.txt</code> holds a <code class="nw">?</code>. To go on with it, stop the service, put the serial number of its device in place of the <code class="nw">?</code>, and start the service:</p>
+<pre><code>sudo systemctl stop lbe-mini-gpsdo-control
+sudo nano /var/lib/lbe-mini-gpsdo-control/history-device.txt
+sudo systemctl start lbe-mini-gpsdo-control</code></pre>
+
+<h2 id="c-10">The desktop app</h2>
+<p>The second package installs a GTK 4 app for a screen on the Raspberry Pi. After the installation restart the Raspberry Pi once, so that the desktop gets the new group rights. The app is then in the desktop menu as <strong>LBE-Mini GPSDO Control</strong>, or starts with <code class="nw">lbe-mini-gpsdo-control-gtk</code>.</p>
+<figure class="fig">
+  <img class="w65" src="img-pi-1.1.0/desktop-dashboard.png" alt="The Dashboard of the desktop app. The picture was made with a build of the same app for Windows.">
+  <figcaption><strong>Figure 28.</strong>&nbsp; The Dashboard of the desktop app. The picture was made with a build of the same app for Windows.</figcaption>
+</figure>
+<p>It has the same pages as the web app, in the same order, and the same charts (Figure 28). The page NTP server is hidden until it is ticked on <strong>Settings</strong>. Chapter 7 describes the pages.</p>
+<h3>Beside the service</h3>
+<ul>
+  <li>While the service has the device, the app shows its live data and history and works through it. Home says through whom. Changes ask first.</li>
+  <li>Automatic profiles, alert actions, messages and reports are then left to the service. The app follows its read-only and hidden-position settings.</li>
+  <li>The app writes no history of its own meanwhile. <strong>Clear saved history</strong> does not clear that of the service.</li>
+  <li>When the service ends, the app waits 8 s for it to come back and then opens the device itself. After an unplugged device it leaves the service up to 70 s. A service started later is refused until the app is closed.</li>
+  <li>Without a service the app opens the device itself, and commands in a terminal run through the app.</li>
+</ul>
+<p>To watch the device all the time, run the service: closing the window ends the app.</p>
+<h3>Differences from the web app</h3>
+<table>
+  <thead><tr><th style="width:22%">Subject</th><th>Desktop app</th></tr></thead>
+  <tbody>
+    <tr><td>Settings</td><td>In <code class="nw">~/.config/lbe-mini-gpsdo-control/gtk.ini</code>, for this user.</td></tr>
+    <tr><td>Profiles</td><td>Files of your choice.</td></tr>
+    <tr><td>Alerts</td><td>Desktop notifications while the app runs and its window is not in front. The alert command can be set in the app.</td></tr>
+    <tr><td>Exports</td><td>PDF is written directly as an A4 file. No printer is needed.</td></tr>
+    <tr><td>Survey</td><td>1 to 720 whole hours.</td></tr>
+    <tr><td>Antenna test</td><td>A panel beside the charts. A test needs a name.</td></tr>
+    <tr><td>Large charts</td><td>In windows of their own.</td></tr>
+    <tr><td>Start</td><td><strong>Start with the desktop</strong> on Settings.</td></tr>
+    <tr><td>Page NTP server</td><td>Has a chrony group, refreshed every 10 s: whether chrony runs, whether it uses this device and if not why, and the computers that ask it for the time.</td></tr>
+  </tbody>
+</table>
+<h3>Touch layout</h3>
+<figure class="fig">
+  <img class="w60" src="img-pi-1.1.0/desktop-touch.png" alt="The page Frequency in the touch layout, colour Light.">
+  <figcaption><strong>Figure 29.</strong>&nbsp; The page Frequency in the touch layout, colour Light.</figcaption>
+</figure>
+<p>The touch layout fills the screen and has a menu of tiles in two columns, larger controls, text and charts, and scrolling with a finger (Figure 29). When a text box is touched, the on-screen keyboard of the desktop comes up and the app leaves the full screen while you type.</p>
+<table class="few">
+  <thead><tr><th style="width:22%">Setting</th><th>Choices</th></tr></thead>
+  <tbody>
+    <tr><td>Touch layout</td><td><strong>Automatic</strong>, the first choice: on if a touch screen is found at the start. <strong>On</strong> and <strong>Off</strong> set it by hand. As an option: <code class="nw">--set touch=0</code>, <code class="nw">1</code> or <code class="nw">2</code>.</td></tr>
+    <tr><td>Fill the screen</td><td>On at first. As an option: <code class="nw">--set full-screen=0</code> or <code class="nw">1</code>. The last tile of the menu, <strong>Leave full screen</strong>, does the same for this run.</td></tr>
+  </tbody>
+</table>
+<div class="box warn"><p><span class="label">Tested on a virtual screen only.</span> The app was looked at page by page, and the touch layout with a virtual finger. Neither has been tried on a real screen of the Raspberry Pi, with real mouse, keyboard or touch.</p></div>
+<h3>Options at the start</h3>
+<table class="compact">
+  <thead><tr><th style="width:36%">Option</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code class="nw">--sim</code></td><td>Use the simulated device.</td></tr>
+    <tr><td><code class="nw">--page NAME</code></td><td>home, dashboard, sky, satellites, history, stability, position, xy, frequency, nmea, automation, alerts, events, ntp, terminal, help, about or settings.</td></tr>
+    <tr><td><code class="nw">--theme MODE</code></td><td>system, light, dark, blue or black.</td></tr>
+    <tr><td><code class="nw">--size WxH</code></td><td>Window size, at least 400x300.</td></tr>
+    <tr><td><code class="nw">--range KEY</code></td><td>5m, 15m, 1h, 6h, 24h, 7d, 30d, 90d, 1y or 5y.</td></tr>
+    <tr><td><code class="nw">--freq F</code></td><td>Fill in a frequency and calculate its plan. Nothing is written.</td></tr>
+    <tr><td><code class="nw">--exec "CMD"</code></td><td>Run a command in the terminal of the app at the start.</td></tr>
+    <tr><td><code class="nw">--history-dir DIR</code></td><td>Keep or read the history in this folder.</td></tr>
+    <tr><td><code class="nw">--export-csv FILE</code>, <code class="nw">--export-pdf FILE</code></td><td>Write the saved history of the range and quit, without a window. <code class="nw">--with-position</code> adds the position to the CSV file.</td></tr>
+    <tr><td><code class="nw">--set NAME=VALUE</code></td><td>Save a setting of <code class="nw">gtk.ini</code> first. All other options count for this run only.</td></tr>
+  </tbody>
+</table>
+<p>An export without a window reads your own history. For that of the service, name its folder:</p>
+<pre class="wide"><code>lbe-mini-gpsdo-control-gtk --history-dir /var/lib/lbe-mini-gpsdo-control --range 7d --export-pdf week.pdf</code></pre>
+<p><code class="nw">man lbe-mini-gpsdo-control-gtk</code> lists every option and every name for <code class="nw">--set</code>.</p>
+
+<h2 id="c-11">Command line and text dashboard</h2>
+<p>Every command works on the Raspberry Pi and over SSH. With the service, several log-ins can use the device at once, and the service goes on when one of them ends. <code class="nw">lbe-mini-gpsdo-control-cli --help</code> and <code class="nw">man lbe-mini-gpsdo-control-cli</code> have every option; the page Command line in Stratuo Docs is the full reference.</p>
+<h3>The commands</h3>
+<table class="compact">
+  <thead><tr><th style="width:20%">Command</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td>list</td><td>Connected devices with serial number and firmware.</td></tr>
+    <tr><td>info</td><td>Output state and frequency plan.</td></tr>
+    <tr><td>status</td><td>Live state of GPS, PLL and receiver. <code class="nw">-t SEC</code> run time, <code class="nw">--sats</code> every satellite.</td></tr>
+    <tr><td>ready</td><td>Has the PLL been locked long enough? <code class="nw">--wait</code> waits for it. Exit code 0 ready, 4 not yet.</td></tr>
+    <tr><td>log</td><td>CSV record. <code class="nw">-o FILE</code>, <code class="nw">-i SEC</code>, <code class="nw">-t SEC</code>.</td></tr>
+    <tr><td>watch</td><td>Alerts on lost signal, fix or lock.</td></tr>
+    <tr><td>tui</td><td>Full-screen text dashboard with a command line, see section 11.3.</td></tr>
+    <tr><td>diag</td><td>Details for a bug report.</td></tr>
+    <tr><td>selftest</td><td>14 checks of device, reception and computer.</td></tr>
+    <tr><td>sky, antenna, survey</td><td>Sky plot as text; signal strength with saved comparisons; average position over a long time.</td></tr>
+    <tr><td>clock</td><td>Clock of the computer against GPS time. Sets nothing.</td></tr>
+    <tr><td>measure-delay</td><td>How late GPS time arrives over USB, see section 12.2.</td></tr>
+    <tr><td>presets, plan, plans</td><td>Named frequencies; the best plan; up to 20 plans for a frequency. Nothing is written.</td></tr>
+    <tr><td>set FREQ</td><td>Writes a frequency. <code class="nw">--plan N</code> takes number N of <code class="nw">plans</code>.</td></tr>
+    <tr><td>save, load FILE</td><td>Settings to a profile file, and back to the device.</td></tr>
+    <tr><td>output on|off</td><td>Output on or off.</td></tr>
+    <tr><td>drive 8|16|24|32</td><td>Drive strength in mA.</td></tr>
+    <tr><td>blink on|off</td><td>Blinks the LED of the device.</td></tr>
+    <tr><td>reg</td><td>Raw PLL register, for experts only.</td></tr>
+    <tr><td>nmea, http, ubx, ntp</td><td>One server without the service.</td></tr>
+    <tr><td>serve</td><td>The service itself, for a service of your own without systemd.</td></tr>
+    <tr><td>web-password</td><td>Password of the web app.</td></tr>
+    <tr><td>chrony-status</td><td>Does chrony use the device, and if not, why?</td></tr>
+    <tr><td>events</td><td>The event log. <code class="nw">--system</code> is that of the service.</td></tr>
+    <tr><td>report</td><td>Evaluation of a CSV log or, with <code class="nw">--period</code>, of the history.</td></tr>
+  </tbody>
+</table>
+<p><code class="nw">set</code> and <code class="nw">load</code> show the plan or the difference, ask, write, read back, compare every field and wait up to 30 s for the PLL to lock. <code class="nw">-y</code> skips the question, <code class="nw">--no-wait</code> the waiting.</p>
+<table class="compact few">
+  <thead><tr><th style="width:14%">Exit code</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td>Done.</td></tr>
+    <tr><td>1</td><td>Failed: no device, not verified, refused by read-only, or answered with no.</td></tr>
+    <tr><td>2</td><td>Wrong command line or configuration. Nothing was sent.</td></tr>
+    <tr><td>3</td><td>The result is bad: written and verified but no PLL lock; an alert under <code class="nw">watch</code>; a failed check of <code class="nw">selftest</code>; chrony does not use the device.</td></tr>
+    <tr><td>4</td><td>Not ready yet (<code class="nw">ready</code> only).</td></tr>
+  </tbody>
+</table>
+<h3>Over SSH</h3>
+<pre><code>ssh user@gpsdo-pi.local lbe-mini-gpsdo-control-cli ready
+ssh -t user@gpsdo-pi.local lbe-mini-gpsdo-control-cli set 28.8M</code></pre>
+<div class="box warn"><p><span class="label">Without -t, output and drive do not ask.</span> The program then has no terminal and takes the command for part of a script: <code class="nw">output off</code> switches the output off at once. <code class="nw">set</code> and <code class="nw">load</code> still ask, unless they have <code class="nw">-y</code>. With <code class="nw">ssh -t</code> all of them ask.</p></div>
+<ul>
+  <li>File names on the command line, as in <code class="nw">log -o</code> and <code class="nw">save</code>, are files on the Raspberry Pi. Fetch them with <code class="nw">scp user@gpsdo-pi.local:gps.csv .</code></li>
+  <li>A question still open when the connection drops counts as no. After a yes the plan is written, even if the connection is lost while it waits for the lock.</li>
+  <li><code class="nw">log</code> and <code class="nw">watch</code> without a terminal may run on after the connection has ended. <code class="nw">ssh -t</code>, or a session in <code class="nw">tmux</code>, avoids it.</li>
+  <li>For a permanent record use the history or <code class="nw">log=</code> of the service. They start again with the Raspberry Pi.</li>
+</ul>
+<p>A log-in with a key is safer than one with a password. On the PC, in PowerShell; the second command takes two lines:</p>
+<pre><code>ssh-keygen -t ed25519
+type $env:USERPROFILE\.ssh\id_ed25519.pub |
+  ssh user@gpsdo-pi.local "mkdir -p -m 700 .ssh &amp;&amp; cat &gt;&gt; .ssh/authorized_keys"</code></pre>
+<h3>The text dashboard tui</h3>
+<pre><code>ssh -t user@gpsdo-pi.local lbe-mini-gpsdo-control-cli tui</code></pre>
+<figure class="fig">
+  <img class="w65" src="img-pi-1.1.0/tui.png" alt="The text dashboard beside the service, after the command ready.">
+  <figcaption><strong>Figure 30.</strong>&nbsp; The text dashboard beside the service, after the command <code class="nw">ready</code>.</figcaption>
+</figure>
+<p><code class="nw">tui</code> needs a terminal of at least 80 × 24 characters. It shows status, alarms, satellites, sky plot, output and frequency, and has a command line (Figure 30). It never shows the position by itself. The top line says whether the data comes through the service. In the sky plot a capital letter is a satellite used in the fix.</p>
+<table class="compact">
+  <thead><tr><th style="width:34%">Key</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><kbd>F1</kbd></td><td>Help; any key closes it.</td></tr>
+    <tr><td><kbd>F2</kbd></td><td>Output on or off; asks.</td></tr>
+    <tr><td><kbd>F3</kbd></td><td>Next drive strength, 8, 16, 24, 32 mA; asks.</td></tr>
+    <tr><td><kbd>F4</kbd></td><td>Puts <code class="nw">set</code> on the command line; asks before writing.</td></tr>
+    <tr><td><kbd>F5</kbd>, <kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>Draws the screen again.</td></tr>
+    <tr><td><kbd>Up</kbd>, <kbd>Down</kbd>, <kbd>Tab</kbd></td><td>Earlier commands; completes the name of a command.</td></tr>
+    <tr><td><kbd>PgUp</kbd>, <kbd>PgDn</kbd></td><td>Scroll the output.</td></tr>
+    <tr><td><kbd>y</kbd>, <kbd>n</kbd></td><td>Answer a question. <kbd>Enter</kbd> and <kbd>Esc</kbd> mean no.</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Stops the running command, answers no, or clears the line.</td></tr>
+    <tr><td><kbd>F10</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>, <code class="nw">q</code> on an empty line</td><td>Ends the program.</td></tr>
+  </tbody>
+</table>
+<p><code class="nw">--read-only</code> blocks every change. <code class="nw">NO_COLOR=1</code> leaves the colours out, and without a UTF-8 locale the lines are drawn with ASCII characters.</p>
+
+<h2 id="c-12">Time for chrony, NTP and PPS</h2>
+<p>The service can send chrony one time sample per second through a socket. chrony can then compare the device with other sources, or set the clock of the Raspberry Pi by it and serve the time to the network on port 123.</p>
+<div class="box warn"><p><span class="label">Milliseconds, not microseconds.</span> USB carries no pulse per second. The GPS time arrives as a message, tens of milliseconds late, and the delay is not constant: 51 to 69 ms in the two runs of section 12.2. Time servers on the internet are usually more accurate. Keep some of them in the configuration of chrony, so that a wrong reference is noticed.</p></div>
+<h3>Setup, comparing only</h3>
+<p>With <code class="nw">noselect</code> chrony only watches the device. The clock of the Raspberry Pi is not changed by it.</p>
+<p>Tell chrony about the device:</p>
+<pre class="wide"><code>echo "refclock SOCK /run/chrony.lbe-mini.sock refid GPS precision 1e-3 poll 4 filter 16 noselect" | \
+  sudo tee /etc/chrony/conf.d/lbe-mini.conf</code></pre>
+<p>chrony makes the socket for root only. Give it to the account of the service:</p>
+<pre class="wide"><code>sudo mkdir -p /etc/systemd/system/chrony.service.d
+printf '[Service]\nExecStartPost=-+/bin/chown lbe-mini /run/chrony.lbe-mini.sock\n' | \
+  sudo tee /etc/systemd/system/chrony.service.d/lbe-mini.conf</code></pre>
+<p>Tell the service to send samples, then restart both, chrony first:</p>
+<pre class="wide"><code>echo "chrony=/run/chrony.lbe-mini.sock" | sudo tee -a /etc/lbe-mini-gpsdo-control.conf
+sudo systemctl daemon-reload
+sudo systemctl restart chrony
+sudo systemctl restart lbe-mini-gpsdo-control</code></pre>
+<p>Look at the result after two minutes:</p>
+<pre><code>lbe-mini-gpsdo-control-cli chrony-status</code></pre>
+<p><code class="nw">chrony-status</code> says whether chrony uses the device, and if not why, with the difference between the two times. In this state exit code 3 is normal: chrony runs without using the device. In <code class="nw">chronyc sources</code> the device has the name GPS.</p>
+<p>Do not give the socket to the group <code class="nw">lbe-mini</code>. Whoever can write there can set the clock of the Raspberry Pi, and that group is for everyone who may use the device. Keep the path of the socket: the AppArmor profile of Debian allows chrony only <code class="nw">/run/chrony.*.sock</code>.</p>
+<h3>Measuring the delay</h3>
+<pre><code>lbe-mini-gpsdo-control-cli measure-delay -t 3600</code></pre>
+<p>Without <code class="nw">--server</code> the command uses chrony's own estimate. That works only while chrony follows another source, as it does with <code class="nw">noselect</code>. With <code class="nw">--server HOST</code>, up to 8 times, it asks the named time servers. The command changes nothing. Enter the line <code class="nw">delay=N</code> that it prints in <code class="nw">/etc/lbe-mini-gpsdo-control.conf</code> and restart the service. If there is a <code class="nw">delay=</code> already and chrony was the reference, add the new figure to it. The result holds for this Raspberry Pi, this USB port and this load.</p>
+<p>Measured on one Raspberry Pi 5 with a real device on 29 December 2026, against chrony while it followed a time server on the internet:</p>
+<table class="few">
+  <thead><tr><th style="width:14%">Duration</th><th style="width:16%">Median</th><th style="width:22%">Range</th><th>Remarks</th></tr></thead>
+  <tbody>
+    <tr><td>13 min</td><td>67.2 ms</td><td>53.4 to 69.2 ms</td><td>55 samples, ended by a power failure; jumps between about 55 and 67 ms</td></tr>
+    <tr><td>1 h</td><td>53.4 ms</td><td>51.1 to 58.6 ms</td><td>225 samples after a restart, standard deviation 1.1 ms; the command printed <code class="nw">delay=53</code></td></tr>
+  </tbody>
+</table>
+<p>chrony put the uncertainty of its own time at 8.4 ms at the end of the longer run. The two medians differ by about 14 ms, so a single correction does not hold for every start. Use the device as a reserve, beside time servers, and repeat the measurement after a restart if milliseconds matter.</p>
+<h3>Letting chrony use the device</h3>
+<p>After the delay has been entered, take <code class="nw">noselect</code> out of <code class="nw">/etc/chrony/conf.d/lbe-mini.conf</code>. To serve the time to your own network, add a line with its address range, such as <code class="nw">allow 192.0.2.0/24</code>. Then restart chrony.</p>
+<p>This step has not been tried: chrony has received the samples of the real device, but only to compare them. The leap-second announcement that the samples can carry has not been tried with chrony either.</p>
+<p>To undo the setup:</p>
+<pre class="wide"><code>sudo rm /etc/chrony/conf.d/lbe-mini.conf \
+  /etc/systemd/system/chrony.service.d/lbe-mini.conf
+sudo sed -i -e '/^chrony=/d' -e '/^delay=/d' /etc/lbe-mini-gpsdo-control.conf
+sudo systemctl daemon-reload
+sudo systemctl restart chrony
+sudo systemctl restart lbe-mini-gpsdo-control
+sudo rm -f /run/chrony.lbe-mini.sock</code></pre>
+<h3>The program's own NTP server</h3>
+<p>It is experimental and unsupported, and off at first. On a Raspberry Pi chrony is the better choice.</p>
+<ul>
+  <li>The time comes over USB and is tens of milliseconds late without a correction.</li>
+  <li>It answers as stratum 1, so clients may trust it more than better servers. Do not mix it with other time servers.</li>
+  <li>From about 5 s after GPS is lost it answers as unsynchronised. It has no holdover.</li>
+  <li>It has no authentication and no rate limit.</li>
+  <li>In the service it cannot use port 123, which most clients expect.</li>
+  <li>It was tested on one PC only. Serving other computers has not been tested.</li>
+</ul>
+<h3>Exact time with a 1 PPS receiver</h3>
+<p>Microseconds need a second GNSS receiver with a pulse-per-second output. Its pulse, on a GPIO pin of the Raspberry Pi, marks the start of each second. The device supplies the number of the second. The RF output of the device is not a substitute: its phase says nothing about the start of a second.</p>
+<div class="box warn"><p><span class="label">3.3 V only.</span> A 5 V pulse or an RS-232 level destroys the pin or the Raspberry Pi. Switch it off and unplug it before wiring.</p></div>
+<p>The guide is installed as <code>/usr/share/doc/lbe-mini-gpsdo-control/pi5-pps.md</code>, with the lines for chrony in <code class="nw">examples/chrony-pps.conf</code>. None of it has been connected or run.</p>
+
+<h2 id="c-13">Events, alerts, reports and automation</h2>
+<h3>The event log</h3>
+<p>The service always keeps an event log, also without alerts: starts and stops, connection of the device, losses of signal, fix and lock, logins to the web app, and each change of a setting. The page Events shows it (Figure 21); members of the group <code class="nw">lbe-mini</code> can read it with:</p>
+<pre><code>lbe-mini-gpsdo-control-cli events --system -n 20</code></pre>
+<p><code class="nw">--since YYYY-MM-DD</code> lists the events from that day on (UTC), and <code class="nw">-o FILE</code> writes them to a CSV file. The log is <code class="nw">events.csv</code> in the folder of the service, with the columns <code class="nw">utc,source,kind,text</code>. Once it has passed 4 MB it becomes <code class="nw">events-1.csv</code> and a new one begins; an earlier <code class="nw">events-1.csv</code> is replaced. It contains neither the position nor the address of a webhook.</p>
+<h3>Power loss and low voltage</h3>
+<p>The service writes the time to the file <code class="nw">alive.txt</code> once a minute and removes it at an orderly stop. If the file is there at the next start, the last run was cut off. On a Raspberry Pi the reset register of the chip tells a power loss from a crash or reset.</p>
+<table class="few">
+  <thead><tr><th style="width:40%">Event</th><th>Cause</th></tr></thead>
+  <tbody>
+    <tr><td>power was off from about ... to ... UTC</td><td>The Raspberry Pi started because its power came on, without an orderly stop before.</td></tr>
+    <tr><td>computer went off without a shutdown from about ... to ... UTC</td><td>A crash or reset, or the cause is not known.</td></tr>
+    <tr><td>service was cut off at about ... UTC</td><td>Only the service ended without an orderly stop. The Raspberry Pi went on.</td></tr>
+    <tr><td>supply voltage too low</td><td>The voltage monitor of the Raspberry Pi reports low voltage.</td></tr>
+    <tr><td>supply voltage normal again after ... s</td><td>No low voltage for 60 s. Repeated dips in between count as one event.</td></tr>
+  </tbody>
+</table>
+<p>The start of a gap is accurate to about a minute. The event is written only once the GPS time is known. With <code class="nw">alerts=yes</code> these events also go to the alert actions. The present state is shown by <code class="nw">vcgencmd get_throttled</code>, which should answer <code class="nw">throttled=0x0</code>.</p>
+<p>A Raspberry Pi without a battery for its clock starts with a wrong time until a time server or GPS corrects it. The service holds the history samples of that period, 5 min at most, and dates them afterwards.</p>
+<h3>Alerts</h3>
+<p>Loss and return of the GPS signal, the fix and the PLL lock, and loss of the device, are always reported while alerts are on (<code class="nw">alerts=yes</code>, or the first box on the page Alerts). Three limits can be added: number of satellites, mean signal, and time in holdover. A change must last 3 s, unless you set another time.</p>
+<table class="few">
+  <thead><tr><th style="width:20%">Action</th><th>What happens</th></tr></thead>
+  <tbody>
+    <tr><td>Event log, page</td><td>Without any setting. An open page of the web app shows a box and can beep.</td></tr>
+    <tr><td>System log</td><td>One line per alert and recovery in the system log.</td></tr>
+    <tr><td>Webhook</td><td>A POST to an http or https address. JSON has the members <code class="nw">text</code>, <code class="nw">content</code>, <code class="nw">raised</code>, <code class="nw">app</code> and <code class="nw">version</code>, which Slack, Discord, Mattermost and Home Assistant accept. An ntfy topic gets readable text with title, tag and priority.</td></tr>
+    <tr><td>Command</td><td><code class="nw">run=</code> in the configuration file starts a command as <code class="nw">lbe-mini</code>, with the text in <code class="nw">GPSDO_ALERT</code>. It is not waited for, so two can run at the same time.</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li>Few or weak satellites are not reported while signal or fix is lost, nor for 30 s afterwards.</li>
+  <li>Alert texts contain no position.</li>
+  <li>A <strong>still-running message</strong> every 1 to 168 hours tells you that the service, the Raspberry Pi and the network are up. If it stays away, one of them has a fault.</li>
+</ul>
+<div class="box warn"><p><span class="label">Webhooks</span> were tested with servers on the same computer, not with ntfy or another real service. Use <strong>Test</strong> on the page Alerts before you rely on one.</p></div>
+<h3>Output off after a long loss of lock</h3>
+<p>The service can switch the output off when the PLL has been without lock for 1 to 1440 minutes, usually 30. It acts once per loss, and only after the PLL was locked before. The output stays off until somebody switches it on again, for example with <code class="nw">output on</code>. Read-only mode wins. This has been tried with the simulator only.</p>
+<h3>Automatic profiles</h3>
+<p>A profile kept by the service can be loaded when the device connects, and another one once a day at a set time. Sections 5.6 and 7.11 describe the settings. A profile is applied without a question and only while the service runs. Nothing is written when the device already has these settings.</p>
+<h3>Reports</h3>
+<p>A report covers a week from Monday or a month, in local time: time covered, availability of GPS signal and PLL lock with number, total and longest of the losses, holdover, satellites, signal, and alerts by kind. It needs the history and never contains the position.</p>
+<ul>
+  <li><code class="nw">report=week</code> or <code class="nw">report=month</code>, or the list on the page Alerts, writes one when the period has ended, for example <code class="nw">report-2026-w52.txt</code> or <code class="nw">report-2026-12.txt</code>, in the folder <code class="nw">reports</code> of the service. Of reports missed while the service was off, only the latest is made afterwards.</li>
+  <li><code class="nw">report_send=yes</code> also sends the main figures to the webhook.</li>
+  <li><strong>Report now...</strong> on the page Alerts shows the current period.</li>
+</ul>
+<p>The folder <code class="nw">reports</code> can be opened by root and the service only. These print the same figures for the present and for the last month:</p>
+<pre><code>lbe-mini-gpsdo-control-cli report --period month --system
+lbe-mini-gpsdo-control-cli report --period month --previous --system</code></pre>
+
+<h2 id="c-14">Monitoring and web API</h2>
+<h3>Status page for a phone</h3>
+<figure class="fig">
+  <img class="w30" src="img-pi-1.1.0/status-page.png" alt="The status page at phone width, upper part.">
+  <figcaption><strong>Figure 31.</strong>&nbsp; The status page at phone width, upper part.</figcaption>
+</figure>
+<p>The status server has a page without controls, without the position and without a password (Figure 31). It shows GPS signal and PLL lock, ready state, output, holdover, the receiver's estimate of its time accuracy, signal losses, the last alerts and the satellites. It refreshes itself every 2 s, is light or dark as the phone is set, and loads nothing from the internet. When the connection breaks, the lights go grey and the page says so. It was tried in a desktop browser at phone width, not on a phone.</p>
+<p>As installed it answers on the Raspberry Pi only. To open this one server to the local network, switch it off on the page Automation, tick <strong>Allow other computers</strong> and switch it on again; or set the following and restart the service. Then open <code class="nw">http://192.0.2.10:10111/</code>.</p>
+<pre><code>http=on
+http_lan=yes</code></pre>
+<p>Do not use <code class="nw">lan=yes</code> for this: it would also open the NMEA server, with the exact position.</p>
+<h3>JSON and Prometheus</h3>
+<table class="few">
+  <thead><tr><th style="width:18%">Address</th><th>Answer</th></tr></thead>
+  <tbody>
+    <tr><td><code class="nw">/status</code></td><td>JSON: device, GPS, PLL with the start of the lock, holdover, losses, receiver clock, time, ready state, output, satellites, last alerts. Contains the serial number, never the position.</td></tr>
+    <tr><td><code class="nw">/metrics</code></td><td>The same figures in the text format of Prometheus. Those of the last 24 hours are there when the service keeps a history.</td></tr>
+  </tbody>
+</table>
+<table class="compact">
+  <thead><tr><th style="width:46%">Metric</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code class="nw">gpsdo_up</code></td><td>1 when the device is connected and reporting.</td></tr>
+    <tr><td><code class="nw">gpsdo_info</code></td><td>Program version and serial number, as labels.</td></tr>
+    <tr><td><code class="nw">gpsdo_gps_signal</code>, <code class="nw">gpsdo_pll_locked</code></td><td>1 when there is GPS signal; 1 when the PLL is locked.</td></tr>
+    <tr><td><code class="nw">gpsdo_pll_locked_since_seconds</code></td><td>Unix time since when the PLL is locked.</td></tr>
+    <tr><td><code class="nw">gpsdo_ready</code></td><td>1 when the PLL has been locked for the set time.</td></tr>
+    <tr><td><code class="nw">gpsdo_holdover_seconds</code></td><td>Seconds in holdover, 0 when not.</td></tr>
+    <tr><td><code class="nw">gpsdo_signal_losses</code></td><td>Signal losses counted by the device.</td></tr>
+    <tr><td><code class="nw">gpsdo_fix_type</code></td><td>0 none, 1 dead reckoning, 2 2D, 3 3D, 4 GNSS + DR, 5 time.</td></tr>
+    <tr><td><code class="nw">gpsdo_satellites_used</code>, <code class="nw">gpsdo_satellites_seen</code></td><td>Satellites used in the fix; satellites with a signal.</td></tr>
+    <tr><td><code class="nw">gpsdo_best_cno_dbhz</code></td><td>Strongest satellite signal in dBHz.</td></tr>
+    <tr><td><code class="nw">gpsdo_time_accuracy_ns</code></td><td>Receiver's estimate, without the USB delay.</td></tr>
+    <tr><td><code class="nw">gpsdo_clock_drift_ns_per_s</code>, <code class="nw">gpsdo_clock_bias_ns</code></td><td>Drift and bias of the receiver's clock.</td></tr>
+    <tr><td><code class="nw">gpsdo_freq_accuracy_ps_per_s</code></td><td>Receiver's estimate of its frequency accuracy.</td></tr>
+    <tr><td><code class="nw">gpsdo_output_enabled</code>, <code class="nw">gpsdo_output_drive_ma</code></td><td>1 when the output is on; drive in mA.</td></tr>
+    <tr><td><code class="nw">gpsdo_output_frequency_hz</code></td><td>Output frequency of the plan in the device. Not a measurement.</td></tr>
+    <tr><td><code class="nw">gpsdo_alerts_raised</code></td><td>Alerts since the program started.</td></tr>
+    <tr><td><code class="nw">gpsdo_gps_signal_ratio_24h</code>, <code class="nw">gpsdo_pll_locked_ratio_24h</code></td><td>Share of the last 24 hours, 0 to 1.</td></tr>
+    <tr><td><code class="nw">gpsdo_gps_losses_24h</code>, <code class="nw">gpsdo_longest_loss_seconds_24h</code></td><td>Number of signal losses, and the longest, in the last 24 hours.</td></tr>
+  </tbody>
+</table>
+<p>A target for Prometheus on the same Raspberry Pi:</p>
+<pre><code>scrape_configs:
+  - job_name: gpsdo
+    static_configs:
+      - targets: ['127.0.0.1:10111']</code></pre>
+<h3>Web API</h3>
+<p>Programs can use the calls of the web app itself, with the same password, rights and checks. The base address is <code class="nw">http://192.0.2.10:10114/api/v1/</code>; bodies and answers are JSON. <code class="nw">POST login</code> with <code class="nw">"token":true</code> gives a token for the header <code class="nw">Authorization: Bearer TOKEN</code>.</p>
+<pre class="wide"><code>A=http://192.0.2.10:10114/api/v1
+TOKEN=$(curl -s $A/login -H 'Content-Type: application/json' \
+  -d '{"password":"...","token":true}' | sed 's/.*"token":"\([^"]*\)".*/\1/')
+curl -s $A/live -H "Authorization: Bearer $TOKEN"
+curl -s $A/plan -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"frequency":"28.8M"}'</code></pre>
+<ul>
+  <li><code class="nw">live</code> gives the state, <code class="nw">plan</code> calculates and writes nothing. <code class="nw">frequency</code>, <code class="nw">output</code> and <code class="nw">drive</code> change the device at once, without a question.</li>
+  <li>Check <code class="nw">ok</code> in the answer: it is false when the service refused the change or it failed.</li>
+  <li>With several devices, the header <code class="nw">X-LBE-Device: SERIAL</code> makes sure that a change goes to this device. Another one in use gives the answer 409.</li>
+  <li>A login lasts until it was not used for a day, the password changes or the service restarts. A script should keep its token or log out.</li>
+</ul>
+<p>The page Web API of LBE-Mini GPSDO Control in Stratuo Docs describes every call, with answers and errors.</p>
+
+<h2 id="c-15">Troubleshooting</h2>
+<h3>Raspberry Pi and service</h3>
+<table>
+  <thead><tr><th style="width:32%">Observation</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>ssh does not find the Raspberry Pi</td><td>Wait a few minutes after the first start. Use the address from the router. Check that SSH was enabled in Imager.</td></tr>
+    <tr><td>Service not active</td><td><code class="nw">journalctl -u lbe-mini-gpsdo-control -n 20</code> names the reason. If the device is not connected, the service tries again by itself.</td></tr>
+    <tr><td>"line N is not understood"</td><td>Unknown key, empty value, missing <code class="nw">=</code>, or a switch with another value than yes or no in the configuration file. Correct it and restart the service.</td></tr>
+    <tr><td>"this user may not use it"</td><td>You are not in the group <code class="nw">lbe-mini</code>. Add yourself, log out and in again, and check with <code class="nw">id</code>.</td></tr>
+    <tr><td>"Cannot open device"</td><td>Without a service: check that you are in the group <code class="nw">plugdev</code>, then plug the device in again.</td></tr>
+    <tr><td>"Another program has the device"</td><td>The desktop app, <code class="nw">tui</code> or a <code class="nw">serve</code> of another account has it. Close it.</td></tr>
+    <tr><td>"2 devices connected; choose one"</td><td>Add <code class="nw">-s SERIAL</code>; <code class="nw">list</code> prints the serial numbers. In the service use <strong>Device</strong> in the web app or <code class="nw">serial=</code>.</td></tr>
+    <tr><td>Port in use</td><td><code class="nw">sudo ss -tlnp</code> shows the program. Choose another port.</td></tr>
+    <tr><td>GPS signal stays missing</td><td>Move the antenna to open sky and wait several minutes. Check its connector.</td></tr>
+    <tr><td>PLL stays unlocked with GPS signal</td><td>Wait half a minute after the fix. If it persists after a <code class="nw">reg</code> write, write your frequency again with <code class="nw">set</code>.</td></tr>
+    <tr><td>Output off unexpectedly</td><td>Look in the event log for a switch-off after loss of lock, an automatic profile or a change by another user. Switch it on with <code class="nw">output on</code>.</td></tr>
+    <tr><td>Setting without effect</td><td>Restart the service after a change of the file. A setting changed in the web app wins over the file, see section 5.7.</td></tr>
+    <tr><td>"There is no history"</td><td>The service saves its history every 5 min. Wait after the first start.</td></tr>
+    <tr><td>Raspberry Pi restarts by itself</td><td>Look for power events and at <code class="nw">vcgencmd get_throttled</code>. Replace the cable or the supply.</td></tr>
+    <tr><td>Desktop app stays black</td><td>The app draws with <code class="nw">GSK_RENDERER=cairo</code> unless the variable is set. Remove a value of your own: with Vulkan the window stayed black on the test Raspberry Pi.</td></tr>
+  </tbody>
+</table>
+<h3>Web app</h3>
+<table>
+  <thead><tr><th style="width:32%">Observation</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>Page does not open</td><td>Set a password first. From another computer it needs <code class="nw">--lan</code>. Use <code class="nw">http://</code> and the numeric address. While the device is unplugged the service does not run; it starts again within about a minute after the device is back.</td></tr>
+    <tr><td>"This name is not known here"</td><td>Open the page by its IP address, or set the name with <code class="nw">web_host=</code>.</td></tr>
+    <tr><td>"This server answers this computer only"</td><td>The password was set without <code class="nw">--lan</code>. Run <code class="nw">web-password --lan</code> again.</td></tr>
+    <tr><td>"Too many wrong passwords"</td><td>Wait for the time shown. A correct password is not accepted before.</td></tr>
+    <tr><td>Login needed again</td><td>The service has started again, the password was changed, or the login was unused for 24 h. Events shows starts of the service.</td></tr>
+    <tr><td>Red bar, grey page</td><td>No connection to the service, or the device is unplugged. The page tries again by itself.</td></tr>
+    <tr><td>Controls are grey</td><td>Read-only mode, no device, or settings locked by <code class="nw">readonly=yes</code> or <code class="nw">web_settings=no</code>.</td></tr>
+    <tr><td>A server does not start</td><td>The state gives the reason, usually a port that is taken. A port below 1024 is refused.</td></tr>
+    <tr><td>Port cannot be changed</td><td>Switch that server off first.</td></tr>
+    <tr><td>Charts are empty</td><td>Keep history is off, or the service has not run for long. With a hidden position the position charts stay empty.</td></tr>
+    <tr><td>Command does not start</td><td>Four commands already run. Stop one on the page Terminal.</td></tr>
+    <tr><td>No alert sound</td><td>Browsers play sound only after a click in the page. Use <strong>Play it</strong> once.</td></tr>
+    <tr><td>Webhook gets nothing</td><td>Use <strong>Test</strong> and read the result. <strong>Report alerts</strong> must be on; an address that redirects does not work.</td></tr>
+  </tbody>
+</table>
+<h3>chrony</h3>
+<table class="few">
+  <thead><tr><th style="width:32%">Observation</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>"Cannot send", error 13</td><td>The service may not write to the socket. Check the <code class="nw">ExecStartPost</code> line with <code class="nw">systemctl cat chrony</code>.</td></tr>
+    <tr><td>"Cannot send", error 2 or 111</td><td>The socket is missing or old. Look at <code class="nw">journalctl -u chrony -n 20</code> and restart chrony.</td></tr>
+    <tr><td><code class="nw">chrony-status</code> ends with 3</td><td>chrony runs without using the device. With <code class="nw">noselect</code> this is normal; otherwise the text says why.</td></tr>
+  </tbody>
+</table>
+<p>If a problem remains, write to support@stratuo.com and add the text of <strong>Copy diagnostics</strong> or of <code class="nw">lbe-mini-gpsdo-control-cli diag</code>. It contains the serial number of the device, not the position.</p>
+
+<h2 id="c-16">Limits, and what was tested</h2>
+<h3>Tested</h3>
+<p>Every function was tested automatically with the simulator, on Windows 11 and on a Raspberry Pi 5 with 4 GB of memory and Raspberry Pi OS 64-bit (Debian 13). On that Raspberry Pi the packages were installed and upgraded several times.</p>
+<p>With one real device, firmware 1.17, on the same Raspberry Pi 5:</p>
+<ul>
+  <li>the service, the web app with all 18 pages, history, event log, NMEA server and status server;</li>
+  <li>GPS time for chrony, which only compared it;</li>
+  <li>on 29 December 2026, changed from the web app and put back: drive (8, 16 and 24 mA), LED blink, output off and on, 10 MHz to 5 MHz and back with a profile, and read-only.</li>
+</ul>
+<h3>Not tested</h3>
+<ul>
+  <li>A drive of 32 mA and the factory defaults, set from the web app on a real device; other frequency plans on it; the automatic output switch-off on it.</li>
+  <li>The output frequency with a counter, and the output level.</li>
+  <li>Unplugging the real device while the service runs, and many hours without reception.</li>
+  <li>Several real devices at once. That was only simulated.</li>
+  <li>A Raspberry Pi other than the 5, and other Linux computers.</li>
+  <li>The desktop app and the touch layout on a real screen, with its desktop notifications and its start with the desktop.</li>
+  <li>chrony following the device or serving its time, the leap-second warning with chrony, and a second receiver with a pulse per second.</li>
+  <li>Webhooks to ntfy or another real service, and an alert command run by the systemd service.</li>
+  <li>The ways to the web app from outside the network: a VPN, Raspberry Pi Connect, an SSH tunnel and an HTTPS proxy.</li>
+  <li>Browsers other than Chrome and Edge, and the pages with a screen reader.</li>
+  <li>The installation without packages.</li>
+  <li>Long times were shortened in the tests: a still-running message after hours, the end of a real week or month, 30 minutes without lock, a survey of more than about a minute.</li>
+  <li>Whether every device returns N31, NC2_LS and BWSEL exactly as written for every plan. If not, <code class="nw">set</code> and <code class="nw">load</code> report a difference and end with exit code 1 although the plan is in.</li>
+</ul>
+<h3>Known limitations</h3>
+<h4>Time and measurements</h4>
+<ul>
+  <li>GPS time over USB is tens of milliseconds late, with a delay that varies: 51 to 69 ms in two runs on one Raspberry Pi 5. It needs a measured correction, which may not hold after a restart.</li>
+  <li>The Allan deviation and the drift histogram are of the GPS receiver's clock, not of the output signal.</li>
+  <li>The program's own NTP server is experimental, has no holdover and no security, and answers as not synchronised for about 10 s around an added leap second.</li>
+  <li><code class="nw">measure-delay</code> and all servers use IPv4 only.</li>
+</ul>
+<h4>Access and privacy</h4>
+<ul>
+  <li>The status server, the NMEA server and the UBX bridge have no password. NMEA, unless set otherwise, and UBX contain the exact position.</li>
+  <li>The web app has one password with all rights, no users or roles, and no encryption of its own.</li>
+  <li>With a hidden position <code class="nw">history.bin</code> still keeps the average position, unless <code class="nw">history=off</code>.</li>
+</ul>
+<h4>Service</h4>
+<ul>
+  <li>One device at a time. The others are not watched.</li>
+  <li>The service ends when the device is unplugged, and the web app with it. Both come back with the device.</li>
+  <li>A power loss costs up to 5 min of history. Position fixes cover the last hour at most and are lost at a restart.</li>
+  <li>Older history is averaged. Details of single seconds exist only for the last hour.</li>
+  <li>The CSV log of the service grows without a limit.</li>
+  <li>Ports below 1024 are not available.</li>
+  <li>Automatic profiles apply without asking, and only while the service or the desktop app runs.</li>
+  <li>Commands run for alerts are not waited for.</li>
+</ul>
+<h4>Desktop app</h4>
+<ul>
+  <li>Beside another program that has the device, the app loads no automatic profile. A daily one that is due is loaded when the app takes the device over.</li>
+  <li><strong>Clear saved history</strong> does not clear the history of the service.</li>
+  <li><code class="nw">--export-csv</code> and <code class="nw">--export-pdf</code> read the app's own history, unless a folder is named.</li>
+</ul>
+<h4>Packages</h4>
+<ul>
+  <li>chrony, which apt installs with them unless told not to, takes the place of systemd-timesyncd.</li>
+  <li>The account <code class="nw">lbe-mini</code> stays after a purge.</li>
+  <li>If <code class="nw">/etc/lbe-mini-gpsdo-control.conf</code> is there from an installation without packages and differs, dpkg asks which to keep, and stops there without a terminal. A purge removes that file too.</li>
+</ul>
+
+<h2 id="c-17">Technical data</h2>
+<h3>Program</h3>
+<table class="compact">
+  <thead><tr><th style="width:32%">Item</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Version</td><td>1.1.0, released 30 December 2026; web interface 0.4.0</td></tr>
+    <tr><td>Platform</td><td>Raspberry Pi OS 64-bit, Debian 13 "Trixie", arm64</td></tr>
+    <tr><td>Device</td><td>Leo Bodnar Mini Precision GPS Reference Clock, USB HID, 1dd2:2211, firmware 1.17</td></tr>
+    <tr><td>Access to the device</td><td>Through hidraw, without a driver of its own and without root</td></tr>
+    <tr><td>Service</td><td>systemd unit <code class="nw">lbe-mini-gpsdo-control</code>, account <code class="nw">lbe-mini</code></td></tr>
+    <tr><td>Web app and API</td><td>TCP 10114, HTTP, one password, up to 16 logins and 12 connections at the same moment</td></tr>
+    <tr><td>NMEA server</td><td>TCP 10110, NMEA 0183, up to 8 programs</td></tr>
+    <tr><td>Status server</td><td>TCP 10111, HTTP, <code class="nw">/</code>, <code class="nw">/status</code>, <code class="nw">/metrics</code></td></tr>
+    <tr><td>UBX bridge</td><td>TCP 10112, up to 8 programs, read-only</td></tr>
+    <tr><td>NTP server</td><td>UDP, port from 1024 up in the service, experimental</td></tr>
+    <tr><td>Local programs beside the service</td><td>Up to 16</td></tr>
+    <tr><td>History</td><td>Up to 5 years, about 6 MB, saved every 5 min</td></tr>
+    <tr><td>Resolution of the history</td><td>1 s for 1 hour, 10 s for 24 hours, 5 min for 30 days, 1 h for 5 years</td></tr>
+    <tr><td>Event log</td><td>4 MB, then a second file</td></tr>
+    <tr><td>Profiles kept by the service</td><td>Up to 50</td></tr>
+    <tr><td>Languages of the interface</td><td>English</td></tr>
+  </tbody>
+</table>
+<h3>Frequency and output</h3>
+<table class="compact few">
+  <thead><tr><th style="width:32%">Item</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Range of the dividers</td><td>365 Hz to 812.5 MHz; periods of about 1.231 ns to 2.739 ms</td></tr>
+    <tr><td>Published range of the device</td><td>400 Hz to 810 MHz</td></tr>
+    <tr><td>Decimals</td><td>Up to 9</td></tr>
+    <tr><td>Drive and level at 10 MHz</td><td>8 mA +6.4 dBm, 16 mA +9.0 dBm, 24 mA +9.9 dBm, 32 mA +10.3 dBm (maker's figures)</td></tr>
+    <tr><td>Factory setting</td><td>10 MHz, 32 mA, output on</td></tr>
+    <tr><td>In-spec VCO range</td><td>4.85 to 5.67 GHz, with a GPS reference of 50 to 990 kHz</td></tr>
+    <tr><td>Extended VCO range</td><td>4.2 to 6.5 GHz, with a GPS reference of 20 kHz to 2 MHz</td></tr>
+  </tbody>
+</table>
+<p>The PLL multiplies a GPS reference to a VCO frequency and divides it down to the output:</p>
+<pre><code>f3   = GPS reference / N31
+Fosc = f3 x N2_HS x N2_LS
+Fout = Fosc / (N1_HS x NC1_LS)</code></pre>
+<p>Plans in the in-spec range are searched first; the extended range is used only when there is none, or to fill the list. The best plan has the highest GPS reference. "Extended" does not mean faulty: the factory setting for 10 MHz has a GPS reference of 97.6 kHz and a VCO frequency of 6.1 GHz. The program would choose 984.375 kHz and 5.04 GHz.</p>
+<table class="compact few">
+  <thead><tr><th style="width:20%">Preset</th><th style="width:20%">Frequency</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td>lab10</td><td>10 MHz</td><td>Laboratory and instrument reference</td></tr>
+    <tr><td>lab1</td><td>1 MHz</td><td>Laboratory reference</td></tr>
+    <tr><td>rtlsdr</td><td>28.8 MHz</td><td>RTL-SDR reference</td></tr>
+    <tr><td>audio44</td><td>22.5792 MHz</td><td>Audio, 44.1 kHz family</td></tr>
+    <tr><td>audio48</td><td>24.576 MHz</td><td>Audio, 48 kHz family</td></tr>
+    <tr><td>video27</td><td>27 MHz</td><td>Video reference</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c-A" class="app">Appendix A &nbsp;Files and folders</h2>
+<table class="compact">
+  <thead><tr><th style="width:44%">Path</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td><code class="nw">/usr/bin/lbe-mini-gpsdo-control-cli</code></td><td>Command-line program and service.</td></tr>
+    <tr><td><code class="nw">/usr/bin/lbe-mini-gpsdo-control-gtk</code></td><td>Desktop app.</td></tr>
+    <tr><td><code class="nw">/etc/lbe-mini-gpsdo-control.conf</code></td><td>Configuration of the service.</td></tr>
+    <tr><td><code class="nw">/usr/lib/systemd/system/</code></td><td><code class="nw">lbe-mini-gpsdo-control.service</code>, the systemd unit.</td></tr>
+    <tr><td><code class="nw">/usr/lib/udev/rules.d/</code></td><td><code class="nw">70-lbe-mini.rules</code>, the access rule.</td></tr>
+    <tr><td><code class="nw">/run/lbe-mini-gpsdo-control/</code></td><td><code class="nw">control.sock</code>, the control socket for the group <code class="nw">lbe-mini</code>.</td></tr>
+    <tr><td><code class="nw">/var/lib/lbe-mini-gpsdo-control/</code></td><td>Data of the service, see below.</td></tr>
+    <tr><td><code class="nw">/usr/share/doc/lbe-mini-gpsdo-control/</code></td><td>Licence, PPS guide, help guide (with the desktop app), and in <code class="nw">examples</code> the configuration file as delivered, <code class="nw">chrony-lbe-mini.conf</code> and <code class="nw">chrony-pps.conf</code>.</td></tr>
+    <tr><td><code class="nw">~/.config/lbe-mini-gpsdo-control/</code></td><td><code class="nw">gtk.ini</code>, the settings of the desktop app.</td></tr>
+    <tr><td><code class="nw">~/.config/autostart/</code></td><td>The entry of the desktop app, if it starts with the desktop.</td></tr>
+    <tr><td><code class="nw">~/.local/share/lbe-mini-gpsdo-control/</code></td><td>History, event log, tests and reports of the desktop app or of a <code class="nw">serve</code> that you start yourself.</td></tr>
+  </tbody>
+</table>
+<h3 class="plain">In /var/lib/lbe-mini-gpsdo-control</h3>
+<table class="compact">
+  <thead><tr><th style="width:30%">File</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td><code class="nw">history.bin</code></td><td>Long-term history, up to 5 years, with the average position.</td></tr>
+    <tr><td><code class="nw">sky.bin</code></td><td>Trails and heat map of the sky plot.</td></tr>
+    <tr><td><code class="nw">history-device.txt</code></td><td>Serial number of the device that these two files belong to. See section 9.3.</td></tr>
+    <tr><td><code class="nw">device-SERIAL/</code></td><td>The same files of another device.</td></tr>
+    <tr><td><code class="nw">events.csv</code>, <code class="nw">events-1.csv</code></td><td>Event log, and its older part.</td></tr>
+    <tr><td><code class="nw">alive.txt</code></td><td>The time at which the service was last running.</td></tr>
+    <tr><td><code class="nw">antenna.csv</code>, <code class="nw">survey.csv</code></td><td>Saved antenna tests and position surveys. The second contains the position.</td></tr>
+    <tr><td><code class="nw">reports/</code></td><td>For example <code class="nw">report-2026-w52.txt</code> or <code class="nw">report-2026-12.txt</code>. Readable by root and the service only.</td></tr>
+    <tr><td><code class="nw">profiles/</code></td><td>Frequency profiles kept by the service, <code class="nw">NAME.ini</code>.</td></tr>
+    <tr><td><code class="nw">web.txt</code></td><td>Salted hash of the web app password, and whether the network is allowed. Not the password itself.</td></tr>
+    <tr><td><code class="nw">web-settings.conf</code></td><td>Settings changed in the web app.</td></tr>
+    <tr><td><code class="nw">web-device.conf</code></td><td>Serial number of the device chosen in the web app.</td></tr>
+    <tr><td><code class="nw">web-prefs.conf</code></td><td>My frequencies, elevation mask and reference position for all browsers.</td></tr>
+  </tbody>
+</table>
+<p>A CSV log named by <code class="nw">log=</code> can be here too. The position fixes of the last hour, and the commands started in the web app with their output and files, are only in memory.</p>
+<p>The browser keeps the appearance, time zone, menu, time range, switches of the sky plot, colours by network, position style, axes of the X-Y plot, alert sound, notices, the page NTP server in the menu, and the ports typed last. Clearing the site data of the browser resets them.</p>
+
+<h2 id="c-B" class="app">Appendix B &nbsp;Glossary</h2>
+<table class="compact">
+  <thead><tr><th style="width:24%">Term</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Allan deviation</td><td>A measure of how much a frequency changes from one averaging period to the next, for a given averaging time (tau). Lower is steadier.</td></tr>
+    <tr><td>Azimuth, elevation</td><td>A satellite's direction, in degrees clockwise from north, and its height above the horizon, in degrees.</td></tr>
+    <tr><td>chrony</td><td>The program that sets the clock of a Linux computer from time servers or a reference clock, and can serve the time.</td></tr>
+    <tr><td>C/N0, dBHz</td><td>Carrier-to-noise density: the strength of a satellite's signal.</td></tr>
+    <tr><td>Fix (2D, 3D)</td><td>A position worked out by the receiver: 2D without height, 3D with height.</td></tr>
+    <tr><td>GPSDO</td><td>GPS-disciplined oscillator: a frequency source kept on frequency by GPS. The device is one.</td></tr>
+    <tr><td>HDOP</td><td>Horizontal dilution of precision: how much the satellites' geometry enlarges range errors in the position. Lower is better.</td></tr>
+    <tr><td>Holdover</td><td>The time after the GPS signal is lost, when the device carries on from its own estimate of the frequency.</td></tr>
+    <tr><td>NMEA 0183</td><td>A text format for GPS data that most mapping and logging programs read.</td></tr>
+    <tr><td>NTP, stratum</td><td>Network Time Protocol. Stratum 1 means a server that takes its time directly from a reference such as GPS.</td></tr>
+    <tr><td>PLL</td><td>Phase-locked loop: the circuit that locks the output to the GPS reference.</td></tr>
+    <tr><td>PPS</td><td>Pulse per second: an electrical signal that marks the start of each second.</td></tr>
+    <tr><td>Profile</td><td>A small text file with the frequency plan, drive and output state.</td></tr>
+    <tr><td>Prometheus</td><td>A monitoring system that reads values from <code class="nw">/metrics</code> addresses.</td></tr>
+    <tr><td>systemd, unit</td><td>The part of Linux that starts and supervises services. A unit is its description of one.</td></tr>
+    <tr><td>udev rule</td><td>Sets who may open a device when it is plugged in.</td></tr>
+    <tr><td>UBX</td><td>The binary message format of u-blox GPS receivers.</td></tr>
+    <tr><td>UTC</td><td>Coordinated Universal Time.</td></tr>
+    <tr><td>VCO</td><td>Voltage-controlled oscillator: the part of the PLL that runs at several GHz and is divided down to the output.</td></tr>
+    <tr><td>Webhook</td><td>An address on another service that accepts a message posted to it, used here to pass alerts on.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c-C" class="app">Appendix C &nbsp;Version history</h2>
+<p>All programs of LBE-Mini GPSDO Control share one version number. Versions before 1.1.0 were for Windows only.</p>
+<table class="compact">
+  <thead><tr><th style="width:26%">Version</th><th>Changes</th></tr></thead>
+  <tbody>
+    <tr><td>1.1.0, 30 Dec 2026</td><td>First release for the Raspberry Pi (arm64), together with the one for Windows (x64). New: background service that shares the device between programs, web app with 18 pages and an API, desktop app with a touch layout, text dashboard <code class="nw">tui</code>, several devices, samples for chrony, event log with power problems, alert limits and still-running messages, weekly and monthly reports, output switch-off, automatic profiles in the service, read-only mode and hidden position, frequencies with decimals and periods, choice of the plan, ready state, self-test, saved antenna tests, position survey. Fixed: the search for frequency plans missed the plan with the highest GPS reference for some frequencies.</td></tr>
+    <tr><td>1.0.0 to 1.0.3, 13 to 18 Dec 2026</td><td>Beta-test fixes: exit code 2, start-up not a loss, factory plan, less CPU use. 1.0.1: file names, NTP correction. 1.0.2: server checks, log stamps, history kept. 1.0.3: one core for both programs.</td></tr>
+    <tr><td>0.8.0, 12 Dec 2026</td><td>Black theme. The UBX bridge passes on only whole messages with a good checksum. Version 0.7.0 tested on a real device.</td></tr>
+    <tr><td>0.7.0, 12 Dec 2026</td><td>Status server, UBX bridge, alert actions and automatic profiles. Stability page, <code class="nw">report</code> command, copy diagnostics and <code class="nw">diag</code>.</td></tr>
+    <tr><td>0.6.0, 11 Dec 2026</td><td>NMEA server: other computers, choice of sentences, talker ID, position exact, rounded or left out, list of connected programs.</td></tr>
+    <tr><td>0.5.0 and 0.5.1, 10 and 11 Dec 2026</td><td>Dashboard page and a newer look for the charts. The NTP server became experimental.</td></tr>
+    <tr><td>0.4.0, 6 Dec 2026</td><td>Time range up to 5 years, long-term history, Export CSV and Export PDF.</td></tr>
+    <tr><td>0.3.5 to 0.3.8, 30 Nov 2026</td><td>Dark blue theme, network colours, visibility and SNR graphs. The BSD 3-Clause License was restored in 0.3.6.</td></tr>
+    <tr><td>0.0.33, 30 Nov 2026</td><td>Renamed LBE-Mini GPSDO Control.</td></tr>
+    <tr><td>0.0.02 to 0.0.32, 26 to 30 Nov 2026</td><td>The first versions, named minigps and later GPSDO Config: protocol analysis, the command-line tool and simulator, the Windows app, logging, alerts, profiles, presets, the sky plot and further pages.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="c-D" class="app">Appendix D &nbsp;Credits, licence and privacy</h2>
+<p><strong>LBE-Mini GPSDO Control:</strong> Copyright © 2026 Martin Niec, Stratuo, www.stratuo.com. The software, its source code and its documentation are free and open source, licensed under the BSD 3-Clause License (BSD-3-Clause). The licence covers this project's own work, not Leo Bodnar Electronics' software, files or names. The software is provided "as is", without warranty of accuracy or completeness. The full text is installed as <code>/usr/share/doc/lbe-mini-gpsdo-control/license.txt</code>; <strong>View license</strong> on the page About shows it.</p>
+<p><strong>The device:</strong> LBE-Mini GPSDO Control is not made or endorsed by Leo Bodnar Electronics. Its USB protocol was worked out from the original configuration app (v1.10). Settings are written as HID feature reports, and status arrives as input reports carrying lock flags and the GPS receiver's UBX messages.</p>
+<p><strong>Support:</strong> support@stratuo.com</p>
+<h3 class="plain">Privacy</h3>
+<p>Nothing is sent to the author or anyone else, and there are no analytics or advertising. The network is used only by the web app, by the servers when they are switched on, by a webhook that you set up, by <code class="nw">measure-delay --server</code>, and by your browser when you open a web link. What each part does with your position:</p>
+<table class="compact">
+  <thead><tr><th style="width:38%">Part</th><th>Position</th></tr></thead>
+  <tbody>
+    <tr><td>Web app</td><td>Shown to everybody who has the password, unless <strong>Hide the position</strong> is on.</td></tr>
+    <tr><td>NMEA server</td><td>Sent, unless <strong>Position</strong> rounds it or leaves it out.</td></tr>
+    <tr><td>UBX bridge</td><td>Sent, exactly.</td></tr>
+    <tr><td>Status server, event log, reports</td><td>Never included. <code class="nw">/status</code> contains the serial number.</td></tr>
+    <tr><td>Alert text, webhooks</td><td>Never included.</td></tr>
+    <tr><td>Copy diagnostics, <code class="nw">diag</code>, <code class="nw">selftest</code></td><td>Never included; the serial number is.</td></tr>
+    <tr><td>Saved history</td><td>The average position, on the Raspberry Pi.</td></tr>
+    <tr><td>CSV log, Record log</td><td>Included, unless the position is hidden. Remove the columns before sharing.</td></tr>
+    <tr><td>Export CSV</td><td>Only if you say yes when asked.</td></tr>
+    <tr><td>Export PDF</td><td>No latitude and longitude. An X-Y plot of East, North or Altitude is included.</td></tr>
+  </tbody>
+</table>
+<p class="small">Stratuo · www.stratuo.com · Documentation for LBE-Mini GPSDO Control 1.1.0 on the Raspberry Pi, edition 1, 30 December 2026.</p>
+</body>
+</html>

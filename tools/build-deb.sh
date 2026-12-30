@@ -1,7 +1,6 @@
 #!/bin/sh
 # tools/build-deb.sh - the Debian packages for this computer's processor (arm64 on the Raspberry Pi 5).
 # Usual way in: make -f makefile.linux deb [RELEASE=1] [NO_GTK=1] [RELEASE_DIR=FOLDER]
-# NOT YET RUN ON LINUX (2026-12-22).
 #
 #   sudo apt install build-essential debhelper pkgconf libhidapi-dev libcurl4-openssl-dev libgtk-4-dev
 #   (NO_GTK=1: without libgtk-4-dev and without the package lbe-mini-gpsdo-control-gtk)
@@ -11,8 +10,8 @@
 # build are deleted first: RELEASE_DIR=FOLDER keeps a copy. Nothing is signed, installed or uploaded.
 #
 # Version: MINIGPS_VERSION in core/lbe-mini-gpsdo-control-core.h is the only source.
-#   test build (default)   1.0.3+dev20261222.1530: UTC date and time; newer than 1.0.3, older than 1.1.0 and 1.4.0
-#   RELEASE=1              1.4.0: debian/changelog must have an entry for it that is not UNRELEASED
+#   test build (default)   1.1.0+dev20261230.1530: UTC date and time; newer than 1.1.0, older than 1.1.1
+#   RELEASE=1              1.1.0: debian/changelog must have an entry for it that is not UNRELEASED
 # STAMP=20261222.1530 gives the time for a test build. "--stage-only" stops before dpkg-buildpackage (works anywhere).
 set -eu
 NAME=lbe-mini-gpsdo-control

@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: BSD-3-Clause (see ../../license.txt)
  *
  * Roadmap phases 7 and 8: every page of the Windows app (Home, Dashboard, Sky plot, Satellites, History,
- * Stability, Position, X-Y plot, Frequency, NMEA server, Automation, NTP server, Terminal, Help, About,
- * Settings). NOT YET TRIED ON LINUX: written and checked on Windows (MSYS2 UCRT64) only.
+ * Stability, Position, X-Y plot, Frequency, NMEA server, Automation, Alerts, Events, NTP server, Terminal,
+ * Help, About, Settings).
  *
  * The same core as the CLI and the Windows app, linked in. The charts are the Windows app's own painters
  * (../charts-*.c, included below unchanged), drawn through draw.h by its cairo/Pango back end

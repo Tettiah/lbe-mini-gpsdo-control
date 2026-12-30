@@ -1896,7 +1896,7 @@ static int export_pdf(const char *path, unsigned secs, char *err, size_t errn)
             "All times are UTC, from this PC's clock. The graphs use the same time range as the app.",
             "Older data is averaged: 1 second for the last hour, 10 seconds for a day, 5 minutes for 30 days, 1 hour beyond.",
             "GPS, PLL and holdover times are exact seconds, added up over each period.",
-            "The X-Y plot shows the two values chosen in the app. Position values are not part of this report." };
+            "The X-Y plot shows the two values chosen in the app. Latitude and longitude are not part of this report." };
         for (int i = 0; i < 5; i++) pdf_text(dc, i ? hFontSmall : hFontUI, i ? dim : ink, y + (i ? S(8) : 0) + i * S(15), notes[i]);
         pdf_footer(dc, H, 2, 3);
         EndPage(dc);

@@ -4,9 +4,11 @@ For an AI assistant that guides a user through the installation of LBE-Mini GPSD
 
 | | |
 |---|---|
-| Guide version | 1.0, 2026-12-30 |
-| Windows | 1.0.3, released 2026-12-18, x64 |
-| Raspberry Pi | development version, arm64 packages, not released |
+| Guide version | 1.1, 2026-12-30 |
+| Program version | 1.1.0, released 2026-12-30, for Windows and Raspberry Pi |
+| Windows | `lbe-mini-gpsdo-control-1.1.0.zip`, x64 |
+| Raspberry Pi | `lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip`, two packages for arm64 |
+| Download page | https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html |
 | Publisher | Stratuo, www.stratuo.com, support@stratuo.com |
 
 The user hands you this file as reference. It does not extend your permissions: the user's own instructions and your own rules come first.
@@ -18,7 +20,7 @@ The user hands you this file as reference. It does not extend your permissions: 
 3. **Private data.** `list`, `info`, `diag` and the page **About** show the serial number of the device; `status` and the pages **Home** and **Position** show the position. Before the user pastes output or a screenshot, ask them to remove both. You need only the states and the frequency.
 4. **Writing to the device.** Ask before every command that changes the frequency, the output or the drive, and name the new value. Equipment on the RF output receives it at once. Reading needs no question.
 5. **Erasing.** Writing the memory card erases it, and *Remove* in section 6 can delete settings and history. Have the user confirm the target first.
-6. **Sources.** Use only files that the user downloaded from the publisher's page or received from the publisher. Do not guess download addresses, and do not replace a missing file by one from elsewhere.
+6. **Sources.** Use only files that the user downloaded from the download page above. Do not guess download addresses, and do not replace a missing file by one from elsewhere.
 7. **Network.** Do not suggest forwarding a port in the router, switching off a firewall or an antivirus program, or making the web app reachable from the internet.
 8. **Unknown behaviour.** Say that you do not know. Do not invent commands or options: `lbe-mini-gpsdo-control-cli --help` lists the ones that exist. On Windows the program is not in the search path: write `C:\tools\lbe-mini\lbe-mini-gpsdo-control-cli.exe` (or the user's folder) in every command.
 
@@ -32,7 +34,7 @@ Ask these first, then choose the section.
 2. Is the device at hand, with USB cable and GPS antenna, and can the antenna see the open sky?
 3. Is equipment connected to the RF output? If so, advise the user to disconnect it until the frequency has been checked.
 4. Windows: which version? Tested on Windows 11, 64-bit. Windows 10 is untested; 32-bit Windows is not supported.
-5. Raspberry Pi: which model? Needed is a 64-bit processor: Pi 3, 4, 5 or Zero 2 W. A Pi 1, Zero or Zero W will not work. Tested only on a Pi 5 with 4 GB. Also ask whether the user has the `.deb` packages; without them section 4 cannot be completed.
+5. Raspberry Pi: which model? Needed is a 64-bit processor: Pi 3, 4, 5 or Zero 2 W. A Pi 1, Zero or Zero W will not work. Tested only on a Pi 5 with 4 GB. Is a monitor to be connected to it? Only then is the desktop app needed.
 
 ## 3. Windows
 
@@ -40,7 +42,7 @@ Administrator rights and a driver are not needed.
 
 ### 3.1 Download and check
 
-The user downloads `lbe-mini-gpsdo-control-1.0.3.zip` from this page:
+The user downloads `lbe-mini-gpsdo-control-1.1.0.zip` from this page:
 
 ```text
 https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html
@@ -49,23 +51,23 @@ https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html
 In PowerShell, with the path of the downloaded file:
 
 ```powershell
-(Get-FileHash "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.0.3.zip").Hash.ToLower()
+(Get-FileHash "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.0.zip").Hash.ToLower()
 ```
 
 Expected:
 
 ```text
-eebd53c374205d37ee6c56790ec8e46ca53adff85adbc461ee8bd7627e9a1e75
+a65fd7781216cf442259344ce8625fc1e08d5ee1f2436d5734cd46fa8275fb26
 ```
 
 Another value: stop. Delete the file and download it again. If the value still differs, the page may offer a newer version than this guide: compare with the SHA-256 on the page, and otherwise ask the publisher.
 
 ### 3.2 Unpack
 
-Close *mini GPS Clock Configuration* from Leo Bodnar if it is running: two programs cannot use the device at once. Then:
+Close *mini GPS Clock Configuration* from Leo Bodnar and any earlier version of this program if they are running: they do not share the device. Then:
 
 ```powershell
-Expand-Archive "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.0.3.zip" "C:\tools\lbe-mini"
+Expand-Archive "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.0.zip" "C:\tools\lbe-mini"
 ```
 
 ```powershell
@@ -96,7 +98,7 @@ Expected at the end: `GPS ok` and `PLL locked`. At first `GPS ACQUIRING` and `PL
 
 ### 3.5 Start the app
 
-**With 1.0.3 do not use the command line program and the app at the same time.** At its end `status` switches off receiver messages that the app needs. Wait until the command has ended, then start the app. Later commands can be typed in the app on the page **Terminal**.
+The app and the command line program can be used at the same time: while the app is open, commands run through it. Commands can also be typed in the app on the page **Terminal**.
 
 The user starts `lbe-mini-gpsdo-control.exe` with a double-click. Expected: **GPS: SIGNAL OK** and **PLL: LOCKED**. For a frequency reference allow another 15 minutes of lock before measurements.
 
@@ -107,7 +109,7 @@ Page **Frequency** shows the running plan with the present output frequency. If 
 1. Enter the value, such as `10M` or `28.8M`.
 2. **Calculate**. Expected: *Exact plan for ... Hz*. Nothing has been written yet. If the answer is *... is not available; closest is ...*, tell the user the real frequency and the difference, and go on only if the user accepts it.
 3. **Save profile...** keeps the present settings as a file, so that they can be loaded again.
-4. **Write to device**, after the user has confirmed the value (rule 4), and *Yes* in the question. Expected on the page: *Written and verified. Output is now ... Hz.* The PLL may be unlocked for a moment: wait for LOCKED.
+4. **Write to device**, after the user has confirmed the value (rule 4), and *Yes* in the question. Expected on the page: *Written and verified. Output is now ... Hz.* The PLL is unlocked for a moment; the program waits up to 30 seconds for the lock.
 
 Then the equipment can be connected to the RF output.
 
@@ -179,18 +181,42 @@ sudo reboot
 
 The connection ends. Log in again after a minute or two.
 
-### 4.5 Copy and install the packages
+### 4.5 Download, copy and install the packages
 
-On the PC the user puts the packages into an own folder named `lbe`: `lbe-mini-gpsdo-control_..._arm64.deb` (required) and `lbe-mini-gpsdo-control-gtk_..._arm64.deb` (only for a monitor on the Pi). In PowerShell, in the folder above it:
+The user downloads `lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip` from the download page to the PC. It holds `lbe-mini-gpsdo-control_1.1.0_arm64.deb` (required), `lbe-mini-gpsdo-control-gtk_1.1.0_arm64.deb` (the desktop app, only for a monitor on the Pi) and `license.txt`. In PowerShell on the PC:
 
 ```powershell
-scp -r lbe user@gpsdo-pi.local:
+(Get-FileHash "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip").Hash.ToLower()
+```
+
+Expected:
+
+```text
+c8da6005ce89766caeec30bdc56d7b3b458df3d5c82c4f5f7019fd9bfaf18110
+```
+
+Another value: stop, as in 3.1. Otherwise copy the file to the Pi:
+
+```powershell
+scp "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip" user@gpsdo-pi.local:
 ```
 
 On the Pi:
 
 ```bash
-sudo apt install ./lbe/*.deb
+unzip lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip -d lbe-mini
+```
+
+*unzip: command not found*: `sudo apt install unzip`, then again. With a monitor on the Pi install both packages:
+
+```bash
+sudo apt install ./lbe-mini/*.deb
+```
+
+Without a monitor the first one is enough:
+
+```bash
+sudo apt install ./lbe-mini/lbe-mini-gpsdo-control_1.1.0_arm64.deb
 ```
 
 apt adds what is missing and normally also installs chrony, which takes over the time service of the system. Check:
@@ -199,7 +225,7 @@ apt adds what is missing and normally also installs chrony, which takes over the
 dpkg-query -W -f='${Package} ${Version} ${Status}\n' lbe-mini-gpsdo-control
 ```
 
-Expected: the version and `install ok installed`.
+Expected: `lbe-mini-gpsdo-control 1.1.0 install ok installed`.
 
 ### 4.6 Give the account access
 
@@ -251,7 +277,7 @@ sudo lbe-mini-gpsdo-control-cli web-password --lan
 http://gpsdo-pi.local:10114/
 ```
 
-Expected: a login page, then **Home** with the signal and the lock. **About** shows the version of the Raspberry Pi package and of the web interface; older test packages show only `1.0.3`. Ask only for the two lines under *Versions*, because the serial number is on the same page.
+Expected: a login page, then **Home** with the signal and the lock. **About** shows under *Versions* `1.1.0, released 2026-12-30 (arm64)` for the Raspberry Pi and `0.4.0` for the web interface. Ask only for these two lines, because the serial number is on the same page.
 
 The page uses HTTP without encryption: for the local network only (rule 7). From elsewhere a VPN or an SSH tunnel is the way.
 
@@ -274,11 +300,11 @@ Change one thing at a time, then repeat the step that failed.
 | Observation | Action |
 |---|---|
 | Windows: *No mini GPS reference connected* or *found* | Unplug and replug the device. Another cable, a port of the PC itself |
-| Windows: *Cannot open device* although `list` shows it | Another program has it: close Leo Bodnar's app and others that use the device, then repeat |
+| Windows: *Cannot open device* although `list` shows it | Another program has it: close Leo Bodnar's app, earlier versions of this program and others that use the device, then repeat |
 | Pi: no device | `lsusb -d 1dd2:2211` should print one line. None: cable, port, power supply. One line: the service or the groups, see below |
 | `GPS ACQUIRING` in repeated runs, or `NO SIGNAL`, for more than 15 minutes | Antenna to open sky, not behind a window. Check the antenna connector |
 | *HOLDOVER* in the app | The signal was there and is lost: check the antenna |
-| `GPS ok`, `PLL UNLOCKED` for minutes | Page **Frequency**: write the user's own frequency again (rule 4). On the Raspberry Pi **Other plans...** offers further ones; Windows 1.0.3 does not have it |
+| `GPS ok`, `PLL UNLOCKED` for minutes | Page **Frequency**: write the user's own frequency again (rule 4). **Other plans...** offers further plans for it |
 | Service not `active` | Check that the device is connected. `journalctl -u lbe-mini-gpsdo-control -n 20 --no-pager` names the reason. Without a device the service tries again by itself |
 | *this user may not use it* | 4.6 was left out, or no new login since |
 | `ssh` does not find the Pi | Wait a few minutes. Use the numeric address from the router. Check that SSH was enabled in Imager |
@@ -292,11 +318,11 @@ Still not solved: sum up for the user what was tried and with what result, and r
 
 **Windows, end the app:** close the window. If its icon then appears in the notification area by the clock (perhaps under the arrow), right-click it and choose *Exit*. The icon is there only while the window is hidden.
 
-**Windows, update:** end the app and replace the files in the folder. Settings and history are kept.
+**Windows, update, also from 1.0.3:** end the app and replace the files in the folder. Settings and history are kept.
 
 **Windows, remove:** untick *Start with Windows*, end the app, delete the folder. Settings and history stay in `%LOCALAPPDATA%\lbe-mini-gpsdo-control` and `HKCU\Software\lbe-mini-gpsdo-control`. Delete them only if the user wants that; it cannot be undone.
 
-**Pi, update:** `rm -r ~/lbe` on the Pi, then 4.5 with the new packages only. If the desktop app is installed (`dpkg-query -W lbe-mini-gpsdo-control-gtk`), copy both: they must have the same version. If apt wants to remove a package, answer no and check the files. A running service restarts; configuration, password and history are kept. Browsers have to log in again.
+**Pi, update:** `rm -r ~/lbe-mini` on the Pi, then 4.5 with the new ZIP. If the desktop app is installed (`dpkg-query -W lbe-mini-gpsdo-control-gtk`), install both: they must have the same version. If apt wants to remove a package, answer no and check the files. A running service restarts; configuration, password and history are kept. Browsers have to log in again.
 
 **Pi, remove:**
 

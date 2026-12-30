@@ -21,6 +21,13 @@ Service
   the service does not run without one. Copy it from
       /usr/share/doc/lbe-mini-gpsdo-control/examples/lbe-mini-gpsdo-control.conf
 
+Web app
+  The service has a page for a browser on port 10114. It is closed until a
+  password is set; --lan opens it for the local network:
+      sudo lbe-mini-gpsdo-control-cli web-password --lan
+  It is plain HTTP: never open its port to the internet. "web-password off"
+  closes it.
+
 Time server
   chrony is recommended, so apt installs it unless told not to. On Debian it
   takes the place of systemd-timesyncd. An example for its configuration:
@@ -30,7 +37,7 @@ Time server
   To install without chrony: apt install --no-install-recommends ...
   "lbe-mini-gpsdo-control-cli chrony-status" says whether chrony uses the
   device, and if not, why.
-  With a second receiver that has a pulse per second (not yet tried):
+  With a second receiver that has a pulse per second (not tried):
       /usr/share/doc/lbe-mini-gpsdo-control/pi5-pps.md
       /usr/share/doc/lbe-mini-gpsdo-control/examples/chrony-pps.conf
 

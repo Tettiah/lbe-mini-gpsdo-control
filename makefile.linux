@@ -1,6 +1,6 @@
 # makefile.linux - builds the LBE-Mini GPSDO Control CLI on Linux (Raspberry Pi OS / Debian 13 "Trixie")
 #
-# NOT YET TRIED ON LINUX (2026-12-21): written and checked on Windows only.
+# The packages (make deb) are built with it on a Raspberry Pi 5 with Raspberry Pi OS (Debian 13, 64-bit).
 #
 #   sudo apt install gcc make pkgconf libhidapi-dev libcurl4-openssl-dev
 #   make -f makefile.linux              build/linux/lbe-mini-gpsdo-control-cli
@@ -21,7 +21,7 @@
 CC        ?= cc
 PKGCONFIG ?= pkg-config
 CFLAGS    ?= -O2
-# BUILD=1.0.3+dev20261230.0120: the version of the package, shown in About of the web app (debian/rules gives it)
+# BUILD=1.1.0: the version of the package, shown in About of the web app (debian/rules gives it)
 ifneq ($(BUILD),)
 VERDEF    := -DMINIGPS_BUILD='"$(BUILD)"'
 endif
@@ -58,7 +58,7 @@ endif
 .PHONY: all gui clean install install-gui install-service uninstall uninstall-gui uninstall-service test check-libs check-gtk
 all: $(PROG)
 
-# The GTK 4 app (roadmap phases 7 and 8; NOT YET TRIED ON LINUX, built and tested on Windows with MSYS2 UCRT64 only).
+# The GTK 4 app (built on the Raspberry Pi 5, and on Windows with MSYS2 UCRT64).
 GUI     := $(OUT)/lbe-mini-gpsdo-control-gtk
 GUIOBJS := $(OUT)/gtk.o $(OUT)/core.o $(OUT)/plat-linux.o
 GUISRC  := gui/gtk/lbe-mini-gpsdo-control-gtk.c gui/gtk/gtk-history.c gui/gtk/gtk-servers.c gui/gtk/gtk-alerts.c gui/gtk/gtk-cards.c \
@@ -113,7 +113,7 @@ install: $(PROG)
 	  udevadm control --reload-rules && udevadm trigger --subsystem-match=hidraw; fi
 	@echo "Users of the device must be in the group plugdev: see 'id'."
 
-# NOT YET TRIED. Makes the account lbe-mini (no login) if it is missing, never overwrites the configuration
+# Not tried yet; the packages (make deb) are the usual way. Makes the account lbe-mini (no login) if it is missing, never overwrites the configuration
 # and starts nothing: sudo systemctl enable --now lbe-mini-gpsdo-control
 install-service: install
 	sed 's|/usr/local/bin/|$(PREFIX)/bin/|;s|/etc/lbe-mini-gpsdo-control.conf|$(CONFDIR)/lbe-mini-gpsdo-control.conf|' \
@@ -133,7 +133,7 @@ uninstall-service:
 	rm -f $(DESTDIR)$(UNITDIR)/lbe-mini-gpsdo-control.service
 	-@if [ -z "$(DESTDIR)" ]; then systemctl daemon-reload; fi
 
-# NOT YET TRIED. The GTK app (build it first with make gui, as yourself), its menu entry, its icon and the license and
+# Not tried yet; the packages (make deb) are the usual way. The GTK app (build it first with make gui, as yourself), its menu entry, its icon and the license and
 # help guide it opens from About and Help. Settings and history stay in each user's ~/.config and ~/.local/share.
 DATADIR ?= $(PREFIX)/share
 APPID   := com.stratuo.lbe-mini-gpsdo-control
@@ -148,7 +148,7 @@ install-gui:
 	-@if [ -z "$(DESTDIR)" ]; then gtk-update-icon-cache -q -t $(DATADIR)/icons/hicolor 2> /dev/null; \
 	  update-desktop-database -q $(DATADIR)/applications 2> /dev/null; true; fi
 
-# NOT YET TRIED. Reverses install-gui. A user's autostart entry (Settings, Start with the desktop) is the user's to remove.
+# Not tried yet; the packages (make deb) are the usual way. Reverses install-gui. A user's autostart entry (Settings, Start with the desktop) is the user's to remove.
 uninstall-gui:
 	rm -f $(DESTDIR)$(PREFIX)/bin/lbe-mini-gpsdo-control-gtk $(DESTDIR)$(DATADIR)/applications/$(APPID).desktop \
 	  $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/$(APPID).svg
@@ -156,7 +156,7 @@ uninstall-gui:
 	-@if [ -z "$(DESTDIR)" ]; then gtk-update-icon-cache -q -t $(DATADIR)/icons/hicolor 2> /dev/null; \
 	  update-desktop-database -q $(DATADIR)/applications 2> /dev/null; true; fi
 
-# NOT YET TRIED. Reverses install: the program and the udev rule. Never touches configuration, logs or user data.
+# Not tried yet; the packages (make deb) are the usual way. Reverses install: the program and the udev rule. Never touches configuration, logs or user data.
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/$(NAME) $(DESTDIR)$(UDEVDIR)/70-lbe-mini.rules
 	@if [ -z "$(DESTDIR)" ] && command -v udevadm > /dev/null; then udevadm control --reload-rules; fi
@@ -164,7 +164,7 @@ uninstall:
 clean:
 	rm -rf $(OUT)
 
-# --- Manual pages and the Debian packages (roadmap phase 5). NOT YET TRIED ON LINUX. ---
+# --- Manual pages and the Debian packages ---
 .PHONY: install-man install-man-gui uninstall-man install-package install-package-gui deb
 MANDIR  ?= $(DATADIR)/man
 DOCDIR   = $(DATADIR)/doc/lbe-mini-gpsdo-control
