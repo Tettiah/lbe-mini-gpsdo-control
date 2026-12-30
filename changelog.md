@@ -9,7 +9,7 @@ Written and checked with the simulator only: on Windows, with MSYS2's POSIX gcc,
 
 ### Added
 - Web app: every page of the Windows app. New are Dashboard, Stability, X-Y plot, NMEA server, Automation, Alerts, NTP server, Terminal, Help and About; Sky plot, Satellites, History, Position, Frequency, Events and Settings have the functions of the Windows pages (trails, heat map, sky estimate and mask, antenna test, log, CSV and PDF export, survey, reference, other plans, own frequencies, profiles). Not in the browser: notification area, start with Windows, *Open folder* and the choice between several devices. Simulator only.
-- Web app: *About* shows two versions, that of the Raspberry Pi package (such as `1.0.3+dev20261230.0120`, with *test build* or the release date) and that of the web interface, which has a number of its own from now on: 0.3.1 (`webVersion` in `web/output.js`).. API: `build`, `released` and `platform` in `live`.
+- Web app: *About* shows two versions, that of the Raspberry Pi package (such as `1.0.3+dev20261230.0120`, with *test build* or the release date) and that of the web interface, which has a number of its own from now on: 0.3.1 (`webVersion` in `web/output.js`). API: `build`, `released` and `platform` in `live`.
 - *Visit website* on *About* opens the page of the program in Stratuo Docs, in the Windows app, the Pi desktop app and the web app (it was www.stratuo.com, which the company line still opens).
 - Web app: the appearance is Black until another one is chosen on *Settings* (it was System).
 - Web app: the page *NTP server* is in the menu from the start and can be hidden on *Settings* (in the Windows and Pi apps it is still hidden until it is ticked). The server itself stays off until it is switched on.
