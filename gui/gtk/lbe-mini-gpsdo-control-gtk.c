@@ -42,7 +42,7 @@
  *   gcc -O2 -Wall -Wextra -o lbe-mini-gpsdo-control-gtk.exe lbe-mini-gpsdo-control-gtk.c
  *       ../../core/lbe-mini-gpsdo-control-core.c ../../plat/plat-win.c $(pkg-config --cflags --libs gtk4)
  *       -lhid -lsetupapi -lws2_32 -lwinhttp -lm
- *   (or ../../tests/scripts/phase7/build-gtk.sh; running it needs C:\msys64\ucrt64\bin on PATH)
+ *   (running it needs C:\msys64\ucrt64\bin on PATH)
  * Build, Linux: make -f makefile.linux gui (needs pkg-config gtk4: sudo apt install libgtk-4-dev)
  *
  * Options: see usage() below, or --help.

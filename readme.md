@@ -32,6 +32,8 @@ The service and the web app run on a Raspberry Pi 5 with a real device. Not trie
 
 ## Install
 
+Finished programs for Windows and packages for Raspberry Pi OS: [download page](https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html).
+
 - [Windows](docs/guides/install-windows.pdf)
 - [Raspberry Pi](docs/guides/install-raspberry-pi.pdf), with preparation of the card and wiring
 
@@ -57,6 +59,8 @@ The packages are written to `build/deb`. `NO_GTK=1` leaves the desktop app out.
 - [Help guide](docs/lbe-mini-gpsdo-control-help.pdf)
 - [Web API](docs/web-api.md)
 - [Tests of the web app](tests/scripts/web/readme.md)
+
+Some comments, test scripts and changelog entries name files that are not in this repository: working documents, older test folders (`tests/scripts/phase1` to `phase4`, `phase6` to `phase8b`, `nopi`, `plan-rank`) and the copies kept of each version. The programs and packages build without them.
 
 ## Safety
 

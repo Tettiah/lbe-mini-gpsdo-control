@@ -6,8 +6,8 @@
  *
  * The chart painters (sky plot, position, X-Y plot, history, visibility, SNR, satellite bars, stability,
  * the cards they sit on) use only this interface, so a second back end can draw them elsewhere: today
- * draw-gdi.c (Windows GDI, included by the Windows app), later a cairo/Pango one for the GTK GUI
- * (roadmap phase 7). Double buffering, page layout, the dashboard's per-tile scaling and the PDF printer
+ * draw-gdi.c (Windows GDI, included by the Windows app) and draw-cairo.c (cairo and Pango, included by
+ * the GTK app). Double buffering, page layout, the dashboard's per-tile scaling and the PDF printer
  * stay in the window code of each front end.
  *
  * Model: like a GDI device context. A pen (outline of shapes, and lines) and a brush (inside of shapes)
@@ -31,8 +31,7 @@ typedef unsigned long gfx_color_t;        /* 0x00BBGGRR, the same bits as a Wind
 
 /* ---- How well a text can be read on what is behind it ---- */
 
-/* The contrast of two colours as WCAG 2 has it: 1 (none) to 21. Text of normal size wants 4.5, greyed out controls about 3
-   (tests/scripts/nopi/contrast.py measures both apps). */
+/* The contrast of two colours as WCAG 2 has it: 1 (none) to 21. Text of normal size wants 4.5, greyed out controls about 3. */
 static inline double gfx_contrast(gfx_color_t a, gfx_color_t b)
 {
     double l[2] = { 0, 0 };

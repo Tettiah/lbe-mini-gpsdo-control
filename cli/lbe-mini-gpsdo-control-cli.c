@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: BSD-3-Clause (see ../license.txt)
  *
  * Protocol reverse-engineered from "mini GPS Clock Configuration" v1.10
- * (see ../analysis.md). USB HID, VID 0x1DD2 / PID 0x2211.
+ * for interoperability. USB HID, VID 0x1DD2 / PID 0x2211.
  *
  * This file is only main(): every command is in the core (../core/lbe-mini-gpsdo-control-core.c),
  * which writes to the console through its default stdio hooks.

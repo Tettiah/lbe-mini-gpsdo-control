@@ -11,4 +11,6 @@ A Raspberry Pi without a battery starts with an old time. `hist_dated()` in `cor
 
 On a computer whose service has the real device, put `tests/scripts/phase5/no-device.sh` in front.
 
-2026-12-25: PASS with MSYS2's POSIX build and on a Pi 5; the rule from before fails 13 of the unit checks. In the real history of the owner's Pi, after two starts with a clock more than two hours slow, nothing was dated wrongly: its history was newer than that clock.
+`clock.sh` needs `phase2/stub/syslog-stub.c`, which is not in this repository.
+
+2026-12-25: PASS with MSYS2's POSIX build and on a Pi 5; the rule from before fails 13 of the unit checks.

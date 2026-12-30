@@ -30,7 +30,7 @@
      cli/   lbe-mini-gpsdo-control-cli.c and .exe
      gui/   lbe-mini-gpsdo-control.c and .exe, and what it includes: draw.h, draw-gdi.c, charts-*.c, pages-*.c
      gui/gtk/  every .c and .h, with gui/draw-cairo.c
-   tools/release/release110/finish110.py makes them. */
+   A release script makes them; they are not in the public repository. */
 #define MINIGPS_VERSION "1.1.0"
 #define MINIGPS_RELEASED "2026-12-30"
 /* the button "Visit website" of the apps; the web app has the same address in web/output.js */

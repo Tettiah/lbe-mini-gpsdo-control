@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: BSD-3-Clause (see ../license.txt)
  *
  * Protocol reverse-engineered from "mini GPS Clock Configuration" v1.10
- * (see ../analysis.md). USB HID, VID 0x1DD2 / PID 0x2211.
+ * for interoperability. USB HID, VID 0x1DD2 / PID 0x2211.
  *
  * Everything the CLI does except main(): device, frequency plans, UBX and NMEA, simulator, servers,
  * alerts and every command, run through cli_main(). The CLI (../cli/lbe-mini-gpsdo-control-cli.c)
@@ -453,7 +453,7 @@ static int split_hs_ls(uint64_t n, uint32_t *hs, uint32_t *ls)
  */
 static int plan_better(const plan_t *a, const plan_t *b)
 {
-    /* TODO(human) */
+    /* the highest GPS reference frequency wins */
     return a->gps_hz > b->gps_hz;
 }
 

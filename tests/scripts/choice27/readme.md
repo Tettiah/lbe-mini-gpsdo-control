@@ -1,6 +1,8 @@
 # choice27: the chosen functions, released with 1.1.0
 
-Tests of the 26 functions in `docs/design-chosen-functions.md`. Everything runs on the simulator, on Windows with MSYS2 in `C:\msys64`. The core and web suites also run on the Raspberry Pi with the simulator. Nothing here may be pointed at the real device.
+Tests of 26 functions that are new in 1.1.0. Everything runs on the simulator, on Windows with MSYS2 in `C:\msys64`. The core and web suites also run on the Raspberry Pi with the simulator. Nothing here may be pointed at the real device.
+
+**Not complete in this repository.** The older test folders `phase1` to `phase4`, `phase6` to `phase8b` and `plan-rank` are not published. Without them `run-all.sh`, `linux-core.sh`, `area-b.sh` and `events-test-build.sh` stop or report missing files, and so do the parts of `area-c.py`, `app-win1.ps1` and `app-win3.ps1` that use them. The tests of the web app in [../web](../web/readme.md) are separate.
 
 ## Core and command line
 
@@ -37,7 +39,7 @@ The head of each script has its options.
 
 - Start every program with `--sim`, `GPSDO_SIM=1` and a `GPSDO_SIM_CHANNEL` of its own (letters and digits). Two tests with the same channel disturb each other.
 - `TMP`, `TEMP` and `GPSDO_DATA_DIR` go to the work folder, and the apps get `--history-dir` there. The Windows app then uses the key `HKCU\Software\lbe-mini-gpsdo-control-test-<channel>`, never the user's.
-- No real mouse or keyboard: clicks are messages to the app's own windows. Pictures by PrintWindow, windows on the ARZOPA screen. Look at every picture.
+- No real mouse or keyboard: clicks are messages to the app's own windows. Pictures by PrintWindow, windows on a second screen. Look at every picture.
 - Never press Save in a real file dialog; its folder can be the user's. Use `gui-test.exe`.
 - Network only on 127.0.0.1, also in the webhook fields.
 - Keep the work folder's path short: the path of a Unix socket may have 107 characters. With an OUTDIR of 72 characters `output`, `servicep`, `eventsp` and `tui` fail.

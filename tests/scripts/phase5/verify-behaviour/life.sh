@@ -1,5 +1,5 @@
 #!/bin/bash
-# life.sh ROOT WORKDIR - reviewer's model of the package's life (own stubs; nothing outside WORKDIR is touched).
+# life.sh ROOT WORKDIR - a model of the package's life (own stubs; nothing outside WORKDIR is touched).
 # The debhelper parts are those of 13.24.2, the helper's rules those of init-system-helpers 1.69, read on sources.debian.org.
 set -u
 export PATH=/usr/bin:/bin

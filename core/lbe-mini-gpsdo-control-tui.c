@@ -6,7 +6,7 @@
  *
  * Part of the core: lbe-mini-gpsdo-control-core.c includes this file after lbe-mini-gpsdo-control-service.c,
  * so it is NOT compiled on its own and no build line names it. The terminal is reached only through
- * plat.h (plat_term_...): plain VT/xterm sequences, no curses. Rules from TermByte (roadmap section 3.4):
+ * plat.h (plat_term_...): plain VT/xterm sequences, no curses. Rules from TermByte, a terminal program:
  * works in 80 x 24 without any size from the far end, never needs Ctrl+A, Ctrl+V, Ctrl+P, Ctrl+F, Ctrl+T
  * or Ctrl+W, writes only the cells that changed, honours NO_COLOR, ASCII instead of box drawing when the
  * locale is not UTF-8, and the prompt ends in "> ".

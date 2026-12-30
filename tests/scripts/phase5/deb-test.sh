@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# deb-test.sh [--yes] [--gtk] [--keep-build] - phase 5's exit criteria on the Raspberry Pi 5 (Debian 13 "Trixie").
-# NOT YET RUN (2026-12-22): there was no Linux computer. The simulator only: it refuses to run with an LBE-Mini plugged
+# deb-test.sh [--yes] [--gtk] [--keep-build] - the packages on the Raspberry Pi 5 (Debian 13 "Trixie"), from build to purge.
+# Passed on 2026-12-24 and 2026-12-25. The simulator only: it refuses to run with an LBE-Mini plugged
 # in, and when the package or data of the service is already there, because it removes and purges what it installs.
 #
 #   --yes         do not wait for Enter after the plan

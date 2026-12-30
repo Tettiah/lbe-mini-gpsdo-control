@@ -9,7 +9,7 @@
  *   -DLBE_NO_HID    no USB: only the simulator (--sim) works
  *   -DLBE_NO_CURL   no webhooks
  * With both, only POSIX calls remain, so the file also compiles with the MSYS2/Cygwin gcc on Windows;
- * ../tests/scripts/phase2 uses that. That is a test of this code, not of Linux.
+ * the tests on Windows use that. It is a test of this code, not of Linux.
  *
  * plat_last_error() and plat_sock_error() are errno, which every thread has for itself.
  */

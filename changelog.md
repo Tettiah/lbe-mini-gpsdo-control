@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to **LBE-Mini GPSDO Control for Leo Bodnar Mini Precision GPS Reference Clock**: the Windows app `lbe-mini-gpsdo-control`, the command-line tool `lbe-mini-gpsdo-control-cli` and, from 1.1.0, the desktop app for the Raspberry Pi, `lbe-mini-gpsdo-control-gtk`. They were called **GPSDO Config** (`gpsdo-config`, `gpsdo-config-cli`) from 0.0.29 to 0.0.32, and **minigps-gui** (shown as GPSDO Sysconfig from 0.0.23) and **minigps** up to 0.0.28; entries below keep the names in use at the time.
-All programs share one version number, `MINIGPS_VERSION` in [core/lbe-mini-gpsdo-control-core.h](core/lbe-mini-gpsdo-control-core.h) (in `cli/lbe-mini-gpsdo-control-cli.c` up to 1.0.2). Each version keeps frozen copies of its sources and executables (`cli/lbe-mini-gpsdo-control-cli-<version>.c/.exe`, `gui/lbe-mini-gpsdo-control-<version>.c/.exe`, and from 1.0.3 `core/lbe-mini-gpsdo-control-core-<version>.c/.h`, `core/compat-<version>.h`, `plat/plat-<version>.h` and `plat/plat-win-<version>.c`, from 1.1.0 of every source file; `gpsdo-config-cli-<version>` and `gpsdo-config-<version>` from 0.0.29 to 0.0.32, `minigps-<version>` and `minigps-gui-<version>` up to 0.0.28).
+All programs share one version number, `MINIGPS_VERSION` in [core/lbe-mini-gpsdo-control-core.h](core/lbe-mini-gpsdo-control-core.h) (in `cli/lbe-mini-gpsdo-control-cli.c` up to 1.0.2). Each version keeps frozen copies of its sources and executables, which are not in this repository (`cli/lbe-mini-gpsdo-control-cli-<version>.c/.exe`, `gui/lbe-mini-gpsdo-control-<version>.c/.exe`, and from 1.0.3 `core/lbe-mini-gpsdo-control-core-<version>.c/.h`, `core/compat-<version>.h`, `plat/plat-<version>.h` and `plat/plat-win-<version>.c`, from 1.1.0 of every source file; `gpsdo-config-cli-<version>` and `gpsdo-config-<version>` from 0.0.29 to 0.0.32, `minigps-<version>` and `minigps-gui-<version>` up to 0.0.28).
 
 ## [1.1.0] - 2026-12-30
 
@@ -471,7 +471,7 @@ The version jumps from 0.0.33 to 0.3.5.
 
 ## [0.0.32] - 2026-11-30
 
-Fixes from the first write test on a real device ([tests/hardware/hardware-test-2026-11-30.md](tests/hardware/hardware-test-2026-11-30.md)).
+Fixes from the first write test on a real device.
 
 ### Fixed
 - `ntp` typed in the app's terminal now uses the **Correction** saved on the NTP page, and says so, unless the line gives its own `--delay`. Before, it served time without any correction: 69 ms out on the test device instead of about 4 ms.
@@ -948,7 +948,7 @@ Fixes from the first write test on a real device ([tests/hardware/hardware-test-
 First numbered version.
 
 ### Added
-- **Protocol analysis** of the original VB6 "mini GPS Clock Configuration" v1.10 app ([analysis.md](analysis.md)): USB HID 1DD2:2211, feature-report commands, read-back layout, input reports, UBX messages and the Si5324/Si5328 divider model. Includes an annotated disassembly and the scripts that made it.
+- **Protocol analysis** of the original VB6 "mini GPS Clock Configuration" v1.10 app: USB HID 1DD2:2211, feature-report commands, read-back layout, input reports, UBX messages and the Si5324/Si5328 divider model. The analysis is not part of this repository, and no software of the manufacturer is included.
 - **minigps CLI** (`cli/minigps.exe`, 64-bit, static):
   - commands `list`, `info`, `status [-t SEC] [--sats]`, `plan FREQ`, `set FREQ [-y]`, `output on|off`, `drive 8|16|24|32`, `blink on|off`, `reg ADDR VALUE --force`
   - `-s SERIAL` to choose between several clocks, and `--version`
@@ -965,7 +965,7 @@ First numbered version.
   - **built-in terminal** that runs any minigps command, with command history and Stop or Ctrl+C. Every button runs its matching command there.
   - start-up options `--sim`, `--exec "CMD"` and `--freq F`
   - connects to the clock by itself and reconnects after an unplug
-- **Documentation**: a help guide with screenshots, [docs/minigps-help.pdf](docs/minigps-help.pdf) (11 pages, built from `docs/minigps-help.html`); a console screenshot renderer (`docs/render-terminal.ps1`); and a window capture script for the app (`docs/capture-window.ps1`).
+- **Documentation**: a help guide with screenshots, `docs/minigps-help.pdf` (11 pages, built from `docs/minigps-help.html`); a console screenshot renderer (`docs/render-terminal.ps1`); and a window capture script for the app (`docs/capture-window.ps1`).
 
 ### Known limitations
 - Tested only with the simulator; nothing has run on a real clock yet.

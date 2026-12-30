@@ -1,7 +1,7 @@
 # lbe-mini-gpsdo-control-cli
 
 Command-line tool of **LBE-Mini GPSDO Control**, for the Leo Bodnar **mini Precision GPS Reference Clock** (USB 1DD2:2211).
-It replaces the VB6 "mini GPS Clock Configuration" app, using the protocol decoded in ../analysis.md.
+It replaces the VB6 "mini GPS Clock Configuration" app and speaks the same USB protocol.
 On Windows it is one static executable with no runtime to install; for the Raspberry Pi it is in the package `lbe-mini-gpsdo-control`.
 
 Current version: **1.1.0**, released on 30 December 2026. What is new since 1.0.3, and what was not tried, is in [../changelog.md](../changelog.md).
@@ -203,7 +203,7 @@ The event log, saved antenna tests, surveys and reports of the simulator go to `
 ## Versions
 
 The version is `MINIGPS_VERSION` in `../core/lbe-mini-gpsdo-control-core.h` (in `lbe-mini-gpsdo-control-cli.c` up to 1.0.2), shared by the CLI and the desktop apps (`lbe-mini-gpsdo-control-cli --version`, the app's title bar).
-Up to 0.0.33 every version added one to the last number (0.0.02, 0.0.03, …). Since 0.3.5 the numbers follow semantic versioning: fixes raise the last number, new features the middle one. Each version keeps a frozen copy of the sources and executables:
+Up to 0.0.33 every version added one to the last number (0.0.02, 0.0.03, …). Since 0.3.5 the numbers follow semantic versioning: fixes raise the last number, new features the middle one. Each version keeps a frozen copy of the sources and executables. The copies in this table are kept outside this repository:
 
 | Version | Files | Changes |
 |---|---|---|
@@ -264,7 +264,7 @@ The working files (`lbe-mini-gpsdo-control-cli.c`, `../gui/lbe-mini-gpsdo-contro
 
 ## Documentation
 
-[../docs/lbe-mini-gpsdo-control-help.pdf](../docs/lbe-mini-gpsdo-control-help.pdf) is the user guide for both programs, with screenshots. To rebuild it:
+[../docs/lbe-mini-gpsdo-control-help.pdf](../docs/lbe-mini-gpsdo-control-help.pdf) is the user guide for both programs, with screenshots. It is built in these steps; the capture scripts are not in this repository:
 
 1. Capture the command output into `docs/capture/*.txt`.
 2. Run `docs/render-terminal.ps1 docs/capture docs/screenshots` to render the console screenshots (01–09, 16, 17, 19, 22, 24 and 48–51; 52 is the web page of the status server in a browser; 53 is `tui`: `docs/capture-tui.py` writes the screen as a page, and headless Edge makes the PNG with the command at the top of the script).
@@ -281,6 +281,6 @@ Version 1.1.0: every function was tested automatically with the simulator, on Wi
 
 Copyright (C) 2026 Martin Niec, Stratuo - [www.stratuo.com](https://www.stratuo.com)
 
-LBE-Mini GPSDO Control (the software, its source code and its documentation) is free, open-source software, licensed under the BSD 3-Clause License (BSD-3-Clause): see [license.txt](license.txt), kept beside the program (the same text is in license.md).
+LBE-Mini GPSDO Control (the software, its source code and its documentation) is free, open-source software, licensed under the BSD 3-Clause License (BSD-3-Clause): see [license.txt](license.txt), kept beside the program.
 
 The license covers this project's own work, not Leo Bodnar Electronics' software, files or names. This project is not made or endorsed by Leo Bodnar Electronics.

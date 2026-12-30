@@ -1,7 +1,7 @@
 # Helpers for the tests of the Windows app's Alerts, Events and Settings pages; dot-source it. Simulator only, its own
 # channel (-Channel, else w1), everything in private folders under -Out; the registry key is HKCU\Software\lbe-mini-gpsdo-control-test-<channel>, made
 # by the app itself for a simulator with a channel. The user's own key and files are never read or written.
-# No mouse or keyboard input: window messages only. Windows go to the ARZOPA screen; PrintWindow only.
+# No mouse or keyboard input: window messages only. Windows go to a second screen; PrintWindow only.
 #   App <args...>              starts the app; returns the process with .Main; Close-App ends it by WM_CLOSE
 #   Ctl <p> <name>             a control's handle by the name of its number in the source (ID_AL_BEAT, N_HOLD ...)
 #   Text / Set-Box / Click / Pick     Say <p> <words>: as on the terminal line    Until {test} <s>

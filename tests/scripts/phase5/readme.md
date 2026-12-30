@@ -1,6 +1,6 @@
-# Phase 5: tests of the Debian packages
+# Tests of the Debian packages
 
-The packages were written on 2026-12-22 on a Windows PC without dpkg, debhelper, lintian or `man`. **No package has been built, installed or looked at by a Debian tool yet.** `check-here.sh` finds mistakes in the files; it does not show that the packages work.
+`check-here.sh` finds mistakes in the files, also on a PC without dpkg, debhelper, lintian or `man`. `deb-test.sh` builds, installs and removes the packages on a Raspberry Pi; it passed on 2026-12-24 and 2026-12-25 on a Raspberry Pi 5 (Raspberry Pi OS 64-bit, Debian 13), with a version before 1.1.0. On Windows `check-here.sh` also needs `phase2/stub/syslog-stub.c`, which is not in this repository.
 
 | File | What it does |
 |---|---|
@@ -8,9 +8,9 @@ The packages were written on 2026-12-22 on a Windows PC without dpkg, debhelper,
 | `check-package.py ROOT DESTDIR` | `debian/`: fields of `control` and `copyright`, dependencies, `changelog`, version against `MINIGPS_VERSION` and the order of versions, every line of `*.install` against a `DESTDIR` install and the other way round, sysusers line and purge path against the unit, line ends. |
 | `check-man.py ROOT HELP` | The two manual pages against `--help`, the option, command, key and settings tables in the sources: nothing missing, nothing made up. Ranges of numbers and the man macros too. |
 | `scripts-test.sh ROOT WORKDIR` | The maintainer scripts with `dash` and made-up `systemctl`, `deb-systemd-invoke`, `udevadm`...: first install, upgrade (service running or stopped), remove, purge, every abort call of Debian Policy 6.5, files of an earlier `make install` (also a purge beside them, which keeps their history), a masked unit, no systemd, `DPKG_ROOT`. What debhelper would add is written there after its templates (13.24). |
-| `deb-test.sh [--yes] [--gtk] [--keep-build]` | **For the Pi; run up to the first `sudo` on 2026-12-24.** Phase 5's exit criteria with the real tools: build, lintian, contents, install, commands without sudo, the service with the simulator, upgrade, remove, purge, and a second installation beside a made-up earlier `make install-service`. |
-| `first-day-admin.sh` | For the Pi: the steps of `docs/pi5-first-day.md` that need `sudo`, with the password typed once. |
-| `verify-debian/`, `verify-behaviour/` | The two reviewers' own small scripts (2026-12-22): dpkg and make details, GTK 4.18 limits, glibc's warnings, and a model of the package's life. Not part of `check-here.sh`. |
+| `deb-test.sh [--yes] [--gtk] [--keep-build]` | **For the Pi.** The whole life of the packages with the real tools: build, lintian, contents, install, commands without sudo, the service with the simulator, upgrade, remove, purge, and a second installation beside a made-up earlier `make install-service`. |
+| `first-day-admin.sh` | For the Pi: package test, installation, the service with the simulator, chrony (only watching) and the udev rule in one go, with the password typed once. |
+| `verify-debian/`, `verify-behaviour/` | Small extra checks: dpkg and make details, GTK 4.18 limits, glibc's warnings, and a model of the package's life. Not part of `check-here.sh`. |
 
 On the PC, in Git Bash:
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# first-day-admin.sh - the steps of docs/pi5-first-day.md that need sudo, in one go: 6 (package test), 7 (install, the service
+# first-day-admin.sh - the first installation on a Raspberry Pi, the steps that need sudo in one go: 6 (package test), 7 (install, the service
 # with the simulator), 10 (chrony, only watching, taken out again) and 11 (udev rule). Run it as your normal user; it asks for the
 # password once. Before it, without sudo: "make -f makefile.linux deb", and deb-test.sh up to its first use of sudo (its packages
 # are used again). Simulator only: it refuses to run with an LBE-Mini plugged in. Output also in ~/first-day-admin.txt.

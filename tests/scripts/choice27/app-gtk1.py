@@ -5,7 +5,7 @@ of the changed pages in WORKDIR/shots, in four themes and with 150 % text) only 
 
 Simulator only (--sim, GPSDO_SIM=1, GPSDO_SIM_CHANNEL); each group has a control channel and folders of its own under WORKDIR, and
 the webhooks go to a small server in this script on 127.0.0.1 (ports 21400 up). Clicks are messages posted to the app's own window,
-found through its list of controls (GPSDO_GTK_LAYOUT); windows go to the ARZOPA screen and pictures are made with PrintWindow.
+found through its list of controls (GPSDO_GTK_LAYOUT); windows go to a second screen and pictures are made with PrintWindow.
 Run with a Windows Python that has ctypes (C:/msys64/ucrt64/bin/python.exe). Prints each failed check and PASS or FAIL.
 The file dialogs are Windows' own: a path is typed by messages, read back and must be inside WORKDIR before the button is pressed.
 Not driven: Report now... and Open folder."""

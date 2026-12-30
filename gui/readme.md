@@ -44,7 +44,7 @@
 
 The device controls run their matching `lbe-mini-gpsdo-control-cli` commands in the terminal, so the terminal is also a log of what was changed.
 
-Current version: **1.1.0**, released on 30 December 2026, shared with the CLI (see the Versions section in [../cli/readme.md](../cli/readme.md)). Each version keeps a copy here as `lbe-mini-gpsdo-control-<version>.c` and `.exe`, from 1.1.0 also of the files it includes and of the GTK app in `gtk`. What is new since 1.0.3, and what was not tried, is in [../changelog.md](../changelog.md).
+Current version: **1.1.0**, released on 30 December 2026, shared with the CLI (see the Versions section in [../cli/readme.md](../cli/readme.md)). Each version is also kept as a copy, `lbe-mini-gpsdo-control-<version>.c` and `.exe`, from 1.1.0 also of the files it includes and of the GTK app in `gtk`; the copies are not in this repository. What is new since 1.0.3, and what was not tried, is in [../changelog.md](../changelog.md).
 
 ## Build
 
@@ -68,7 +68,7 @@ Eight more files are `#include`d by it: `gtk/gtk-history.c` (the history file, R
 ```
 make -f makefile.linux gui                       # Linux: sudo apt install libgtk-4-dev librsvg2-common first
 sudo make -f makefile.linux install-gui          # program, .desktop file, icon, license and help guide (not tried; the package is the usual way)
-../tests/scripts/phase8/build-gtk8.sh            # Windows, MSYS2 UCRT64 (GTK 4 is not in MINGW64); needs C:\msys64\ucrt64\bin on PATH to run
+# Windows, MSYS2 UCRT64 (GTK 4 is not in MINGW64): the gcc command is at the top of gtk/lbe-mini-gpsdo-control-gtk.c
 lbe-mini-gpsdo-control-gtk [--sim] [--exec "COMMAND"]... [--page NAME] [--history] [--sky] [--window] [--theme system|light|dark|blue|black]
     [--freq F] [--range KEY] [--heat] [--estimate] [--by-network] [--mask TEXT] [--ref TEXT] [--x NAME] [--y NAME] [--plot heat|dots]
     [--log FILE] [--history-dir DIR] [--demo-history YEARS] [--export-csv FILE [--with-position]] [--export-pdf FILE]
@@ -97,7 +97,7 @@ The `.desktop` file and the icon are `../plat/com.stratuo.lbe-mini-gpsdo-control
 
 A close while a terminal command runs stops it and closes the device only after it has ended; after 5 s a dialog offers *Wait* or *Quit now* (which ends the app without closing the device and says so on stderr). A close while the core's question is on screen is not seen by GTK (the window is under a modal dialog): answer the question, then close.
 
-For the tests only, `GPSDO_GTK_LAYOUT=FILE` makes the app write, twice a second, where its named controls are and what they show, and `GPSDO_GTK_TEST_HOLD=MS` keeps a terminal command's thread that long after it ends. `GPSDO_GTK_HISTORY_DUMP=FILE` saves the history as it came from a service, and at the end the app's as `FILE.end`. Tests: `../tests/scripts/phase7`, `../tests/scripts/phase8` and `../tests/scripts/phase8b`.
+For the tests only, `GPSDO_GTK_LAYOUT=FILE` makes the app write, twice a second, where its named controls are and what they show, and `GPSDO_GTK_TEST_HOLD=MS` keeps a terminal command's thread that long after it ends. `GPSDO_GTK_HISTORY_DUMP=FILE` saves the history as it came from a service, and at the end the app's as `FILE.end`.
 
 ## Options
 
@@ -139,13 +139,13 @@ An unknown option, an option without its value, an unknown value for `--range`, 
 
 ## How it works
 
-- The charts and plots (sky plot, position, X-Y plot, history, visibility, SNR, satellite bars, stability and the cards they sit on) draw only through `draw.h`, a small drawing interface (pens, brushes, lines, polygons, ellipses, rounded rectangles, text with measurement, clipping). `draw-gdi.c` is its GDI back end and is `#include`d by `lbe-mini-gpsdo-control.c`, so the build command does not change. Double buffering, the dashboard's per-tile scaling and the PDF printer stay in the window code. `../tests/scripts/phase6/painter-check.py` checks that the painters name no Win32 type or call.
+- The charts and plots (sky plot, position, X-Y plot, history, visibility, SNR, satellite bars, stability and the cards they sit on) draw only through `draw.h`, a small drawing interface (pens, brushes, lines, polygons, ellipses, rounded rectangles, text with measurement, clipping). `draw-gdi.c` is its GDI back end and is `#include`d by `lbe-mini-gpsdo-control.c`, so the build command does not change. Double buffering, the dashboard's per-tile scaling and the PDF printer stay in the window code.
 - Most of the chart code (history samples and views, the demo history, the History graph, network colours, trails, sky, position, X-Y, visibility and SNR graphs, cards and bars) is in `charts-history.c`, `charts-demo.c`, `charts-history-draw.c`, `charts-sky.c` and `charts-bars.c`, `#include`d by `lbe-mini-gpsdo-control.c` and by the GTK app below; The history samples and their tiers are in `../core/lbe-mini-gpsdo-control-history.c`, shared with `serve`. The Stability page's statistics, report and CSV export are in `charts-stab.c`; the window code stays in `lbe-mini-gpsdo-control.c`.
 - `lbe-mini-gpsdo-control.c` is linked with the core the CLI uses (`../core/lbe-mini-gpsdo-control-core.c`, with `../plat/plat-win.c`), and sends the core's output and its questions into the terminal pane through the core's output callbacks (`lbe_set_io()`). A CLI confirmation prompt becomes a Yes/No dialog box, without the console's "[y/N]". A typed line may be up to 500 characters and 511 bytes in UTF-8; a longer one is refused with a message, not cut short.
 - The newer pages are in files of their own, `#include`d by `lbe-mini-gpsdo-control.c` as well: `pages-alerts.c` (Alerts, Events, and the switches Read-only, Hide the position and Ready after on Settings), `pages-home.c` (the lines on Home), `pages-output.c` (other plans, My frequencies, the result line), `pages-tests.c` (antenna test, survey, self-test) and `pages-dialog.c` (the small window they share). The rules are the core's; files are read and written on threads of their own.
 - One worker thread owns the device. It polls input reports for the status panel and runs queued commands one at a time, so the device is never used by two threads at once.
 - The device is opened through the core's owner functions (`own_open()`), which also open the control channel, a named pipe for this Windows user only: while the app has the device, `lbe-mini-gpsdo-control-cli` commands in a console run through the app instead of saying the device is busy.
-- When a `serve`, another copy of the app or a `tui` already has the device, the worker subscribes to its data (the hidden command `app-feed`, as the GTK app does) and feeds the reports to the same parser; Home shows *Live data through the background service* (or *another copy of the app*, *the text screen (tui)*). Changes, alerts, hidden position, read-only, profiles and the takeover when that program ends are as described under *Beside a service* above; only the history differs (table there). If that program sends no data, the app says that it is using the device *in an earlier version that sends this app no data*, and asks again after 60 s. Tests: `../tests/scripts/nopi/app-win-feed.ps1`.
+- When a `serve`, another copy of the app or a `tui` already has the device, the worker subscribes to its data (the hidden command `app-feed`, as the GTK app does) and feeds the reports to the same parser; Home shows *Live data through the background service* (or *another copy of the app*, *the text screen (tui)*). Changes, alerts, hidden position, read-only, profiles and the takeover when that program ends are as described under *Beside a service* above; only the history differs (table there). If that program sends no data, the app says that it is using the device *in an earlier version that sends this app no data*, and asks again after 60 s.
 - A `status`, `log` or `watch` command typed in the terminal reads the GPS data stream itself, so the status panel, history and recording pause until it ends; the same goes for `sky`, `antenna`, `diag` and the server commands (`reads_stream()`). Beside another program that has the device nothing pauses. Alerts go on; `log` and `watch` print them themselves.
 - History samples and Record rows are taken once a second on the UI thread, from the same data as the status panel. Rows are written by the CLI's `log_row()`.
 - A `plan` or `set` command, typed or clicked, also updates the preview in the frequency panel.
@@ -172,7 +172,7 @@ The event log (`events.csv`, `events-1.csv`), saved antenna tests (`antenna.csv`
 
 ## Screenshots
 
-The app screenshots in `../docs/screenshots` (the `-gui-` pictures from 10 to 47) were made with `../docs/capture-window.ps1`, run against the simulator from a fresh state:
+The app screenshots in `../docs/screenshots` (the `-gui-` pictures from 10 to 47) were made with a capture script (`capture-window.ps1`, not in this repository), run against the simulator from a fresh state:
 
 ```
 # 10-18 also take --theme light; 20-gui-dark.png is 18 with --theme dark
@@ -204,6 +204,6 @@ Version 1.1.0: both apps were tested with the simulator only, the Windows app on
 
 Copyright (C) 2026 Martin Niec, Stratuo - [www.stratuo.com](https://www.stratuo.com)
 
-LBE-Mini GPSDO Control (the software, its source code and its documentation) is free, open-source software, licensed under the BSD 3-Clause License (BSD-3-Clause): see [license.txt](license.txt), kept beside the program (the same text is in license.md).
+LBE-Mini GPSDO Control (the software, its source code and its documentation) is free, open-source software, licensed under the BSD 3-Clause License (BSD-3-Clause): see [license.txt](license.txt), kept beside the program.
 
 The license covers this project's own work, not Leo Bodnar Electronics' software, files or names. This project is not made or endorsed by Leo Bodnar Electronics.
