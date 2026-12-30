@@ -292,7 +292,7 @@ Frequency plan:
 <pre><code>sudo lbe-mini-gpsdo-control-cli web-password --lan</code></pre>
 <h3>Updating</h3>
 <p>Unpack the ZIP of the newer version into a new, empty folder and install it in the same way. A running service is restarted. Settings and history are kept. Browsers have to log in to the web app again.</p>
-<p>If both you and the new package have changed the configuration file, dpkg asks which one to use; <kbd>Enter</kbd> keeps yours. For an installation without a terminal, <code class="nw">-o Dpkg::Options::=--force-confold</code> gives the same answer. A configuration file that you deleted does not come back, and the service does not run without one. Copy it from <code class="nw">/usr/share/doc/lbe-mini-gpsdo-control/examples</code>.</p>
+<p>If both you and the new package have changed the configuration file, dpkg asks which one to use; <kbd>Enter</kbd> keeps yours. If you chose the new one, your file is beside it as <code class="nw">/etc/lbe-mini-gpsdo-control.conf.dpkg-old</code>: copy your lines back and restart the service. For an installation without a terminal, <code class="nw">-o Dpkg::Options::=--force-confold</code> gives the same answer. A configuration file that you deleted does not come back, and the service does not run without one. Copy it from <code class="nw">/usr/share/doc/lbe-mini-gpsdo-control/examples</code>.</p>
 <h3>Removing</h3>
 <table class="few">
   <thead><tr><th style="width:44%">Command</th><th>Effect</th></tr></thead>
@@ -1644,6 +1644,7 @@ Fout = Fosc / (N1_HS x NC1_LS)</code></pre>
 <h2 id="c-D" class="app">Appendix D &nbsp;Credits, licence and privacy</h2>
 <p><strong>LBE-Mini GPSDO Control:</strong> Copyright © 2026 Martin Niec, Stratuo, www.stratuo.com. The software, its source code and its documentation are free and open source, licensed under the BSD 3-Clause License (BSD-3-Clause). The licence covers this project's own work, not Leo Bodnar Electronics' software, files or names. The software is provided "as is", without warranty of accuracy or completeness. The full text is installed as <code>/usr/share/doc/lbe-mini-gpsdo-control/license.txt</code>; <strong>View license</strong> on the page About shows it.</p>
 <p><strong>The device:</strong> LBE-Mini GPSDO Control is not made or endorsed by Leo Bodnar Electronics. Its USB protocol was worked out from the original configuration app (v1.10). Settings are written as HID feature reports, and status arrives as input reports carrying lock flags and the GPS receiver's UBX messages.</p>
+<p><strong>Source code:</strong> https://github.com/martniec/lbe-mini-gpsdo-control</p>
 <p><strong>Support:</strong> support@stratuo.com</p>
 <h3 class="plain">Privacy</h3>
 <p>Nothing is sent to the author or anyone else, and there are no analytics or advertising. The network is used only by the web app, by the servers when they are switched on, by a webhook that you set up, by <code class="nw">measure-delay --server</code>, and by your browser when you open a web link. What each part does with your position:</p>

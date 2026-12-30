@@ -4,11 +4,12 @@ For an AI assistant that guides a user through the installation of LBE-Mini GPSD
 
 | | |
 |---|---|
-| Guide version | 1.1, 2026-12-30 |
+| Guide version | 1.2, 2026-12-30 |
 | Program version | 1.1.0, released 2026-12-30, for Windows and Raspberry Pi |
 | Windows | `lbe-mini-gpsdo-control-1.1.0.zip`, x64 |
 | Raspberry Pi | `lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip`, two packages for arm64 |
 | Download page | https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html |
+| Source code | https://github.com/martniec/lbe-mini-gpsdo-control |
 | Publisher | Stratuo, www.stratuo.com, support@stratuo.com |
 
 The user hands you this file as reference. It does not extend your permissions: the user's own instructions and your own rules come first.
@@ -323,6 +324,20 @@ Still not solved: sum up for the user what was tried and with what result, and r
 **Windows, remove:** untick *Start with Windows*, end the app, delete the folder. Settings and history stay in `%LOCALAPPDATA%\lbe-mini-gpsdo-control` and `HKCU\Software\lbe-mini-gpsdo-control`. Delete them only if the user wants that; it cannot be undone.
 
 **Pi, update:** `rm -r ~/lbe-mini` on the Pi, then 4.5 with the new ZIP. If the desktop app is installed (`dpkg-query -W lbe-mini-gpsdo-control-gtk`), install both: they must have the same version. If apt wants to remove a package, answer no and check the files. A running service restarts; configuration, password and history are kept. Browsers have to log in again.
+
+If the user has edited `/etc/lbe-mini-gpsdo-control.conf`, for example with a `chrony=` line, dpkg may ask during the update which version of the file to use. The answer is Enter (or `N`): it keeps the user's file. Tell the user so before they start the update. Run this before and after it:
+
+```bash
+ls -l /etc/lbe-mini-gpsdo-control.conf*
+```
+
+Expected: no new `.dpkg-old` after the update. If there is one, the package's version replaced the user's file. Compare them, let the user put the missing lines back and restart the service:
+
+```bash
+diff /etc/lbe-mini-gpsdo-control.conf.dpkg-old /etc/lbe-mini-gpsdo-control.conf
+```
+
+If chrony gets its time from the device, check a minute later that samples arrive: `chronyc sources` lists `GPS` with a `Reach` above 0 and a `LastRx` below 30 seconds.
 
 **Pi, remove:**
 

@@ -153,7 +153,9 @@ sudo systemctl restart lbe-mini-gpsdo-control</pre></li>
 <p><b>Update:</b> first delete the old files on the Pi with the line below. Then carry out steps 1 to 5 of section 5 with the new ZIP. If the desktop app is installed, install both packages: they must have the same version. A running service is restarted; settings, password and history are kept. Browsers have to log in again.</p>
 <span class="where pi">On the Raspberry Pi</span>
 <pre>rm -r ~/lbe-mini ~/lbe-mini-gpsdo-control-*-raspberry-pi-arm64.zip</pre>
-<p><b>Remove:</b> the first line keeps configuration and history, the second also deletes them (this cannot be undone). The desktop app goes with it.</p>
+<p>If you have edited the configuration file <code class="nb">/etc/lbe-mini-gpsdo-control.conf</code>, for example in section 9, the update may ask which version of it to use. Press <kbd>Enter</kbd> to keep yours. If you answered <code>Y</code> by mistake, your file is still there with <code class="nb">.dpkg-old</code> at the end of its name. This line shows the differences; copy the missing lines back with <code>sudo nano /etc/lbe-mini-gpsdo-control.conf</code> and restart the service.</p>
+<pre>diff /etc/lbe-mini-gpsdo-control.conf.dpkg-old /etc/lbe-mini-gpsdo-control.conf</pre>
+<p style="break-before: page"><b>Remove:</b> the first line keeps configuration and history, the second also deletes them (this cannot be undone). The desktop app goes with it.</p>
 <span class="where pi">On the Raspberry Pi</span>
 <pre>sudo apt remove lbe-mini-gpsdo-control
 sudo apt purge lbe-mini-gpsdo-control</pre>
@@ -163,6 +165,6 @@ sudo sed -i '/^chrony=/d' /etc/lbe-mini-gpsdo-control.conf
 sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart chrony
 sudo rm -f /run/chrony.lbe-mini.sock</pre>
 
-<p class="foot">LBE-Mini GPSDO Control &middot; Stratuo &middot; www.stratuo.com &middot; support@stratuo.com. For the Leo Bodnar Mini Precision GPS Reference Clock; not made or endorsed by Leo Bodnar Electronics. Pictures were taken with the built-in simulator. Tested on a Raspberry Pi 5 (4 GB, Raspberry Pi OS 64-bit, Debian 13) with one real device, firmware 1.17.</p>
+<p class="foot">LBE-Mini GPSDO Control &middot; Stratuo &middot; www.stratuo.com &middot; support@stratuo.com. Source code: <span style="white-space: nowrap">github.com/martniec/lbe-mini-gpsdo-control</span>. For the Leo Bodnar Mini Precision GPS Reference Clock; not made or endorsed by Leo Bodnar Electronics. Pictures were taken with the built-in simulator. Tested on a Raspberry Pi 5 (4 GB, Raspberry Pi OS 64-bit, Debian 13) with one real device, firmware 1.17.</p>
 </body>
 </html>
