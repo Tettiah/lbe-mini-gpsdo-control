@@ -106,7 +106,7 @@ An entry is for the command line and both desktop apps unless it says otherwise.
 ### Known limitations
 
 Not tried:
-- The Windows programs of this version with a real device. The last changes made from Windows on a real device were with 0.0.30, the last readings with 0.7.0. Windows 10 was not tried.
+- On Windows with a real device: `serve` and the web app, factory defaults and automatic profiles of this version. The rest was tried on Windows 11 on 2026-12-30, after the release: reading, the servers and all pages work; drive 16 and 24 mA, LED, output off and on, 12.8 MHz, 10 kHz, 10 MHz and a profile were written and read back. Windows 10 was not tried.
 - On the real device at the Raspberry Pi these were changed, all from the web app: drive (8, 16 and 24 mA), LED, output off and on, 10 to 5 MHz and back with a profile, read-only. Not tried there: 32 mA, factory defaults, other plans, the automatic *Output off*, unplugging it under the service, hours without reception, the time a device needs to lock after a change, and the output frequency with a counter.
 - Whether a device returns N31, NC2_LS and BWSEL exactly as written for every plan. If not, `set` and `load` report a difference and end with exit code 1 although the plan is in. Whether its receiver announces leap seconds (NAV-TIMELS) is not known either.
 - Several real devices at once; that was only simulated. A Raspberry Pi other than the 5.

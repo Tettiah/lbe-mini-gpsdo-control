@@ -28,7 +28,7 @@ Control and monitoring software for the **Leo Bodnar Mini Precision GPS Referenc
 
 **Version 1.1.0, released 2026-12-30**, for Windows 11 (64-bit) and Raspberry Pi OS (64-bit). The web interface has a number of its own, 0.4.0. All changes are in [changelog.md](changelog.md).
 
-The service and the web app run on a Raspberry Pi 5 with a real device. Not tried with a real device: the Windows app of version 1.1.0, the change between several devices, and the desktop app on a screen of the Raspberry Pi. The web app was tried in Chrome and Edge.
+The service and the web app run on a Raspberry Pi 5 with a real device. The Windows programs were tried on Windows 11 with the same device. Not tried with a real device: the change between several devices, and the desktop app on a screen of the Raspberry Pi. The web app was tried in Chrome and Edge.
 
 ## Install
 
