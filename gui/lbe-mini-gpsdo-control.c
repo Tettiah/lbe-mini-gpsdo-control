@@ -4543,7 +4543,7 @@ static void on_command(int id, int code)
         relayout();
         break;
     case ID_OPENHELP: open_help(); break;
-    case ID_WEBSITE: about_open(LINK_SITE); break;
+    case ID_WEBSITE: ShellExecuteA(g_hwnd, "open", MINIGPS_DOCS_URL, NULL, NULL, SW_SHOWNORMAL); break;
     case ID_LICENSE: about_open(LINK_LICENSE); break;
     case ID_CMDLIST:
         show_page(PG_TERM);

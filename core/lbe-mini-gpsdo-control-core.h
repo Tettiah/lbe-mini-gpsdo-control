@@ -31,6 +31,8 @@
      gui/gtk/  every .c and .h, with gui/draw-cairo.c */
 #define MINIGPS_VERSION "1.0.3"
 #define MINIGPS_RELEASED "2026-12-18"
+/* the button "Visit website" of the apps; the web app has the same address in web/output.js */
+#define MINIGPS_DOCS_URL "https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html"
 #ifndef MINIGPS_BUILD                                     /* a package gives its own version, such as 1.0.3+dev20261230.0120 */
 #define MINIGPS_BUILD MINIGPS_VERSION
 #endif

@@ -63,7 +63,7 @@ static void open_uri(const char *uri)
     g_object_unref(l);
 }
 
-static void on_site(GtkButton *b, gpointer u) { (void)b; (void)u; open_uri("https://www.stratuo.com"); }
+static void on_site(GtkButton *b, gpointer u) { (void)b; (void)u; open_uri(MINIGPS_DOCS_URL); }
 
 static void on_license(GtkButton *b, gpointer u)
 {
