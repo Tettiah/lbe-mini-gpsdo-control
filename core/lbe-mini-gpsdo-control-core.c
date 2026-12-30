@@ -64,6 +64,7 @@ int g_sim;
 static void sim_feature_set(const BYTE *buf);
 static void sim_feature_get(BYTE *buf);
 static void sim_input_report(BYTE *buf, int len);
+static void sim_choose(int unit);
 
 /* A thread of "serve" that runs one command for a client or for the service itself; NULL everywhere else.
    See lbe-mini-gpsdo-control-service.c, which holds these functions. */
@@ -241,15 +242,23 @@ static void listen_error(int port, const char *server)
 int enum_devices(devinfo_t *out, int max)
 {
     if (g_sim) {
-        const char *gone = getenv("GPSDO_SIM_UNPLUGGED");      /* for tests: no device while this file exists */
+        const char *gone = getenv("GPSDO_SIM_UNPLUGGED");      /* for tests: no device while this file exists, or not the ones it names */
+        char away[100] = "";
         FILE *f = gone && *gone ? fopen(gone, "r") : NULL;
-        if (f) { fclose(f); return 0; }
-        memset(out, 0, sizeof *out);
-        strcpy(out->path, "simulated");
-        strcpy(out->serial, "SIM0001");
-        strcpy(out->product, "mini GPS reference (simulated)");
-        out->version = 0x0117;
-        return max > 0;
+        if (f) { away[fread(away, 1, sizeof away - 1, f)] = 0; fclose(f); if (!strstr(away, "SIM")) return 0; }
+        const char *many = getenv("GPSDO_SIM_DEVICES");        /* 1 to 4: SIM0001, SIM0002, ... */
+        int all = many ? atoi(many) : 1, n = 0;
+        for (int i = 1; i <= (all < 1 ? 1 : all > 4 ? 4 : all) && n < max; i++) {
+            char serial[16];
+            snprintf(serial, sizeof serial, "SIM%04d", i);
+            if (strstr(away, serial)) continue;
+            memset(&out[n], 0, sizeof *out);
+            strcpy(out[n].path, "simulated");
+            strcpy(out[n].serial, serial);
+            strcpy(out[n].product, "mini GPS reference (simulated)");
+            out[n++].version = 0x0117;
+        }
+        return n;
     }
     return plat_hid_enum(LB_VID, LB_PID, out, max);
 }
@@ -274,6 +283,7 @@ int dev_open(dev_t_ *d, const char *want_serial)
     memset(d, 0, sizeof *d);
     d->info = list[pick];
     if (g_sim) {
+        sim_choose(atoi(d->info.serial + 3));
         d->in_len = d->feat_len = 64;
         d->inbuf = calloc(1, 64);
         return 0;
@@ -717,13 +727,24 @@ static struct {
     int      new_plan;               /* the PLL has to lock again since plan_at */
     DWORD    plan_at;
 } sim = { .plan = { 97600, 1, 10, 6250, 5, 122, 122, 9, 0 } };   /* factory 10 MHz plan */
+static int sim_unit = 1;                 /* which of the simulated devices, see enum_devices() */
+
+/* Another one of them: it has been switched on just now, and has settings of its own. */
+static void sim_choose(int unit)
+{
+    if (unit == sim_unit) return;
+    memset(&sim, 0, sizeof sim);
+    sim.plan = (plan_t){ 97600, 1, 10, 6250, 5, 122, 122, 9, 0 };
+    sim_unit = unit;
+}
 
 /* Settings persist between runs, like the real device's flash, in %TEMP%\lbe-mini-gpsdo-control-sim.dat
    (Linux: the folder plat_temp_dir() finds) */
 static void sim_state_path(char *p, DWORD n)
 {
     DWORD k = (DWORD)plat_temp_dir(p, n);
-    snprintf(p + k, n - k, "lbe-mini-gpsdo-control-sim.dat");
+    if (sim_unit > 1) snprintf(p + k, n - k, "lbe-mini-gpsdo-control-sim%d.dat", sim_unit);
+    else snprintf(p + k, n - k, "lbe-mini-gpsdo-control-sim.dat");
 }
 
 /* The folder for what the program keeps for itself (saved antenna tests, surveys, events, reports), without a
@@ -994,7 +1015,7 @@ static void sim_epoch(double t)
             static const BYTE el[12]  = { 62, 55, 41, 12, 33, 78, 25, 9, 48, 21, 36, 67 };
             static const short az[12] = { 35, 292, 140, 205, 256, 168, 18, 112, 76, 322, 228, 338 };
             s[0] = sys[i]; s[1] = ids[i];
-            s[2] = t >= 2 ? cno[i] : cno[i] / 2;
+            s[2] = (BYTE)((t >= 2 ? cno[i] : cno[i] / 2) - 5 * (sim_unit - 1) * (t >= 2));       /* the others have a weaker signal */
             int e = el[i], a = az[i], db = s[2];
             if (sim_orbit() > 0) {
                 sim_move(i, t * sim_orbit(), &e, &a);
@@ -1547,7 +1568,7 @@ static int cmd_log(dev_t_ *d, int seconds, int interval, const char *path, int w
     ubx_enable(d, 0x22, 0);
     ubx_enable(d, 0x35, 0);
     ubx_enable(d, 0x30, 0);
-    webhook_wait(15000);                             /* let a last alert's post get out */
+    webhook_wait(g_ses ? 9000 : 15000);                             /* let a last alert's post get out */
     return rc;
 }
 
@@ -3946,7 +3967,7 @@ int cli_main(int argc, char **argv)
     if (!strcmp(cmd, "presets")) return cmd_presets();
     if (!strcmp(cmd, "diag")) return cmd_diag(serial);
     if (!strcmp(cmd, "report") && !ev.period && !ev.previous && !so.history && !so.system) return cmd_report(pos[0]);
-    if (!strcmp(cmd, "report")) return cmd_period_report(&ev, pos[0], so.history, so.system);
+    if (!strcmp(cmd, "report")) return cmd_period_report(&ev, pos[0], so.history, so.system, serial);
     if (!strcmp(cmd, "events")) return cmd_events(&ev, outfile, yes, so.system || (ses_web() && svc_system));
 
     /* check what can be checked before the device is opened */

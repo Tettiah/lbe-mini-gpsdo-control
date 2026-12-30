@@ -20,7 +20,7 @@
   --G: #4ade80; --R: #38bdf8; --E: #c084fc; --B: #f472b6; --S: #fbbf24; --J: #2dd4bf; --c1: #60a5fa; --c2: #f59e0b; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: .9375rem/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
 h1 { font-size: 1.35rem; margin: 0 0 12px; }
 h2 { font-size: 1rem; margin: 0 0 8px; }
 p { margin: 0 0 10px; }
@@ -88,7 +88,7 @@ th button:hover, th[aria-sort] button { color: var(--accent); }
 .key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 6px; font-size: .85rem; color: var(--dim); }
 .key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .alert { color: var(--bad); font-weight: 600; }
-pre { margin: 10px 0 0; font: 13px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre { margin: 10px 0 0; font: .8125rem/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 label.sw { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
 input[type=checkbox] { width: 22px; height: 22px; min-height: 0; accent-color: var(--accent); }
 dialog { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 14px; max-width: 430px; padding: 20px; }
@@ -112,6 +112,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .5); }
 /* @include output.css */
 /* @include charts.css */
 /* @include servers.css */
+/* @include bar.css */
 </style>
 </head>
 <body>
@@ -126,12 +127,11 @@ dialog::backdrop { background: rgba(0, 0, 0, .5); }
 </div>
 </form>
 <div id="app" hidden>
-<nav aria-label="Pages"><div class="top"><button id="size" type="button"></button><b>LBE-Mini<br>GPSDO Control</b></div></nav>
+<nav id="nav_" aria-label="Pages"><div class="top"><button id="size" type="button"></button><b>LBE-Mini<br>GPSDO Control</b></div></nav>
 <main>
+<!-- @include bar.html -->
 <p class="alert" id="outsay" role="alert"></p>
 <p id="lost" role="alert" hidden></p>
-<h1 id="title"></h1>
-
 <section data-page="home" data-name="Home">
 <div class="lights">
 <div class="card light" id="gps"><i aria-hidden="true"></i><div>GPS signal<b>Unknown</b><span class="dim"></span></div></div>
@@ -156,8 +156,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .5); }
 <!-- @include servers.html -->
 <!-- @include output.html -->
 <section data-page="settings" data-name="Settings" hidden>
-<div class="card"><div class="row"><label for="theme">Appearance</label><select id="theme"><option value="system">System<option value="light">Light<option value="dark">Dark<option value="blue">Dark blue<option value="black">Black</select></div>
-<div class="row"><label for="zone">Times in</label><select id="zone"><option value="">local time<option value="utc">UTC</select></div><p class="dim">Both are kept in this browser.</p></div>
+<div class="card"><div class="row"><label for="theme">Color</label><select id="theme"><option value="system">System<option value="light">Light<option value="dark">Dark<option value="blue">Dark blue<option value="black">Black</select></div>
+<div class="row"><label for="zone">Times in</label><select id="zone"><option value="">local time<option value="utc">UTC</select></div><p class="dim">Both are kept in this browser. The Appearance button at the top of every page has the text size, the width and the colors for color blindness too.</p></div>
 </section>
 </main>
 </div>
@@ -203,7 +203,7 @@ function when(utc, how) {
 async function api(what, body) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), body ? 30000 : 10000);
   try {
-    const r = await fetch('api/v1/' + what, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal }
+    const r = await fetch('api/v1/' + what, body ? { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, devNow() && what !== 'login' ? { 'X-LBE-Device': devNow() } : {}), body: JSON.stringify(body), signal: c.signal }
       : { cache: 'no-store', signal: c.signal });
     const j = await r.json();
     if (r.status === 401 && what !== 'login') { leave(); throw new Error('Log in again.'); }
@@ -213,13 +213,16 @@ async function api(what, body) {
 
 /* ---- Charts ---- */
 const charts = {};
+let textScale = 1, onPaper = false;                   /* the text size of the appearance; not for a chart that is printed */
+const font = (n, more) => (more ? more + ' ' : '') + trim(n * (onPaper ? 1 : textScale), 2) + 'px system-ui, "Segoe UI", sans-serif';
 function canvas(id) {
   const c = $(id), w = c.clientWidth, most = +(c.dataset.h || (c.dataset.h = c.getAttribute('height'))), h = c.id === 'scatter' || c.id === 'skyplot' || c.id === 'homesky' ? Math.min(most, w) : most, r = +c.dataset.dots || window.devicePixelRatio || 1;
   c.style.height = h + 'px';
   c.width = Math.round(w * r); c.height = Math.round(h * r);
   const x = c.getContext('2d');
   x.scale(r, r);
-  x.font = '12px system-ui, "Segoe UI", sans-serif';
+  onPaper = !!c.dataset.dots;
+  x.font = font(12);
   return { c, x, w, h };
 }
 function steps(lo, hi, n) {
@@ -377,13 +380,14 @@ function sure(title, text, yes) {
   d.showModal();
   return new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true }));
 }
+// @include bar.js
 // @include charts.js
 // @include output.js
 // @include servers.js
 /* ---- In and out, and the clock of it all ---- */
 /* An open window (a question, an enlarged chart) would keep the keyboard and the mouse from the login. */
 let wait = false;                                     /* no answer yet to the first question: asked again */
-function leave() { inside = false; if (wait) put($('loginsay'), ''); wait = false; document.body.classList.remove('stale'); clearTimeout(timer); live = null; hist = {}; document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('app').hidden = true; $('login').hidden = false; $('pw').focus(); }
+function leave() { inside = false; if (wait) put($('loginsay'), ''); wait = false; document.body.classList.remove('stale'); clearTimeout(timer); live = null; hist = {}; document.querySelectorAll('dialog[open]').forEach(d => d.close()); lookOpen(false); devOver = null; $('app').hidden = true; $('login').hidden = false; $('pw').focus(); }
 function next(ms) { clearTimeout(timer); timer = setTimeout(ask, ms); }
 async function ask() {
   if (busy) return;
@@ -391,16 +395,20 @@ async function ask() {
   try {
     const j = await api('live');
     if (!j.status) throw new Error();
-    live = j; seen = Date.now(); seAlerts();
+    const before = devNow();
+    live = j; seen = Date.now();
+    if (devSeen(before)) { busy = false; return; }
+    seAlerts();
     if (!inside) { inside = true; $('login').hidden = true; $('app').hidden = false; presets(); go(location.hash.slice(1)); } else draw[page]();
     wait = false; $('lost').hidden = true; document.body.classList.remove('stale');
   } catch (e) {
-    if (inside) { put($('lost'), 'No connection to the service. It also stops while the device is unplugged. ' + (seen ? 'What you see is from ' + when(seen / 1000) + '. ' : '') + 'Trying again.'); $('lost').hidden = false; document.body.classList.add('stale'); }
+    if (inside && devOver && Date.now() - devOver.at < 40000) $('over').hidden = false;
+    else if (inside) { put($('lost'), 'No connection to the service. It also stops while the device is unplugged. ' + (seen ? 'What you see is from ' + when(seen / 1000) + '. ' : '') + 'Trying again.'); $('lost').hidden = false; document.body.classList.add('stale'); put($('devinfo'), 'no connection'); $('devinfo').className = 'bad'; }
     else if ($('login').hidden) { $('login').hidden = false; put($('loginsay'), 'The service does not answer. Trying again.'); wait = true; }
   }
   busy = false;
   if (wait) next(4000);
-  if (inside) next(document.hidden ? 15000 : page === 'home' || page === 'sats' ? 1000 : 2000);
+  if (inside) next(devOver ? 700 : document.hidden ? 15000 : page === 'home' || page === 'sats' ? 1000 : 2000);
 }
 $('login').addEventListener('submit', async e => {
   e.preventDefault();
@@ -418,10 +426,13 @@ const theme = () => {
   $('theme').value = all.includes(t) ? t : 'black';          /* nothing chosen in this browser yet */
   $('zone').value = keep.get('zone');
   put($('theme').options[0], 'System (now ' + system + ')');
+  put($('looksys'), 'System (now ' + system + ')');
+  document.querySelector('input[name=look-theme][value=' + $('theme').value + ']').checked = true;
   document.documentElement.dataset.theme = $('theme').value === 'system' ? system : $('theme').value;
+  lookSet();
   if (live) draw[page]();
 };
-addEventListener('storage', () => { size(keep.get('menu') === 'small'); theme(); });      /* changed in another tab */
+addEventListener('storage', () => { size(keep.get('menu') === 'small'); if (!fullOn) { navOff = keep.get('nav') === 'off'; navShow(); } theme(); });      /* changed in another tab */
 $('theme').onchange = e => { keep.set('theme', e.target.value); theme(); };
 $('zone').onchange = e => { keep.set('zone', e.target.value); theme(); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);

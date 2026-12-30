@@ -1,0 +1,9 @@
+<header id="bar"><button id="navkey" type="button" aria-controls="nav_"></button><h1 id="title"></h1>
+<div id="dev"><label for="devsel">Device</label><select id="devsel"></select><a href="#about" id="devinfo" role="status"></a><button type="button" id="devkeep" hidden>Keep using this one</button></div>
+<button id="full" type="button"></button><button id="look" type="button" title="Appearance" aria-label="Appearance" aria-haspopup="true" aria-expanded="false" aria-controls="looks"></button></header>
+<div id="looks" role="dialog" aria-label="Appearance" hidden><div><strong>Appearance</strong><button type="button" id="lookhide">Hide</button></div>
+<fieldset><legend>Text</legend><label><input type="radio" name="look-text" value="small">Small</label><label><input type="radio" name="look-text" value="">Standard</label><label><input type="radio" name="look-text" value="large">Large</label></fieldset>
+<fieldset><legend>Width</legend><label><input type="radio" name="look-width" value="">Standard</label><label><input type="radio" name="look-width" value="wide">Wide</label></fieldset>
+<fieldset><legend>Color</legend><label><input type="radio" name="look-theme" value="system"><span id="looksys">System</span></label><label><input type="radio" name="look-theme" value="light">Light</label><label><input type="radio" name="look-theme" value="dark">Dark</label><label><input type="radio" name="look-theme" value="blue">Dark blue</label><label><input type="radio" name="look-theme" value="black">Black</label></fieldset>
+<fieldset><legend>Color blindness</legend><label><input type="radio" name="look-cvd" value="">Standard</label><label><input type="radio" name="look-cvd" value="red-green">Red-green (protan, deutan)</label><label><input type="radio" name="look-cvd" value="blue-yellow">Blue-yellow (tritan)</label><label><input type="radio" name="look-cvd" value="contrast">High contrast</label></fieldset></div>
+<p id="over" role="status" hidden></p>

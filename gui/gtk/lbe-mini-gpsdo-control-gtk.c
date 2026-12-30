@@ -1435,6 +1435,7 @@ static void take_sample(void)
     const gpsstate_t *g = &g_ui.g;
     monitor_check(&g_mon, g_ui.flags, g, &g_al_cfg, alert_show);
     if (g_paused) return;
+    if (!*g_hist_of) snprintf(g_hist_of, sizeof g_hist_of, "%s", g_ui.info.serial);
     sample_t s;
     hist_sample(&s, 0, now, g, g_ui.flags, &g_su, g_ho_s);
     /* a second that is in it already, as the last one of a service's history, is left out */

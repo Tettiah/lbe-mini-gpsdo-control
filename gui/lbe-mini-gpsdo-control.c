@@ -1146,9 +1146,12 @@ static void hist_clear_all(void)
 /* The history of a service has come, as the bytes of history.bin: into the graphs, with this copy's newer samples behind
    it. Only where nothing is saved from the graphs, now or later: a second copy, or the simulator without a folder. */
 static int g_hist_theirs;
+static char g_hist_of[192];               /* whose samples the graphs have */
 static void hist_take(BYTE *b, size_t n)
 {
     if (!g_hist_dir[0] || !g_hist_owner) {
+        if (*g_hist_of && strcmp(g_hist_of, g_ui.info.serial)) hist_reset();      /* the service has another device now: this app's samples are not of that one */
+        snprintf(g_hist_of, sizeof g_hist_of, "%s", g_ui.info.serial);
         int kept = hist_replace(b, n);
         if (kept >= 0 && !g_hist_theirs) term_post(TK_ERR, kept ? "The history from the service could not be read in full: the graphs show a part of it.\n"
                                                    : "The history from the service could not be read: the graphs show only the last hour at most.\n");
@@ -1330,6 +1333,7 @@ static void take_sample(void)
     DWORD now = GetTickCount();
     if (!g_ui.connected || !g_ui.reports || g_paused || now - last < 950) return;
     last = now;
+    if (!*g_hist_of) snprintf(g_hist_of, sizeof g_hist_of, "%s", g_ui.info.serial);
 
     const gpsstate_t *g = &g_ui.g;
     g_alert_told = g_job_tells;                                /* log or watch, through the owner of the device: see job_watch() */

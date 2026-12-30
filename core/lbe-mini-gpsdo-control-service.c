@@ -76,8 +76,8 @@
 static struct {                          /* the service's history; the rings are guarded by lock */
     plat_rwlock_t lock;
     long on, gen;                        /* gen: 0 = not there yet, counts up each time it was read from the file */
-    char dir[1100];                      /* for the web app: where it was last kept */
-    long writer, clear, cleared;         /* writer: 1 the part runs, 2 it saves in dir; clear: 1 delete the history, 2 the sky's map;
+    char base[1100];                     /* the folder that was named last; a device's own may be one in it: history_of() */
+    long writer, clear, cleared;         /* writer: 1 the part runs, 2 it saves; clear: 1 delete the history, 2 the sky's map;
                                             cleared: the first was done: 1 with its file, 2 no file is ours, -1 not the file */
     long shift;                          /* seconds from this computer's clock to the time of the samples, see hist_dated() */
 } svc_hist = { .lock = PLAT_RWLOCK_INIT };
@@ -148,6 +148,25 @@ static struct {
     } w;
     struct { lockoff_t s; int due, told; DWORD next; } off;    /* own_lockoff() */
 } svc = { .queue = PLAT_RWLOCK_INIT, .print = PLAT_RWLOCK_INIT };
+
+/* Which device "serve" has, when several are connected. want and why are guarded by lock; the rest is only changed while no
+   part runs. The choice of the web app is kept in web-device.conf, see -webset.c. */
+static struct {
+    plat_rwlock_t lock;
+    char want[192];                      /* the web app asks for this one: the owner thread changes over */
+    char why[300];                       /* why the last change did not work, or empty */
+    char chosen[192];                    /* the web app's choice, empty = none was made */
+    int  fixed;                          /* serial= or -s names it: no choice in the web app */
+    int  several;                        /* more than one is known here: an automatic profile has to name its device */
+    int  quiet;                          /* changed over in the web app: that applies no profile for "device connected" */
+    int  unkept;                         /* the choice could not be saved */
+    char first[192];                     /* the one before the first choice: files that were there before are about it */
+    int  noted;                          /* first is in the file, or nothing may be written there at the start */
+    ULONGLONG look;                      /* when to look for the chosen one again, and the pause before that */
+    DWORD pause;
+    int  other;                          /* the chosen one is not connected, this one stands in for it */
+    long over;                           /* 1 = the parts end because of a change of device */
+} svc_dev = { .lock = PLAT_RWLOCK_INIT };
 
 #define FLAG_GET(p)    __atomic_load_n((p), __ATOMIC_ACQUIRE)
 #define FLAG_SET(p, v) __atomic_store_n((p), (v), __ATOMIC_RELEASE)
@@ -515,8 +534,12 @@ static void websky_forget(const char *dir);
 
 /* The service's part "history": a sample a second, saved every 5 minutes and at the end. It never ends by
    itself: a folder that cannot be used is reported and tried again. */
-static int cmd_history(dev_t_ *d, const char *dir)
+static int history_of(char *dir, size_t n, const char *serial, int claim);
+
+/* base: the folder that was named; dir is the one in it for this device. */
+static int cmd_history(dev_t_ *d, const char *base)
 {
+    char dir[1100];
     static ubx_t u;
     static gpsstate_t g;
     static hdate_t when;
@@ -536,13 +559,18 @@ static int cmd_history(dev_t_ *d, const char *dir)
     ubx_enable(d, 0x22, 1);
     ubx_enable(d, 0x35, 2);
     ubx_enable(d, 0x30, 2);
+    snprintf(dir, sizeof dir, "%s", base);
+    int ours = history_of(dir, sizeof dir, d->info.serial, 1);         /* the folder may come later: decided anew then */
     io_printf("The history is kept in %s.\n", dir);
-    snprintf(svc_hist.dir, sizeof svc_hist.dir, "%s", dir);
     FLAG_SET(&svc_hist.clear, 0);
     FLAG_SET(&svc_hist.writer, 1);
     while (running(0)) {
         if (!lock && plat_tick_ms() - tried >= wait) {
-            int r = plat_make_dirs(dir) ? -1 : plat_dir_lock(dir, &lock);
+            if (!ours) {
+                snprintf(dir, sizeof dir, "%s", base);
+                ours = !plat_make_dirs(base) && history_of(dir, sizeof dir, d->info.serial, 1);
+            }
+            int r = !ours || plat_make_dirs(dir) ? -1 : plat_dir_lock(dir, &lock);
             tried = plat_tick_ms();
             wait = r < 0 ? 30000 : 1000;
             if (r == 1) {
@@ -1303,9 +1331,24 @@ static int serve_more(const char *a, const char *v, serve_t *o, char *why, size_
     return 1;
 }
 
+/* The CSV log: a device other than the first has its serial number in the name, gpsdo-SERIAL.csv. */
+static void device_tag(char *t, size_t n);
+static char *log_name(char *t, size_t n, const char *name)
+{
+    char tag[100];
+    device_tag(tag, sizeof tag);
+    const char *end = name + strlen(name), *dot = strrchr(name, '.');
+    if (!strncmp(name, "/dev/", 5) && strncmp(name, "/dev/shm/", 9)) *tag = 0;       /* no file; /dev/shm is a disk in memory */
+    if (!dot || strpbrk(dot, "/\\")) dot = end;
+    if (*tag) snprintf(t, n, "%.*s-%s%s", (int)(dot - name), name, tag, dot);
+    else snprintf(t, n, "%s", name);
+    return t;
+}
+
 /* Starts one of the service's own parts: an ordinary command with these arguments. */
 static int serve_part(const serve_t *o, const char *name, int port)
 {
+    char file[1200];
     char num[2][16];
     int k = 0;
     char *v[CH_ARGS] = { (char *)"lbe-mini-gpsdo-control-cli", (char *)name };
@@ -1315,7 +1358,7 @@ static int serve_part(const serve_t *o, const char *name, int port)
     else if (!strcmp(name, "history")) v[n++] = (char *)o->history;
     else if (!strcmp(name, "web")) { v[n++] = num[k++]; v[n++] = (char *)(o->web_named ? "1" : "0"); }
     else if (!strcmp(name, "alerts") || !strcmp(name, "reports") || !strcmp(name, "auto")) ;   /* they read svc_al and wauto */
-    else if (!strcmp(name, "log")) { v[n++] = (char *)"-i"; v[n++] = num[k++]; v[n++] = (char *)"-o"; v[n++] = (char *)o->log; }
+    else if (!strcmp(name, "log")) { v[n++] = (char *)"-i"; v[n++] = num[k++]; v[n++] = (char *)"-o"; v[n++] = log_name(file, sizeof file, o->log); }
     else {
         v[n++] = (char *)"-p"; v[n++] = num[k++];
         if (serve_lan(o, name)) v[n++] = (char *)"--lan";
@@ -1335,6 +1378,102 @@ static int serve_part(const serve_t *o, const char *name, int port)
 /* 1 = on or yes, 0 = off or no, -1 = neither. */
 static int yes_or_no(const char *v) { return !strcasecmp(v, "yes") ? 1 : !strcasecmp(v, "no") ? 0 : onoff(v); }
 
+/* A serial number as a part of a file name. */
+static void serial_name(char *t, size_t n, const char *serial)
+{
+    size_t k = 0;
+    for (const char *p = serial; *p && k + 1 < n; p++) t[k++] = isalnum((unsigned char)*p) || *p == '-' || *p == '_' ? *p : '_';
+    t[k] = 0;
+}
+
+/* Every device has a history of its own. The one that a folder was first used for keeps it, history-device.txt names that one;
+   others have a folder device-SERIAL in it, and dir becomes that. claim: this is the time to write the note. A history from
+   before there were notes is given to nobody while there are several devices: it could be any one's. "?" in the note keeps it
+   that way, whatever is connected later. 0 = not known whose the folder is, so it must not be used. */
+static int history_of(char *dir, size_t n, const char *serial, int claim)
+{
+    char path[1300], own[1200], owner[192], safe[100], line[200];
+    serial_name(safe, sizeof safe, serial);
+    if (!*safe) return 1;
+    if (strlen(dir) + strlen(safe) + 9 >= n || strlen(dir) + strlen(safe) + 9 >= sizeof own) return 0;
+    snprintf(own, sizeof own, "%s/device-%s", dir, safe);
+    if (history_owner(owner, sizeof owner, dir)) {
+        if (!*owner) return 0;
+        if (!strcasecmp(owner, serial)) return 1;
+        memcpy(dir, own, strlen(own) + 1);             /* its length was asked above */
+        return 1;
+    }
+    hist_path(path, sizeof path, dir, "history.bin");
+    int old = plat_file_there(path), nobody = old && svc_dev.several && !svc_dev.fixed;
+    hist_path(path, sizeof path, own, "history.bin");
+    if (plat_file_there(path)) nobody = 1;             /* it has one of its own already */
+    if (claim && (old || !nobody)) {
+        snprintf(line, sizeof line, "%s\n", nobody ? "?" : serial);
+        if (plat_make_dirs(dir) || hist_write_as(dir, "history-device.txt", (const BYTE *)line, strlen(line))) return 0;
+        if (nobody) io_printf("The history in %s is from before there were several devices. It is left as it is; write the serial number\n"
+                              "of its device into history-device.txt there to go on with it.\n", dir);
+    }
+    if (nobody) memcpy(dir, own, strlen(own) + 1);
+    return 1;
+}
+
+static void webdevice_read(void);                      /* svc_dev.chosen and .first from and to its file */
+static int  webdevice_write(void);
+
+/* "report" on the command line: the history of the device that is meant, in place of the folder's own. named: the folder was
+   given, perhaps a copy from another computer. 0 = it is not known whose the history is. */
+static int report_folder(char *dir, size_t n, const char *serial, int system, int named)
+{
+    char have[192] = "", root[1100], path[1200];
+    devinfo_t list[16];
+    int all = enum_devices(list, 16);
+    if (serial) snprintf(have, sizeof have, "%s", serial);
+    else if (channel_serial(have, sizeof have) != 1) {
+        svc_system = system;
+        webdevice_read();
+        snprintf(have, sizeof have, "%s", svc_dev.chosen);
+        if (!*have && all == 1) snprintf(have, sizeof have, "%s", list[0].serial);
+    }
+    for (int i = 0; i < all; i++) if (!strcasecmp(list[i].serial, have)) snprintf(have, sizeof have, "%s", list[i].serial);      /* as the folder is spelled */
+    history_owner(period_dev, sizeof period_dev, dir);
+    if (!strcmp(period_dev, "?")) period_dev[0] = 0;
+    snprintf(root, sizeof root, "%s", dir);
+    if (!*have) return 1;
+    if (!history_of(dir, n, have, 0)) return 0;
+    if (!strcmp(dir, root)) return 1;
+    hist_path(path, sizeof path, dir, "history.bin");
+    int own = plat_file_there(path);
+    hist_path(path, sizeof path, root, "history.bin");
+    if (named && !serial && !own && plat_file_there(path)) snprintf(dir, n, "%s", root);
+    else snprintf(period_dev, sizeof period_dev, "%s", have);
+    return 1;
+}
+
+/* For the files that cannot say which device a line is about: empty for the first one, or the serial number. */
+static void device_tag(char *t, size_t n)
+{
+    *t = 0;
+    if (*svc_dev.first && strcasecmp(svc_dev.first, svc.dev.info.serial)) serial_name(t, n, svc.dev.info.serial);
+}
+
+/* The one that the files from before are about: as was written down once, or whose the history is. Else device_first_now(). */
+static const char *serve_history(const serve_t *o);
+static void device_first(const serve_t *o)
+{
+    char owner[192] = "";
+    webdevice_read();
+    if (*svc_dev.first) return;
+    if (serve_history(o)) history_owner(owner, sizeof owner, svc_hist.base);
+    if (strcmp(owner, "?")) snprintf(svc_dev.first, sizeof svc_dev.first, "%s", owner);
+}
+
+/* The first start: the device in use is the first one. Written down only where it matters. */
+static void device_first_now(const serve_t *o)
+{
+    if (!*svc_dev.first) snprintf(svc_dev.first, sizeof svc_dev.first, "%s", svc.dev.info.serial);
+    if (!svc_dev.noted && (svc_dev.several || o->log)) webdevice_write();
+}
+
 /* The folder for --history: NULL and "on" the usual one, "off" none ("yes", "1", "no" and "0" as well, as for lan=). */
 static const char *serve_history(const serve_t *o)
 {
@@ -1352,6 +1491,7 @@ static const char *serve_history(const serve_t *o)
         size_t n = strlen(dir);                        /* without a separator at the end, as the apps name it */
         while (n > 3 && (dir[n - 1] == '/' || dir[n - 1] == '\\')) dir[--n] = 0;
     }
+    snprintf(svc_hist.base, sizeof svc_hist.base, "%s", dir);
     if (hist_alloc()) return dir;
     io_eprintf("No history is kept: not enough memory.\n");
     return NULL;
@@ -1359,15 +1499,151 @@ static const char *serve_history(const serve_t *o)
 
 static void webrun_owner(void);                        /* -webrun.c and -webset.c: what only the owner thread may do, every round */
 static void webset_owner(serve_t *o);
+static void serve_now(serve_t *o, const serve_t *given);       /* the settings in force, with the folder of this device's history */
 static int parts_begin(const serve_t *o);              /* starts the service's own parts; 0 = done */
+static void parts_forget(void);                        /* ... and what they left behind, before another device */
+static int  webdevice_write(void);
+
+static int serial_cmp(const void *a, const void *b) { return strcasecmp(((const devinfo_t *)a)->serial, ((const devinfo_t *)b)->serial); }
+
+/* Is a device with this serial number connected? all: how many there are. */
+static int device_there(const char *serial, int *all)
+{
+    devinfo_t list[16];
+    int n = enum_devices(list, 16), there = 0;
+    for (int i = 0; i < n; i++) there |= !strcasecmp(list[i].serial, serial);
+    if (all) *all = n;
+    return there;
+}
+
+/* The device to serve when none was named: the web app's choice; the only one; else the first by its serial number, so that the
+   web app can be reached and another one chosen. 0 = t has it, 1 = no need to name it, or there is none. */
+static int device_free(const char *serial);
+static int device_pick(char *t, size_t n)
+{
+    devinfo_t list[16];
+    int all, i = 0;
+    svc_dev.other = 0;
+    svc_dev.several = *svc_dev.chosen != 0;            /* a choice is only made between two */
+    if (*svc_dev.chosen) {
+        /* at the start of the computer they do not come all at once */
+        ULONGLONG until = plat_tick64_ms() + 3000;     /* less than a client waits for an answer */
+        while (!device_there(svc_dev.chosen, &all) && all && plat_tick64_ms() < until && !g_stop) plat_sleep_ms(500);
+        if (device_there(svc_dev.chosen, &all) && (all == 1 || device_free(svc_dev.chosen))) {
+            snprintf(t, n, "%s", svc_dev.chosen);
+            return 0;
+        }
+        svc_dev.other = 1;
+        svc_dev.pause = 5000;
+        svc_dev.look = plat_tick64_ms() + svc_dev.pause;
+    }
+    if ((all = enum_devices(list, 16)) < 1) return 1;
+    if (all == 1 && !*svc_dev.chosen) {
+        svc_dev.several = *svc_dev.first && strcasecmp(svc_dev.first, list[0].serial);         /* another one was here before */
+        return 1;
+    }
+    qsort(list, (size_t)all, sizeof *list, serial_cmp);
+    if (all > 1) svc_dev.several = 1;
+    if (svc_dev.other && all > 1 && !strcasecmp(list[0].serial, svc_dev.chosen)) i = 1;       /* there, but another program has it */
+    if (svc_dev.other) io_printf("The device that was chosen in the web app is not connected, or another program has it. Another one is used until it is back.\n");
+    else if (all > 1) io_printf("%d devices are connected and none is named: the first one is used. The web app can change to another, or serial= names one.\n", all);
+    snprintf(t, n, "%s", list[i].serial);
+    return 0;
+}
+
+/* For tests: another program has this one. */
+static int sim_busy(const char *serial)
+{
+    const char *t = getenv("GPSDO_SIM_BUSY");
+    char has[100] = "";
+    FILE *f = g_sim && t && *t ? fopen(t, "r") : NULL;
+    if (!f) return 0;
+    has[fread(has, 1, sizeof has - 1, f)] = 0;
+    fclose(f);
+    return strstr(has, serial) != NULL;
+}
+
+/* Can it be opened, and does no other program have it? Asked before the one in use is given up for it. */
+static int device_free(const char *serial)
+{
+    devinfo_t list[16];
+    int n = enum_devices(list, 16), i = 0;
+    while (i < n && strcasecmp(list[i].serial, serial)) i++;
+    if (i == n || g_sim) return i < n && !sim_busy(serial);
+    plat_hid_t *h = NULL;
+    uint16_t in, feat;
+    if (plat_hid_open(list[i].path, &h, &in, &feat)) return 0;
+    int free_ = !plat_hid_own(h, list[i].path);
+    plat_hid_close(h);
+    return free_;
+}
+
+/* Lets go of the device without closing the control channel. */
+static void device_close(void)
+{
+    for (int i = 0; i < 256 && !svc.dead; i++) if (svc.rate[i]) ubx_rate(&svc.dev, i, 0);
+    dev_close(&svc.dev);
+}
+
+/* 0 = svc.dev is this one now. */
+static int device_open(const char *serial, char *why, size_t n)
+{
+    int there = device_there(serial, NULL), rc = dev_open(&svc.dev, serial);
+    if (!rc && (owned_elsewhere() || sim_busy(serial))) { dev_close(&svc.dev); rc = 1; snprintf(why, n, "Another program uses the device %.40s. Close it first.", serial); }
+    else if (rc) snprintf(why, n, there ? "The device %.40s cannot be opened." : "The device %.40s is not connected.", serial);
+    return rc;
+}
+
+/* All parts have ended: from one device to the one the web app wants, or back when that does not work. 0 = one is open. */
+static int device_change(void)
+{
+    char was[192], want[192], why[300] = "";
+    snprintf(was, sizeof was, "%s", svc.dev.info.serial);
+    plat_rwlock_write(&svc_dev.lock);
+    snprintf(want, sizeof want, "%s", svc_dev.want);
+    svc_dev.want[0] = 0;
+    plat_rwlock_write_done(&svc_dev.lock);
+    device_close();
+    svc.dev.inbuf = NULL;
+    int by_itself = svc_dev.other && !strcasecmp(want, svc_dev.chosen);
+    int bad = device_open(want, why, sizeof why);
+    if (!bad) {
+        if (!*svc_dev.first) snprintf(svc_dev.first, sizeof svc_dev.first, "%s", was);
+        svc_dev.other = svc_dev.unkept = 0;
+        svc_dev.several = 1;                           /* there were two, or one stood in for another */
+        svc_dev.quiet = !by_itself;
+        snprintf(svc_dev.chosen, sizeof svc_dev.chosen, "%s", svc.dev.info.serial);
+        if (!by_itself && webdevice_write()) {
+            svc_dev.unkept = 1;
+            io_eprintf("The choice of the device cannot be saved (error %lu): it ends with the service.\n", plat_last_error());
+            event_add("setting", "the choice of the device cannot be saved, it ends with the service");
+        }
+        event_add("connected", "changed over to the device %.40s, firmware %x.%02x", svc.dev.info.serial, svc.dev.info.version >> 8, svc.dev.info.version & 0xFF);
+        io_printf("Changed over to another device.\n");
+    } else {
+        event_add("setting", "%s", why);
+        io_eprintf("%s\n", why);
+        if (by_itself) {                               /* not again and again: everything stops for it each time */
+            svc_dev.pause = svc_dev.pause < 60000 ? 60000 : svc_dev.pause < 900000 ? svc_dev.pause * 2 : 1800000;
+            svc_dev.look = plat_tick64_ms() + svc_dev.pause;
+        }
+        svc_dev.quiet = 1;
+        char again[300];
+        if (device_open(was, again, sizeof again)) { svc.dev.inbuf = NULL; return 1; }
+    }
+    plat_rwlock_write(&svc_dev.lock);
+    snprintf(svc_dev.why, sizeof svc_dev.why, "%s", why);
+    plat_rwlock_write_done(&svc_dev.lock);
+    parts_forget();
+    return 0;
+}
 
 static int cmd_serve(const serve_t *given, const char *serial, int seconds)
 {
     serve_t with = *given;
     const serve_t *o = &with;
     if (g_hide_pos && o->ubx) { io_eprintf("%s\n", UBX_HIDDEN); return 2; }
-    with.history = serve_history(given);
-    if (o->al.report && !o->history) {                 /* 2: a mistake in the configuration, found before anything starts */
+    if (o->al.report && !serve_history(given)) {       /* 2: a mistake in the configuration, found before anything starts */
         io_eprintf("--report needs the long-term history, which is off here. Name its folder with --history DIR.\n");
         return 2;
     }
@@ -1384,27 +1660,36 @@ static int cmd_serve(const serve_t *given, const char *serial, int seconds)
         return 1;
     }
     if (rc) { io_eprintf("Cannot open the control channel (error %lu).\n", plat_last_error()); return 1; }
-    if (dev_open(&svc.dev, serial)) { plat_ctl_close(svc.ctl); return 1; }
-    if (owned_elsewhere()) {
+    char now[192];
+    svc_dev.fixed = serial != NULL;
+    device_first(given);
+    if (serial) { snprintf(now, sizeof now, "%s", serial); svc_dev.other = svc_dev.several = 0; }
+    if (dev_open(&svc.dev, serial || !device_pick(now, sizeof now) ? now : NULL)) { plat_ctl_close(svc.ctl); return 1; }
+    if (owned_elsewhere() || sim_busy(svc.dev.info.serial)) {
         io_eprintf("Another program has the device: the app, tui, or a service of another account. Close it first.\n");
         dev_close(&svc.dev);
         plat_ctl_close(svc.ctl);
         return 1;
     }
-    svc_begin();
+    device_first_now(given);
+    if (serial) svc_dev.chosen[0] = 0;                 /* the configuration wins; the file keeps the choice */
     plat_console_on_break(&g_stop);
     event_open("service", o->system);
     event_add("start", "service started, version %s", MINIGPS_VERSION);
     event_add("connected", "device connected, firmware %x.%02x", svc.dev.info.version >> 8, svc.dev.info.version & 0xFF);
-
     snprintf(svc_web.host, sizeof svc_web.host, "%s", o->web_host ? o->web_host : "");
+    ULONGLONG end = run_end(seconds);
+    const char *failed = NULL;
+
+again:                                                 /* once for each device: the web app can change over to another */
+    svc_begin();
     svc_hist.gen = 0;
+    serve_now(&with, given);
     rc = parts_begin(o);
+    FLAG_SET(&svc_dev.over, 0);
     if (rc) { io_eprintf("Cannot start a thread.\n"); rc = 1; }
 
-    ULONGLONG end = run_end(seconds);
-    int clients, starting, ready = 0;
-    const char *failed = NULL;
+    int clients, starting, ready = 0, over = 0;
     /* a closed output pipe does not end a service: the log program may only be restarting */
     while (!rc && !g_stop && (!end || plat_tick64_ms() < end)) {
         char news[200];
@@ -1443,13 +1728,39 @@ static int cmd_serve(const serve_t *given, const char *serial, int seconds)
         svc_accept(clients);
         webrun_owner();
         webset_owner(&with);
+        if (svc_dev.other && plat_tick64_ms() >= svc_dev.look) {       /* the chosen one is back? */
+            svc_dev.look = plat_tick64_ms() + svc_dev.pause;
+            if (device_free(svc_dev.chosen)) {
+                plat_rwlock_write(&svc_dev.lock);
+                snprintf(svc_dev.want, sizeof svc_dev.want, "%s", svc_dev.chosen);
+                plat_rwlock_write_done(&svc_dev.lock);
+            }
+        }
+        plat_rwlock_write(&svc_dev.lock);
+        over = svc_dev.want[0] != 0;
+        plat_rwlock_write_done(&svc_dev.lock);
+        if (over) break;
     }
 
     /* let every session switch its messages off and say goodbye */
-    ULONGLONG limit = plat_tick64_ms() + CH_STOP_MS;
+    int longer = over && !rc && !g_stop;               /* nobody waits for the end of a change: a slow network gets its time */
+    ULONGLONG limit = plat_tick64_ms() + (longer ? 25000 : CH_STOP_MS);
     own_stop();
-    while (!own_ended() && plat_tick64_ms() < limit) svc_round();
-    own_close();
+    int all_ended;
+    FLAG_SET(&svc_dev.over, over && !rc && !g_stop);
+    while (!(all_ended = own_ended()) && plat_tick64_ms() < limit) {
+        if (longer && g_stop) { longer = 0; if (plat_tick64_ms() + CH_STOP_MS < limit) limit = plat_tick64_ms() + CH_STOP_MS; }
+        svc_round();
+    }
+    if (FLAG_GET(&svc_dev.over) && !g_stop) {
+        if (all_ended && !svc.dead) {
+            if (!(rc = device_change())) goto again;
+        } else {                                       /* a new start of the service sorts it out */
+            if (!svc.dead) io_eprintf("A part of the service did not end in time: the device was not changed.\n");
+            rc = 1;
+        }
+    }
+    if (svc.dev.inbuf) own_close(); else { plat_ctl_close(svc.ctl); svc.ctl = NULL; }
     event_add("stop", "service stopped%s", failed ? ", because a part of it has ended" : "");
     plat_rwlock_write(&svc.print);
     io_printf("Service stopped.\n");
@@ -1596,6 +1907,8 @@ static void ask_newer(plat_conn_t *c)
 
 /* Runs the command in the service, if there is one. Returns its exit code, or -1: open the device here.
    *yes is set once save's question has been answered here, so it is not asked twice. */
+static char ch_first[192];                             /* the device of the first greeting: it can change while a command waits */
+
 static int channel_try(const char *cmd, int live, int argc, char **argv, const char *serial, const char *outfile,
                        const char *path, int *yes)
 {
@@ -1634,6 +1947,12 @@ static int channel_try(const char *cmd, int live, int argc, char **argv, const c
     int asking = !*yes;
     int at = 6 + (int)strnlen((const char *)p + 6, len - 6) + 1;
     int sl = at < len ? (int)strnlen((const char *)p + at, len - at) : 0;      /* the serial; the owner kind follows */
+    if (!*ch_first) snprintf(ch_first, sizeof ch_first, "%.*s", sl, (const char *)p + at);
+    else if ((int)strlen(ch_first) != sl || strncasecmp(ch_first, (const char *)p + at, sl)) {
+        io_eprintf("The service has another device now (%.*s). Nothing was done. Try again if that one is meant.\n", sl, (const char *)p + at);
+        plat_conn_close(c);
+        return 1;
+    }
     if (serial && at < len && ((int)strlen(serial) != sl || strncasecmp(serial, (const char *)p + at, sl))) {
         plat_conn_close(c);                            /* another device; known before anything is asked */
         return -1;
@@ -1736,6 +2055,7 @@ static int channel_client(const char *cmd, int live, int argc, char **argv, cons
 {
     DWORD t0 = plat_tick_ms();
     int rc;
+    ch_first[0] = 0;
     while ((rc = channel_try(cmd, live, argc, argv, serial, outfile, path, yes)) == CHANNEL_AGAIN || rc == CHANNEL_ASKED) {
         if (g_stop) return 1;
         if (rc == CHANNEL_ASKED) { t0 = plat_tick_ms(); continue; }

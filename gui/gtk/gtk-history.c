@@ -32,6 +32,7 @@ static int g_hist_unread;                 /* this copy may write the file, but h
 static char g_hist_note[2600];            /* why the saved history could not be read, for the terminal */
 static void *g_hist_lock;                 /* the right to write g_hist_dir (plat_dir_lock); taken and given back by the main thread */
 static int g_hist_given;                  /* the service may want that folder: the right was given up while it has the device */
+static char g_hist_of[192];               /* whose samples the graphs have, once a service's history has come */
 static int g_hist_service;                /* the graphs show the service's history: never saved here */
 
 /* The saved history into the graphs, with this app's own newer samples behind it. Once this copy has the right to
@@ -112,6 +113,8 @@ static void hist_turn(void)
     }
     if (!g_hist_given || !g_hist_dir[0] || g_hist_readonly || plat_tick_ms() - tried < 1000) return;
     tried = plat_tick_ms();
+    char owner[192];                            /* a service can have several devices: this folder's history may be another one's */
+    if (history_owner(owner, sizeof owner, g_hist_dir) && strcasecmp(owner, g_ui.info.serial)) return;
     if (plat_dir_lock(g_hist_dir, &g_hist_lock) != 1) return;           /* another copy, or the service is still ending */
     g_hist_owner = 1;
     g_hist_given = 0;
@@ -145,6 +148,8 @@ static void hist_take(void)
     if (!b) return;
     hist_turn();                                /* this app's own is saved first */
     hist_dump("", b, n);
+    if (*g_hist_of && strcmp(g_hist_of, g_ui.info.serial)) hist_reset();          /* this app's samples are those of another device */
+    snprintf(g_hist_of, sizeof g_hist_of, "%s", g_ui.info.serial);
     int kept = hist_replace(b, n);
     free(b);
     if (kept >= 0 && !g_hist_service) term_text(TK_ERR, kept ? "The history from the service could not be read in full: the graphs show a part of it.\n"

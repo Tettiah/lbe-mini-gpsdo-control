@@ -102,8 +102,10 @@ const chSquare = (colour, text) => { const i = el('i'); i.style.background = col
 const chBands = ['no signal', 'under 25', '25 to 34', '35 to 41', '42 and over'], chBand = c => c <= 0 ? 0 : c < 25 ? 1 : c < 35 ? 2 : c < 42 ? 3 : 4;
 /* Red for weak through yellow to green for strong, as antenna survey instruments show it. */
 function chHeat(c) {
-  const s = [[0, 110, 0, 0], [14, 215, 25, 25], [23, 250, 115, 0], [32, 250, 225, 0], [40, 150, 220, 0], [50, 0, 175, 60]];
-  if (c >= 50) return 'rgb(0,175,60)';
+  const cvd = document.documentElement.dataset.cvd;    /* dark blue to yellow then: its brightness alone says it */
+  const s = cvd ? [[0, 0, 34, 78], [12.5, 62, 77, 107], [25, 124, 123, 120], [37.5, 188, 175, 111], [50, 254, 232, 56]]
+    : [[0, 110, 0, 0], [14, 215, 25, 25], [23, 250, 115, 0], [32, 250, 225, 0], [40, 150, 220, 0], [50, 0, 175, 60]];
+  if (c >= 50) return cvd ? 'rgb(254,232,56)' : 'rgb(0,175,60)';
   let i = 0;
   while (c > s[i + 1][0]) i++;
   const f = Math.max(0, c - s[i][0]) / (s[i + 1][0] - s[i][0]);
@@ -173,7 +175,7 @@ function chSky(id, o) {
     if (!s.used && s.cno) { x.globalAlpha = .3; x.fillStyle = c; x.fill(); x.globalAlpha = 1; }
     x.strokeStyle = c; x.lineWidth = !s.used && s.cno ? 2.5 : 1; x.stroke();
     if (mask && s.el < mask[s.az % 360]) { behind++; behindUsed += s.used; x.beginPath(); x.arc(px, py, r + 4, 0, 7); x.setLineDash([2, 3]); x.lineWidth = 1.5; x.strokeStyle = css('--text'); x.stroke(); x.setLineDash([]); }
-    x.fillStyle = s.used ? css('--card') : s.cno ? css('--text') : css('--dim'); x.font = '600 ' + (small ? 9 : 11) + 'px system-ui, sans-serif'; x.fillText(s.system + s.id, px, py + .5);
+    x.fillStyle = s.used ? css('--card') : s.cno ? css('--text') : css('--dim'); x.font = font(small ? 9 : 11, '600'); x.fillText(s.system + s.id, px, py + .5);
     points.push({ x: px, y: py, text: chSatText(s) });
   }
   charts[id] = { points, at: (mx, my) => {
@@ -233,9 +235,9 @@ function chBars(id, byNet, base) {
       x.beginPath(); x.roundRect(px - w / 2, y, w, bottom - y, [Math.min(4, bottom - y), Math.min(4, bottom - y), 0, 0]);
       x.fillStyle = x.strokeStyle = colour;
       if (q.used) x.fill(); else { x.globalAlpha = .35; x.fill(); x.globalAlpha = 1; x.lineWidth = 1.5; x.stroke(); }
-      x.textAlign = 'center'; x.fillStyle = css('--dim'); x.font = '11px system-ui, sans-serif'; x.fillText(q.cno, px, y - 8);
-      x.fillStyle = css('--text'); x.font = '600 11px system-ui, sans-serif'; x.fillText(q.system + q.id, px, bottom + 10);
-      x.font = '12px system-ui, sans-serif';
+      x.textAlign = 'center'; x.fillStyle = css('--dim'); x.font = font(11); x.fillText(q.cno, px, y - 8);
+      x.fillStyle = css('--text'); x.font = font(11, '600'); x.fillText(q.system + q.id, px, bottom + 10);
+      x.font = font(12);
       points.push({ a: px - slot / 2, b: px + slot / 2, n, text: (nets[q.system] || 'Other') + ' ' + q.id + '\n' + q.cno + ' dBHz, ' + (q.used ? 'used in fix' : 'tracked') });
     });
   }
@@ -263,7 +265,7 @@ function chSnr(id, key, h) {
   plot(id, h, have.length ? have : [['cno_gps', '--G', 'GPS']], { zero: true, max: most <= 40 ? 40 : most <= 50 ? 50 : 60, room: 24 });
   const q = charts[id], x = $(id).getContext('2d'), taken = [];
   if (!q) return;
-  x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = '600 12px system-ui, sans-serif'; x.fillStyle = css('--text');
+  x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = font(12, '600'); x.fillStyle = css('--text');
   for (const n of have.slice().sort((a, b) => b[4] - a[4])) {   /* each line ends in its letter, moved down past another one */
     let y = q.Y(n[4]);
     for (let k = 0; k < 7; k++) for (const t of taken) if (Math.abs(y - t) < 12) y = t + 12;
@@ -777,7 +779,7 @@ async function chPdf(say) {
   const chart = (id, high) => { const c = el('canvas'); c.id = id; c.setAttribute('height', high); c.dataset.dots = 3; return c; }, h2 = t => el('h2', '', t), key = id => { const d = el('div', 'key'); d.id = id; return d; }, notes = list => list.map((t, i) => i ? el('p', 'dim', t) : h2(t));
   const add = (name, ...kids) => { const e = el('div', 'ch-page', el('h1', '', name), ...kids); pages.push(e); };
   add('LBE-Mini GPSDO Control: history report', ...chReport(h, s).map((t, i) => el('p', i < 2 ? '' : 'dim', t)), h2('GPS signal and PLL lock' + last), chart('chp1', 62),
-    h2('Signal strength, C/N0 dBHz'), el('div', 'key', chSquare('#2563eb', 'best C/N0'), chSquare('#b45309', 'average used')), chart('chp2', 140), h2('Receiver clock drift, ns/s'), chart('chp3', 120),
+    h2('Signal strength, C/N0 dBHz'), key('chp2k'), chart('chp2', 140), h2('Receiver clock drift, ns/s'), chart('chp3', 120),
     h2('Satellite visibility history (seen vs active)' + last), key('chp4k'), chart('chp4', 150), h2('Satellite SNR by constellation (average C/N0 dBHz)' + last), key('chp5k'), chart('chp5', 150));
   add('X-Y plot', h2('X-Y plot' + last), chart('chp6', 450), ...notes(['About this report', 'All times are ' + zone + '. The graphs use the time range chosen in the web app.', 'Older data is averaged: 1 second for the last hour, 10 seconds for a day, 5 minutes for 30 days, 1 hour beyond; the graphs show at most 480 points.',
     'GPS, PLL and holdover times are exact seconds, added up over each period.', 'The X-Y plot shows the two values chosen in the web app. Latitude and longitude are not part of this report.']));
@@ -794,6 +796,7 @@ async function chPdf(say) {
   document.body.append(box);
   root.dataset.theme = 'light';                       /* paper is white */
   try {
+    $('chp2k').replaceChildren(chSquare(css('--c1'), 'best C/N0'), chSquare(css('--c2'), 'average used'));      /* now that the colours are those of paper */
     stateStrip('chp1', h); plot('chp2', h, [['best_cno', '--c1', ''], ['mean_cno', '--c2', '']], { min: 10 }); plot('chp3', h, [['drift_ns_s', '--c1', '']], { min: 4 });
     chVis('chp4', 'chp4k', h); chSnr('chp5', 'chp5k', h);
     if (live.position_hidden && ['east', 'north', 'alt'].some(k => k === chAxis('x', 'time')[0] || k === chAxis('y', 'alt')[0])) chNothing('chp6', 'The position is hidden.'); else chXy('chp6', null, h);

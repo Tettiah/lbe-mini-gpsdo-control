@@ -1,0 +1,36 @@
+/* The bar above every page: menu, title, device, full screen, appearance */
+#bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 12px; }
+#bar h1 { flex: 1 1 auto; margin: 0; }
+#bar > button { flex: none; width: 40px; padding: 0; display: grid; place-items: center; }
+#look[aria-expanded=true], #bar > button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+#dev { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 10px; min-width: 0; }
+#dev select { max-width: 230px; min-width: 0; font-weight: 600; }
+#devinfo { color: var(--dim); font-size: .875rem; text-decoration: none; overflow-wrap: anywhere; } #devinfo:hover { color: var(--accent); }
+#devkeep { min-height: 32px; padding: 2px 12px; } #devinfo.wait { color: var(--warn); font-weight: 600; } #devinfo.bad { color: var(--bad); font-weight: 600; }
+#over { background: var(--card); border: 1px solid var(--accent); padding: 10px 12px; border-radius: 10px; margin: 0 0 12px; font-weight: 600; }
+#app.nonav { grid-template-columns: minmax(0, 1fr); } #app.nonav nav { display: none; }
+:root[data-width=wide] main, #app.full main { max-width: none; }
+:root[data-width=wide] :is(.oucol, .senote), #app.full :is(.oucol, .senote) { max-width: none; }
+:root[data-text=small] { font-size: 88%; } :root[data-text=large] { font-size: 112%; }
+#looks { position: fixed; top: 66px; right: 18px; z-index: 6; width: 290px; max-width: calc(100vw - 24px); max-height: calc(100vh - 78px); max-height: calc(100dvh - 78px); overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+#looks > div { display: flex; align-items: center; justify-content: space-between; padding: 0 0 8px; border-bottom: 1px solid var(--line); } #looks > div button { min-height: 32px; padding: 2px 12px; }
+#looks fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } #looks legend { width: 100%; margin: 12px 0 2px; padding: 0 0 4px; border-bottom: 1px solid var(--line); color: var(--dim); }
+#looks label { display: flex; align-items: center; gap: 10px; min-height: 34px; cursor: pointer; } #looks input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--accent); }
+@media (max-width: 760px) { #dev { order: 5; flex: 1 0 100%; justify-content: flex-start; } #looks { right: 12px; } }
+/* Colour blindness. The sets were computed so that every pair stays apart as the eye concerned sees it; words and shapes say the
+   same everywhere. First the light appearance, then the dark ones. */
+:root[data-cvd=red-green] { --accent: #0066a8; --ok: #0066a8; --bad: #7a1c00; --warn: #966a00; --c1: #0066a8; --c2: #b06000;
+  --G: #6632e0; --R: #838fe0; --E: #cc8443; --B: #905668; --S: #582f02; --J: #550f75; }
+:root[data-cvd=red-green]:not([data-theme=light]) { --accent: #56b4e9; --ok: #56b4e9; --bad: #ff7a45; --warn: #f0e442; --c1: #56b4e9; --c2: #e69f00;
+  --G: #74b2f8; --R: #396eed; --E: #d6f941; --B: #a06577; --S: #9ab427; --J: #a5f6ff; }
+:root[data-cvd=blue-yellow] { --accent: #b34700; --on: #fbe6d8; --ok: #00706b; --bad: #b3123c; --warn: #8a3a9a; --c1: #00706b; --c2: #b34700;
+  --G: #084628; --R: #1e9dc8; --E: #842fdc; --B: #e35af0; --S: #b33d1b; --J: #681438; }
+:root[data-cvd=blue-yellow]:not([data-theme=light]) { --accent: #ff9d5c; --on: #47301f; --ok: #2dd4bf; --bad: #ff6b57; --warn: #e7a3e0; --c1: #2dd4bf; --c2: #ff9d5c;
+  --G: #22882a; --R: #4abce9; --E: #af41e4; --B: #ee092f; --S: #fda578; --J: #d6f941; }
+:root[data-cvd=contrast] { --bg: #fff; --side: #fff; --card: #fff; --line: #000; --text: #000; --dim: #000; --grid: #aaa; --on: #dfe3ff; --accent: #0000b3; --track: #ccc; --off: #444;
+  --ok: #0000b3; --bad: #7a0000; --warn: #946200; --c1: #0000b3; --c2: #b04a00; --G: #235efa; --R: #0018bd; --E: #5f0468; --B: #906894; --S: #c54d2d; --J: #92121e; }
+:root[data-cvd=contrast]:not([data-theme=light]) { --bg: #000; --side: #000; --card: #000; --line: #fff; --text: #fff; --dim: #fff; --grid: #666; --on: #333; --accent: #ffe14d; --track: #444; --off: #ccc;
+  --ok: #7ee8ff; --bad: #ff8f70; --warn: #ffe14d; --c1: #7ee8ff; --c2: #ffe14d; --G: #7d8bf7; --R: #a6f8f4; --E: #e9af91; --B: #afbaf2; --S: #f1ee61; --J: #ad9631; }
+:root[data-cvd] { --ch-q0: var(--ch-s1); --ch-q1: var(--ch-s2); --ch-q2: var(--ch-s3); --ch-q3: var(--ch-s4); }
+:root[data-cvd] .ch-key i.scale { background: linear-gradient(#fee838, #bcaf6f 25%, #7c7b78 50%, #3e4d6b 75%, #00224e); }
+:root[data-cvd] :is(p, li, dd) a:not(.sebtn) { text-decoration: underline; }

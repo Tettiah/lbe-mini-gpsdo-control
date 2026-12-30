@@ -40,7 +40,7 @@ The proxy has to pass `Host` on and set `X-Forwarded-Proto` and `X-Forwarded-For
 
 ## API
 
-Base address `http://ADDRESS:10114/api/v1/`. Bodies and answers are JSON. Errors: `{"ok":false,"text":"..."}` with 400 (bad value), 401 (log in), 403 (wrong origin), 404, 405, 413, 415 (not JSON), 429 (wait). A login lasts until it was not used for a day, the password changes, the service restarts, or 16 newer logins came (the one unused for longest goes): a script should keep its token or log out.
+Base address `http://ADDRESS:10114/api/v1/`. Bodies and answers are JSON. Errors: `{"ok":false,"text":"..."}` with 400 (bad value), 401 (log in), 403 (wrong origin), 404, 405, 409 (another device is in use now), 413, 415 (not JSON), 429 (wait). A login lasts until it was not used for a day, the password changes, the service restarts, or 16 newer logins came (the one unused for longest goes): a script should keep its token or log out.
 
 | Call | What it does |
 |---|---|
@@ -140,6 +140,17 @@ The keys and values of `settings` are those of the configuration file: `nmea` `h
 - Every change is in the event log, without the webhook address and the serial number.
 
 Automatic profiles are profiles kept by the service. `auto_connect` is applied when the service has opened the device, so also at each start of the service, and once when it is switched on; with `auto_connect_serial` only to that device. `auto_time_profile` is applied once a day at `auto_time`, local time of the computer, if the service runs then. Nothing is written if the device has the same settings; read-only wins.
+
+### Several devices
+
+| Request | What it does |
+|---|---|
+| `GET devices` | The devices connected to this computer: `devices` with `serial`, `product`, `firmware` and `current` (the one in use). `changeable`, and in `why` the reason if it is not. `missing`: the serial number of the chosen device while another one stands in for it. `several`: more than one device is known, so automatic profiles need a serial number. `kept`: false if the choice could not be saved and ends with the service. `error`: why the last change did not work. |
+| `POST device` `{"serial":"..."}` | Changes over to another connected device: 200 at once, then the service lets go of the one and opens the other. That takes a few seconds, in which it does not answer; running commands, antenna tests and recordings end, and other changes are refused with 409. With the serial number of a device that stands in for a missing one, that one becomes the chosen one. The login stays. 400 for a device that is not connected, 403 with `serial=` or `web_settings=no` in the configuration and when the service was started read-only. |
+
+One device is in use at a time; `live`, the servers, the alerts and the history are about that one, and the others are not watched. Nothing is written to a device by the change. The choice is kept in `web-device.conf` in the data folder; `serial=` in the configuration wins. Each device has its own history: the first one of a folder keeps it (`history-device.txt` names it), others have a folder `device-SERIAL` in it. A history from before there was that file is given to nobody while several devices are known and none is named by `serial=`: `history-device.txt` then holds a `?`, and each device records into its own folder. Write the serial number in place of the `?` to go on with the old history. Reports and the CSV log of every device but the first have the serial number in their names (`report-2026-W52-SERIAL.txt`, `gpsdo-SERIAL.csv`). If the chosen device is back but cannot be opened, the service stays with the other one and looks again.
+
+Send `X-LBE-Device: SERIAL` with a `POST` to be sure which device it reaches: with another one in use the answer is 409, and nothing is changed.
 
 ### Examples
 

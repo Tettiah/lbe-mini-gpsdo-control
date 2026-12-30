@@ -611,7 +611,7 @@ draw.help = () => {
     return [el('dt', '', a), el('dd', '', ouPages[k])];
   }));
 };
-const webVersion = '0.3.1';                            /* of this page, apart from the program: bump it when the page changes (SemVer) */
+const webVersion = '0.4.0';                            /* of this page, apart from the program: bump it when the page changes (SemVer) */
 const ouList = () => { location.hash = 'terminal'; ouRun('help'); };
 $('ouhelplist').onclick = ouList;
 draw.about = () => {

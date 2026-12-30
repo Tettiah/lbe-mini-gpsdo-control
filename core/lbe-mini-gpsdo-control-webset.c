@@ -17,6 +17,7 @@
  * what the parts tell the web thread.
  */
 
+static void webdata_forget(void);                                       /* -webdata.c: what was gathered from a device */
 static int profile_kept(const char *name, char *text, size_t n);        /* -webrun.c: a profile kept by the service; 0 = read */
 
 /* ---- What the parts tell the web app ---- */
@@ -448,6 +449,13 @@ static void auto_apply(dev_t_ *d, const char *why, const char *name)
     auto_say(t);
 }
 
+static void auto_skip(const char *why, const char *name)
+{
+    char t[300];
+    snprintf(t, sizeof t, "%s: profile %s not loaded: there are several devices, and no serial number is given for it", why, name);
+    auto_say(t);
+}
+
 /* The service's part "auto". The rules of the Windows app: a profile when the device connects, which here is when the service
    has opened it, or when this is switched on; and one a day, once its time (local) has passed while the service ran. A changed
    time or profile starts the day afresh. */
@@ -470,7 +478,12 @@ static int cmd_auto(dev_t_ *d)
         if (strcmp(had[0], at) || strcmp(had[1], profile)) due_day = done_day = -1;
         snprintf(had[0], sizeof had[0], "%s", at);
         snprintf(had[1], sizeof had[1], "%s", profile);
-        if (now && *connect && (!*serial || !strcasecmp(serial, d->info.serial))) auto_apply(d, "Device connected", connect);
+        /* where several devices are known, a profile is only for the one that is named: nothing is written to another by accident */
+        int named = *serial && !strcasecmp(serial, d->info.serial), nobody = svc_dev.several && !*serial;
+        if (now && *connect) {
+            if (named || (!*serial && !nobody)) auto_apply(d, "Device connected", connect);
+            else if (nobody) auto_skip("Device connected", connect);
+        }
 
         plat_tm_t t;
         int64_t ticks;
@@ -481,7 +494,12 @@ static int cmd_auto(dev_t_ *d)
         if (sscanf(at, "%d:%d", &hh, &mm) == 2) {
             long long due = secs - (t.hour * 3600 + t.min * 60 + t.sec) + hh * 3600 + mm * 60;
             if (last >= 0 && last < due && secs >= due && day != done_day) due_day = day;
-            if (due_day == day) { due_day = -1; done_day = day; auto_apply(d, "Daily profile", profile); }
+            if (due_day == day) {
+                due_day = -1;
+                done_day = day;
+                if (named || !svc_dev.several) auto_apply(d, "Daily profile", profile);
+                else if (nobody) auto_skip("Daily profile", profile);
+            }
         } else due_day = -1;
         last = secs;
         if (due_day >= 0 && due_day != day) due_day = -1;
@@ -548,6 +566,7 @@ static int part_ended(const session_t *s)
     if (part[i].stopping) { part[i].stopping = 0; return 1; }
     if (!part[i].web) return 0;
     part_error(i, s->why[0] ? s->why : "It has ended.");
+    if (i == PT_LOG && !part[i].retry) event_add("setting", "no log is written: %.200s", s->why[0] ? s->why : "it has ended");
     part[i].retry = plat_tick64_ms() + PART_RETRY_MS;
     return 1;
 }
@@ -574,7 +593,7 @@ static void settings_apply(const serve_t *o, int first)
     snprintf(copy, sizeof copy, "%s", o->auto_serial ? o->auto_serial : "");
     serial = trim(copy);
     plat_rwlock_write(&wauto_lock);
-    if (first || (!wauto.connect[0] && o->auto_connect)) wauto.now = 1;        /* as the Windows app: also when it is switched on */
+    if ((first && !svc_dev.quiet) || (!first && !wauto.connect[0] && o->auto_connect)) wauto.now = 1;        /* as the Windows app: also when it is switched on */
     snprintf(wauto.connect, sizeof wauto.connect, "%s", o->auto_connect ? o->auto_connect : "");
     snprintf(wauto.serial, sizeof wauto.serial, "%s", serial);
     snprintf(wauto.time, sizeof wauto.time, "%s", o->auto_time ? o->auto_time : "");
@@ -596,7 +615,10 @@ static int parts_begin(const serve_t *o)
     static const char *const keys[PARTS] = { "nmea nmea_lan sentences talker position", "http http_lan delay", "ubx ubx_lan", "ntp ntp_lan delay", "", "delay", "",
                                              "history", "", "history report", "auto_connect auto_time" };
     int rc = 0;
+    char tag[100];
     settings_apply(o, 1);
+    device_tag(tag, sizeof tag);
+    if (*svc_dev.chosen || *tag) part[PT_LOG].web = 1;         /* a log that cannot be written must not take the web app away: the choice could not be undone */
     for (int i = 0; i < PARTS; i++) {
         for (int k = 0; wset.own && k < WKEYS; k++) if (wover(&wset.own->l, k) && word_in(keys[i], wkeys[k].key)) part[i].web = 1;
         part_want(o, i, part[i].want, sizeof part[i].want);
@@ -606,6 +628,54 @@ static int parts_begin(const serve_t *o)
         }
     }
     return rc;
+}
+
+static void serve_now(serve_t *o, const serve_t *given)
+{
+    *o = wset.own ? wset.own->o : *given;
+    o->history = serve_history(o);
+    snprintf(period_dev, sizeof period_dev, "%s", svc.dev.info.serial);
+    device_tag(period_tag, sizeof period_tag);
+    period_shared = svc_dev.several || *period_tag;
+}
+
+static void parts_forget(void)
+{
+    for (int i = 0; i < PARTS; i++) { part[i].s = NULL; part[i].stopping = 0; part[i].retry = 0; part[i].sig[0] = 0; part_error(i, ""); }
+    plat_rwlock_write(&svc_hist.lock);
+    hist_reset();
+    plat_rwlock_write_done(&svc_hist.lock);
+    webdata_forget();
+    webrun_forget();
+    svc_text(svc_srv.profile, sizeof svc_srv.profile, "");
+}
+
+/* ---- Which device ---- */
+
+#define WEB_DEVICE_FILE "web-device.conf"
+
+static void webdevice_line(void *ctx, const char *key, const char *val) 
+{
+    (void)ctx;
+    if (!strcmp(key, "device")) snprintf(svc_dev.chosen, sizeof svc_dev.chosen, "%s", val);
+    if (!strcmp(key, "first")) snprintf(svc_dev.first, sizeof svc_dev.first, "%s", val);
+}
+
+static void webdevice_read(void)
+{
+    svc_dev.chosen[0] = svc_dev.first[0] = 0;
+    int bad = wfile_read(WEB_DEVICE_FILE, webdevice_line, NULL);
+    if (bad) io_eprintf(WEB_DEVICE_FILE " cannot be read: the choice of the web app is not used.\n");
+    svc_dev.noted = bad || *svc_dev.first;             /* a file that cannot be read keeps its choice for the next start */
+}
+
+static int webdevice_write(void)
+{
+    char t[800];
+    snprintf(t, sizeof t, "# The device that was chosen in the web app, by its serial number. serial= in the configuration file wins.\n"
+             "# first: the one that was here first. Reports and the log of others have their serial number in the name.\ndevice=%s\nfirst=%s\n",
+             svc_dev.chosen, svc_dev.first);
+    return wfile_write(WEB_DEVICE_FILE, t);
 }
 
 /* Every round of the owner thread: new settings, and the parts that they concern. */
@@ -634,6 +704,8 @@ static void webset_owner(serve_t *o)
     for (int i = 0; i < PT_SERVERS; i++) closing |= part[i].stopping;
     for (int i = 0; i < PARTS; i++) {
         if (i < PT_SERVERS && closing) continue;
+        /* it has run for a minute: an error from now on is a new one, and is told again */
+        if (part[i].s && part[i].retry && plat_tick64_ms() > part[i].retry + 60000) { part[i].retry = 0; part_error(i, ""); }
         if (part[i].s || !part[i].want[0] || !part[i].web || plat_tick64_ms() < part[i].retry) continue;
         if (part_start(o, i)) { part_error(i, "Cannot start a thread."); part[i].retry = plat_tick64_ms() + PART_RETRY_MS; }
     }
@@ -993,6 +1065,73 @@ static void wprefs_post(web_conn_t *c, const char *body)
     } else web_say(c, 200, "", "Saved.");
 }
 
+/* Why the web app cannot change over, or "". */
+static const char *wdevice_shut(void)
+{
+    if (svc_dev.fixed) return "The configuration of the service names the device: serial= is there.";
+    return wset_shut();
+}
+
+/* The devices that are connected. The list is kept for 2 s: looking for them takes the system a while. */
+static int wdevices(devinfo_t **list)
+{
+    static devinfo_t have[16];
+    static int n;
+    static ULONGLONG at;
+    if (!at || plat_tick64_ms() - at >= 2000) {
+        n = enum_devices(have, 16);
+        qsort(have, (size_t)n, sizeof *have, serial_cmp);
+        at = plat_tick64_ms();
+    }
+    *list = have;
+    return n;
+}
+
+static void wdevices_get(web_conn_t *c, int head)
+{
+    wtext_t w = { 0 };
+    devinfo_t *l;
+    char why[300];
+    int n = wdevices(&l);
+    plat_rwlock_read(&svc_dev.lock);
+    snprintf(why, sizeof why, "%s", svc_dev.why);
+    plat_rwlock_read_done(&svc_dev.lock);
+    wt_add(&w, "{\"devices\":[");
+    for (int i = 0; i < n; i++) {
+        wt_add(&w, "%s{\"serial\":", i ? "," : "");
+        wt_quoted(&w, l[i].serial);
+        wt_add(&w, ",\"product\":");
+        wt_quoted(&w, l[i].product);
+        wt_add(&w, ",\"firmware\":\"%x.%02x\",\"current\":%s}", l[i].version >> 8, l[i].version & 0xFF, !strcasecmp(l[i].serial, svc.dev.info.serial) ? "true" : "false");
+    }
+    wt_add(&w, "],\n\"changeable\":%s,\"why\":", *wdevice_shut() ? "false" : "true");
+    wt_quoted(&w, wdevice_shut());
+    wt_add(&w, ",\"missing\":");                       /* the chosen one, while another stands in for it */
+    wt_quoted(&w, svc_dev.other ? svc_dev.chosen : "");
+    wt_add(&w, ",\"several\":%s,\"kept\":%s,\"error\":", svc_dev.several ? "true" : "false", svc_dev.unkept ? "false" : "true");
+    wt_quoted(&w, why);
+    wt_add(&w, "}\n");
+    wt_reply(c, &w, head);
+}
+
+static void wdevice_post(web_conn_t *c, const char *body)
+{
+    char t[192];
+    devinfo_t *l;
+    int n, i = 0;
+    if (*wdevice_shut()) { web_say(c, 403, "", wdevice_shut()); return; }
+    if (!json_field(body, "serial", t, sizeof t) || !*t) { web_say(c, 400, "", "Give the serial number of a connected device: {\"serial\":\"...\"}"); return; }
+    n = wdevices(&l);
+    while (i < n && strcasecmp(l[i].serial, t)) i++;
+    if (i == n) { web_say(c, 400, "", "This device is not connected."); return; }
+    if (!strcasecmp(t, svc.dev.info.serial) && !svc_dev.other) { web_say(c, 200, "", "This is the device in use."); return; }
+    plat_rwlock_write(&svc_dev.lock);
+    snprintf(svc_dev.want, sizeof svc_dev.want, "%s", l[i].serial);
+    svc_dev.why[0] = 0;
+    plat_rwlock_write_done(&svc_dev.lock);
+    web_say(c, 200, "", "Changing over. This takes a few seconds.");
+}
+
 static int webset_request(web_conn_t *c, const char *what, const char *query, const char *body, int head)
 {
     (void)query;
@@ -1000,11 +1139,13 @@ static int webset_request(web_conn_t *c, const char *what, const char *query, co
         if (!strcmp(what, "settings")) wset_get(c, head);
         else if (!strcmp(what, "servers")) wservers_get(c, head);
         else if (!strcmp(what, "prefs")) wprefs_get(c, head);
+        else if (!strcmp(what, "devices")) wdevices_get(c, head);
         else return 0;
     } else if (!strcmp(what, "settings")) wset_post(c, body);
     else if (!strcmp(what, "kick")) wkick(c, body);
     else if (!strcmp(what, "webhook-test")) whook_test(c);
     else if (!strcmp(what, "prefs")) wprefs_post(c, body);
+    else if (!strcmp(what, "device")) wdevice_post(c, body);
     else return 0;
     return 1;
 }

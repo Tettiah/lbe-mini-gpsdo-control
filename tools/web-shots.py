@@ -57,7 +57,7 @@ class Page:                                    # the few pieces of WebSocket and
             if j.get('id') == s.n: return j.get('result', j)
     def js(s, code): return s.do('Runtime.evaluate', expression='(async()=>{%s})()' % code, awaitPromise=True, returnByValue=True).get('result', {}).get('value')
     def size(s, w, h, scale=2, phone=False): s.do('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=scale, mobile=phone)
-    def shot(s, name): (out / (name + '.png')).write_bytes(base64.b64decode(s.do('Page.captureScreenshot', format='png')['data'])); print(name)
+    def shot(s, name): s.do('Page.bringToFront'); (out / (name + '.png')).write_bytes(base64.b64decode(s.do('Page.captureScreenshot', format='png')['data'])); print(name)
 try:
     p = Page(); p.size(1240, 800); time.sleep(6)
     p.do('Page.navigate', url='http://127.0.0.1:%d/' % PORT); time.sleep(3); p.shot('web-login')

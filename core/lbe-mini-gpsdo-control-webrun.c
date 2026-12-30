@@ -274,6 +274,19 @@ static void webrun_owner(void)
     for (int i = 0; i < CH_SESSIONS; i++) if (svc.s[i] && svc.s[i]->web && FLAG_GET(&svc.s[i]->web->stop)) FLAG_SET(&svc.s[i]->stop, 1);
 }
 
+/* Another device comes. A command that was accepted for the one before and has not begun must not reach this one. No part runs. */
+static void webrun_forget(void)
+{
+    static const char none[] = "Not started: the service has changed over to another device.\n";
+    for (int i = 0; i < WR_JOBS; i++) {
+        webjob_t *j = &wr.j[i];
+        if (FLAG_GET(&j->state) != JOB_WAITING) continue;
+        webrun_out(j, none, sizeof none - 1);
+        j->rc = 1;
+        FLAG_SET(&j->state, JOB_DONE);
+    }
+}
+
 /* ---- The web thread: the list ---- */
 
 static void wr_drop_file(webjob_t *j) { free(j->file); j->file = NULL; j->fn = j->froom = 0; j->has_file = j->file_where = 0; }

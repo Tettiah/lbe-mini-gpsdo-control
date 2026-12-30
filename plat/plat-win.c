@@ -84,8 +84,8 @@ int plat_hid_enum(uint16_t vid, uint16_t pid, plat_hid_info_t *out, int max)
                     d->version = a.VersionNumber;
                     /* the strings come as UTF-16; the rest of the program uses UTF-8 */
                     wchar_t ws[64] = L"", wp[128] = L"";
-                    HidD_GetSerialNumberString(h, ws, sizeof ws - 2);
-                    /* the string request can fail while the device is busy after a write */
+                    /* the string requests can fail while the device is busy after a write */
+                    for (int t = 0; t < 3 && !HidD_GetSerialNumberString(h, ws, sizeof ws - 2); t++) Sleep(20);
                     for (int t = 0; t < 3 && !HidD_GetProductString(h, wp, sizeof wp - 2); t++)
                         Sleep(20);
                     if (!wp[0]) wcscpy(wp, L"mini GPS Reference Clock");

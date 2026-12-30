@@ -194,11 +194,14 @@ document.querySelectorAll('[data-sent]').forEach(e => {
 
 /* Automatic profiles */
 const seConn = $('se-conn-on'), seTime = $('se-time-on');
+/* With several devices the service only writes to the one that is named: said before anything is asked. */
+const seNeeds = () => devs && devs.several && !$('se-serial').value.trim() ? 'Several devices are known here: write the serial number of the device first.' : '';
 async function seConnect(e) {
   const name = $('se-conn').value, had = seSet && seSet.settings.auto_connect, serial = $('se-serial').value.trim();
   seDirty(e);
   if (!seConn.checked) { if (e === seConn) sePost(e, { auto_connect: null }, [e], 'auto_connect'); return; }
   if (!name) { seConn.checked = !!had; if (e === seConn) delete e.dataset.dirty; seSay(e, 'Choose a profile first.', true); return; }
+  if (seNeeds()) { seConn.checked = !!had; if (e === seConn) delete e.dataset.dirty; seSay(e, seNeeds(), true); return; }
   if (await sure('Load profile ' + name + (had ? '?' : ' now?'), had ? 'From now on it is written to the device, without asking, whenever the service opens it.'
     : 'It is written to the device at once, and from then on, without asking, whenever the service opens it. Frequency, output and drive can change.', 'Load'))
     { if (await sePost(e, { auto_connect: name, auto_connect_serial: serial }, [seConn, $('se-conn'), $('se-serial')])) setTimeout(() => seLoad('servers').catch(() => { }), 3000); }
@@ -208,7 +211,7 @@ async function seDaily(e) {
   const name = $('se-time-prof').value, at = $('se-time').value, had = seSet && seSet.settings.auto_time && seSet.settings.auto_time_profile;
   seDirty(e);
   if (!seTime.checked) { if (e === seTime) sePost(e, { auto_time: null, auto_time_profile: null }, [e], 'auto_time'); return; }
-  const no = !at ? 'Write the time as HH:MM, for example 06:00.' : !name ? 'Choose a profile first.' : '';
+  const no = !at ? 'Write the time as HH:MM, for example 06:00.' : !name ? 'Choose a profile first.' : seNeeds();
   if (no) { seTime.checked = !!had; if (e === seTime) delete e.dataset.dirty; seSay(e, no, true); return; }
   if (await sure('Load profile ' + name + ' every day at ' + at + '?', 'It is written to the device without asking, at this local time of the service\'s computer. Frequency, output and drive can change.', 'Load'))
     sePost(e, { auto_time: at, auto_time_profile: name }, [seTime, $('se-time'), $('se-time-prof')]);

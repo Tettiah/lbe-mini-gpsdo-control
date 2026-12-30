@@ -543,6 +543,11 @@ static void pct_text(char *t, size_t n, double lost, double all)
     snprintf(t, n, p == 100 ? "100 %%" : p > 99.9 ? "%.3f %%" : "%.2f %%", p);
 }
 
+/* Set by the service, which can have one device and then another: the one a report is about, its part of the file's name, and
+   whether the event log has the alerts of several. Empty in the apps. */
+static char period_dev[192], period_tag[100];
+static int  period_shared;
+
 int period_report(const void *rings, const period_t *p, long long now, int system, char *text, size_t n, char *brief, size_t bn)
 {
     samples_t it;
@@ -595,6 +600,7 @@ int period_report(const void *rings, const period_t *p, long long now, int syste
 #define R(...) do { if (k < (int)n) k += snprintf(text + k, n - (size_t)k, __VA_ARGS__); } while (0)
     R("LBE-Mini GPSDO Control %s: report for the %s%s\n\n", MINIGPS_VERSION, what, now < p->to ? ", so far" : "");
     R("From            %s local time\nTo              %s\nMade            %s\n", from, until, made);
+    if (*period_dev) R("Device          %s\n", period_dev);
     dur_text(c1, sizeof c1, (long long)seen);
     dur_text(c2, sizeof c2, all);
     R("Time covered    %s of %s (%.1f %%)\n", c1, c2, 100 * seen / (double)all);
@@ -616,6 +622,7 @@ int period_report(const void *rings, const period_t *p, long long now, int syste
     if (alerts) {
         R("\nAlerts in the event log: %d\n", alerts);
         for (int j = 0; j < 5; j++) if (kinds[j]) R("  %-21s %d\n", kind_name[j], kinds[j]);
+        if (period_shared) R("  (of all devices that the service had in this time)\n");
     } else R("\nAlerts in the event log: %s\n", ne < 0 ? "not known, it cannot be read" : "none");
     R("\nOnly a loss after there was signal or lock is counted; the time lost also holds the start, until the first one.\n");
 #undef R
@@ -631,10 +638,10 @@ int period_report(const void *rings, const period_t *p, long long now, int syste
 /* Where the report of that time is kept; make: with the folder. 1 = path. */
 static int period_path(const period_t *p, int system, int make, char *path, size_t n)
 {
-    char dir[1100], sub[1160], name[48];
+    char dir[1100], sub[1160], name[160];
     if (!data_dir(dir, sizeof dir, system)) return 0;
     hist_path(sub, sizeof sub, dir, "reports");
-    snprintf(name, sizeof name, "report-%s.txt", p->name);
+    snprintf(name, sizeof name, "report-%s%s%s.txt", p->name, *period_tag ? "-" : "", period_tag);
     hist_path(path, n, sub, name);
     return !make || !plat_make_dirs(sub);
 }
@@ -705,6 +712,7 @@ static void svc_hook(int code, const char *err);     /* these two: lbe-mini-gpsd
 static void svc_report(const char *name);
 static void svc_hist_read(int on);           /* these four: lbe-mini-gpsdo-control-service.c */
 static int  svc_hist_there(void);
+static int  report_folder(char *dir, size_t n, const char *serial, int system, int named);
 static int  svc_gone(void);
 static int  yes_or_no(const char *v);
 
@@ -1015,7 +1023,7 @@ static int cmd_events(const events_args_t *a, const char *outfile, int yes, int 
     return rc;
 }
 
-static int cmd_period_report(const events_args_t *a, const char *file, const char *dir, int system)
+static int cmd_period_report(const events_args_t *a, const char *file, const char *dir, int system, const char *serial)
 {
     static char note[2600];
     char usual[1100], text[REPORT_TEXT], brief[256];
@@ -1043,6 +1051,12 @@ static int cmd_period_report(const events_args_t *a, const char *file, const cha
         dir = usual;
     }
     if (!hist_alloc()) { io_eprintf("Not enough memory for the history.\n"); return 1; }
+    int named = dir != usual;
+    if (named) { snprintf(usual, sizeof usual, "%s", dir); dir = usual; }
+    if (!report_folder(usual, sizeof usual, serial, system, named)) {
+        io_eprintf("It is not known which device the history in %s belongs to: history-device.txt cannot be read.\n", dir);
+        return 1;
+    }
     note[0] = 0;
     hist_reset();
     hist_read(dir, 0, note, sizeof note);

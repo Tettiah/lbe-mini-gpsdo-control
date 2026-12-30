@@ -1286,13 +1286,15 @@ int plat_make_dirs(const char *path)
 {
     char t[1200];
     struct stat s;
+    mode_t mode = 0700;                                /* the group may look where it may look one above, and nobody else */
     if (!*path || strlen(path) >= sizeof t) { errno = *path ? ENAMETOOLONG : ENOENT; return -1; }
     strcpy(t, path);
     for (char *p = t + 1; ; p++) {
         if (*p && *p != '/') continue;
         char c = *p;
         *p = 0;
-        if (stat(t, &s) && mkdir(t, 0700) && errno != EEXIST) return -1;
+        if (!stat(t, &s)) mode = 0700 | (s.st_mode & 0007 ? 0 : s.st_mode & 0050);
+        else if (mkdir(t, mode) && errno != EEXIST) return -1;
         *p = c;
         if (!c) break;
     }

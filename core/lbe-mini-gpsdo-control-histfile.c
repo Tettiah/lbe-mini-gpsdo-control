@@ -250,6 +250,21 @@ static int hist_write_as(const char *dir, const char *name, const BYTE *b, size_
 }
 static int hist_write(const char *dir, const BYTE *b, size_t n) { return hist_write_as(dir, "history.bin", b, n); }
 
+/* The device that a folder's own history.bin belongs to. 1 = there is a note of it (owner may be empty: it cannot be read;
+   "?": of none that is known). */
+static int history_owner(char *owner, size_t n, const char *dir)
+{
+    char path[1200];
+    owner[0] = 0;
+    hist_path(path, sizeof path, dir, "history-device.txt");
+    FILE *f = plat_fopen(path, "rb");
+    if (!f) return plat_file_there(path) != 0;
+    if (!fgets(owner, (int)n, f)) owner[0] = 0;
+    fclose(f);
+    owner[strcspn(owner, "\r\n")] = 0;
+    return 1;
+}
+
 /* Reads dir/history.bin into the rings, as hist_replace(). own: this program writes the folder, so a damaged
    file is renamed. 0 = read, or there is none; 1 = damaged, note says what happened. 2 and 3: it must not be
    overwritten; 2 = damaged and it could not be renamed, 3 = there, but it could not be opened or read (its rights,

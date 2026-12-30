@@ -340,8 +340,9 @@ static void wd_history_clear(web_conn_t *c)
             text = "The graphs are cleared. No history is saved at the moment, so no file was deleted.";
         } else {                                       /* kept no longer: what an earlier time has left */
             void *lock = NULL;
-            snprintf(dir, sizeof dir, "%s", svc_hist.dir);
+            snprintf(dir, sizeof dir, "%s", svc_hist.base);
             if (!dir[0] && !history_dir(dir, sizeof dir, g_sim, svc_system)) dir[0] = 0;
+            if (dir[0] && !history_of(dir, sizeof dir, svc.dev.info.serial, 0)) { web_say(c, 500, "", "It is not known which device the saved history belongs to: history-device.txt cannot be read. Nothing was deleted."); return; }
             hist_path(path, sizeof path, dir, "history.bin");
             if (!dir[0] || !plat_file_there(path)) { web_say(c, 200, "", "There is no saved history."); return; }
             if (plat_dir_lock(dir, &lock) != 1) { web_say(c, 500, "", "Another program writes the history. Clear it there."); return; }
@@ -930,6 +931,20 @@ static int webdata_request(web_conn_t *c, const char *what, const char *query, c
 }
 
 /* This computer's clock minus GPS time, for "live". 1 = known. */
+/* Another device comes: none of this is about it. No part runs. */
+static void webdata_forget(void)
+{
+    plat_rwlock_write(&wsky.lock);
+    wsky_reset();
+    wsky.forget = 0;
+    wsky.file = WSKY_UNREAD;
+    wsky.dir[0] = 0;
+    plat_rwlock_write_done(&wsky.lock);
+    wd_fix_n = wd_fix_next = 0;
+    memset(&wd_clock, 0, sizeof wd_clock);
+    web_alerts_forget();
+}
+
 static int webdata_offset(double *ms) { return clock_check_get(&wd_clock, ms, NULL); }
 
 /* After every report, also while nobody looks and while the web app is closed: then with the messages the history has on. */

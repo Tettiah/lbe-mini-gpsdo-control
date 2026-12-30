@@ -237,6 +237,9 @@ static struct {
     gpsstate_t g;
 } web;
 
+/* The logins, over a change of device (svc_dev.over): the part ends and starts again, and nobody has to log in anew. */
+static struct { int on; web_pw_t pw; web_login_t login[WEB_LOGINS]; web_bad_t bad[WEB_BADS]; char known[8][48]; } web_kept;
+
 /* The value of a header line, "" if there is none; -1 when it comes twice or is too long. */
 static int web_header(const char *req, const char *name, char *t, size_t n)
 {
@@ -338,7 +341,7 @@ static int json_field(const char *p, const char *name, char *t, size_t n)
 static void web_reply(web_conn_t *c, int code, const char *type, const char *more, const char *body, int head_only)
 {
     static const struct { int code; const char *text; } names[] = { { 200, "OK" }, { 400, "Bad Request" }, { 401, "Unauthorized" }, { 403, "Forbidden" },
-        { 404, "Not Found" }, { 405, "Method Not Allowed" }, { 413, "Content Too Large" }, { 415, "Unsupported Media Type" }, { 429, "Too Many Requests" },
+        { 404, "Not Found" }, { 405, "Method Not Allowed" }, { 409, "Conflict" }, { 413, "Content Too Large" }, { 415, "Unsupported Media Type" }, { 429, "Too Many Requests" },
         { 431, "Request Header Fields Too Large" }, { 500, "Internal Server Error" } };
     const char *text = "Error";
     size_t n = strlen(body), max = n + 1200;
@@ -664,6 +667,15 @@ static void web_answer(web_conn_t *c, int end, const char *body)
             web_say(c, 200, "Set-Cookie: lbe_web=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0\r\n", "Logged out.");
             return;
         }
+        /* the page says which device it shows: what was meant for that one must not reach another that has taken its place */
+        if (web_header(c->in, "X-LBE-Device", t, sizeof t) || (*t && strcmp(t, svc.dev.info.serial))) {
+            web_say(c, 409, "", "The service has another device now. Nothing was changed.");
+            return;
+        }
+        plat_rwlock_read(&svc_dev.lock);
+        int leaving = svc_dev.want[0] != 0;
+        plat_rwlock_read_done(&svc_dev.lock);
+        if (leaving && strcmp(what, "device")) { web_say(c, 409, "", "The service is changing over to another device. Nothing was changed."); return; }
         for (int i = 0; i < 5; i++) if (!strcmp(what, names[i])) { web_change(c, what, body); return; }
     } else {
         static char o[WEB_OUT];
@@ -792,6 +804,12 @@ static int cmd_web(dev_t_ *d, int port, int asked)
             }
             if (have == 1 && !web.up) {
                 web.pw = w;
+                if (web_kept.on && !memcmp(&web_kept.pw, &w, sizeof w)) {
+                    memcpy(web.login, web_kept.login, sizeof web.login);
+                    memcpy(web.bad, web_kept.bad, sizeof web.bad);
+                    memcpy(web.known, web_kept.known, sizeof web.known);
+                }
+                memset(&web_kept, 0, sizeof web_kept);
                 web.listener = tcp_listen(port, w.lan);
                 if (web.listener != PLAT_SOCK_INVALID) {
                     web.up = 1;
@@ -828,6 +846,13 @@ static int cmd_web(dev_t_ *d, int port, int asked)
         own_lock_since(&web.st.lock, &web.st.ready);
         web.st.have_offset = webdata_offset(&web.st.computer_offset_ms);
         web_poll();
+    }
+    if (web.up && FLAG_GET(&svc_dev.over)) {
+        web_kept.on = 1;
+        web_kept.pw = web.pw;
+        memcpy(web_kept.login, web.login, sizeof web.login);
+        memcpy(web_kept.bad, web.bad, sizeof web.bad);
+        memcpy(web_kept.known, web.known, sizeof web.known);
     }
     web_close();
     for (int i = 0; i < 5; i++) ubx_enable(d, need[i][0], 0);

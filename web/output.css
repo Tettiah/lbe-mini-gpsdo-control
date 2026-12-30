@@ -23,7 +23,7 @@ dialog .ouend { justify-content: flex-end; margin: 0; }
 #ouantlist .ouname { white-space: normal; overflow-wrap: anywhere; min-width: 90px; }
 #ouant input[type=number] { width: 90px; } #ouantname { width: 220px; max-width: 100%; }
 #ouout { height: calc(100vh - 225px); height: calc(100dvh - 225px); min-height: 220px; overflow: auto; padding: 12px; margin: 0 0 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-  font: 13px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  font: .8125rem/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 #ouout .ouecho { color: var(--accent); } #ouout .oudim { color: var(--dim); } #ouout .oubad { color: var(--bad); } #ouout .ougood { color: var(--ok); }
 #ouout a { color: var(--accent); }
 #ouout > div { margin: 0 0 10px; } #ouout button { font: inherit; min-height: 32px; padding: 3px 12px; margin: 4px 0; }
@@ -35,7 +35,7 @@ dialog .ouend { justify-content: flex-end; margin: 0; }
 .ouhead { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; } .ouhead svg { width: 104px; height: 104px; flex: none; } .ouhead > div { flex: 1 1 230px; min-width: 0; } .ouhead h2 { font-size: 1.35rem; margin: 0; }
 .ourule { border: 0; border-top: 1px solid var(--line); margin: 20px 0 14px; }
 @media (max-width: 760px) {
-  #ouout { height: calc(100vh - 340px); height: calc(100dvh - 340px); white-space: pre; overflow-wrap: normal; font-size: 12px; }
+  #ouout { height: calc(100vh - 340px); height: calc(100dvh - 340px); white-space: pre; overflow-wrap: normal; font-size: .75rem; }
   .oudl { grid-template-columns: 96px minmax(0, 1fr); }
   .oubtns > span:first-child { padding-top: 0; flex: 1 0 100%; }
 }

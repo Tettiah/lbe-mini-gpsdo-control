@@ -770,6 +770,13 @@ void web_alert(int raised, const char *line)
     plat_rwlock_write_done(&web_last.lock);
 }
 
+static void web_alerts_forget(void)
+{
+    plat_rwlock_write(&web_last.lock);
+    web_last.n = 0;
+    plat_rwlock_write_done(&web_last.lock);
+}
+
 /* The satellites with a signal and the last alerts, for status_json(): k bytes are in o already. Returns the new k. */
 static int status_more(const status_t *s, int sat, char *o, int k, int n)
 {
