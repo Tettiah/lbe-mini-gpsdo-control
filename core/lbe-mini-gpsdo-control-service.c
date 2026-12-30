@@ -1558,6 +1558,7 @@ static void channel_text(int type, const char *p, int len)
 }
 
 #define CHANNEL_AGAIN -2                 /* the service is ending */
+#define CHANNEL_ASKED -3                 /* a question was answered here: the owner no longer waits for the request */
 
 /* 1 when an owner up to 1.0.3 understands this frequency as it is meant: it rounds fractions without a word and knows
    no periods. What nobody understands is left to it. */
@@ -1629,6 +1630,8 @@ static int channel_try(const char *cmd, int live, int argc, char **argv, const c
         return 1;
     }
 
+    DWORD greeted = plat_tick_ms();
+    int asking = !*yes;
     int at = 6 + (int)strnlen((const char *)p + 6, len - 6) + 1;
     int sl = at < len ? (int)strnlen((const char *)p + at, len - at) : 0;      /* the serial; the owner kind follows */
     if (serial && at < len && ((int)strlen(serial) != sl || strncasecmp(serial, (const char *)p + at, sl))) {
@@ -1649,6 +1652,8 @@ static int channel_try(const char *cmd, int live, int argc, char **argv, const c
     int nfile = -1;
     if (saving && !save_ok(path, *yes)) { plat_conn_close(c); return 1; }
     if (saving) *yes = 1;
+    /* the owner waits CH_HELLO_MS for the request, a user may think longer: a new connection, which asks nothing again */
+    if (asking && *yes && plat_tick_ms() - greeted > 1000) { plat_conn_close(c); return CHANNEL_ASKED; }
     if (!strcmp(cmd, "load") && (nfile = profile_text(path, text)) < 0) { plat_conn_close(c); return 1; }
     if (nfile > 0 && !news && !profile_old(text)) { ask_newer(c); return 1; }
     if (logging && !outfile) { log_default_name(def, sizeof def); outfile = def; }
@@ -1731,8 +1736,9 @@ static int channel_client(const char *cmd, int live, int argc, char **argv, cons
 {
     DWORD t0 = plat_tick_ms();
     int rc;
-    while ((rc = channel_try(cmd, live, argc, argv, serial, outfile, path, yes)) == CHANNEL_AGAIN) {
+    while ((rc = channel_try(cmd, live, argc, argv, serial, outfile, path, yes)) == CHANNEL_AGAIN || rc == CHANNEL_ASKED) {
         if (g_stop) return 1;
+        if (rc == CHANNEL_ASKED) { t0 = plat_tick_ms(); continue; }
         if (plat_tick_ms() - t0 > CH_RETRY_MS) {
             io_eprintf("The service is ending. Try again in a moment; --direct opens the device without it.\n");
             return 1;

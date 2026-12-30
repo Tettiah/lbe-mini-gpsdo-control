@@ -616,6 +616,7 @@ static int webrun_request(web_conn_t *c, const char *what, const char *query, co
 static int webset_request(web_conn_t *c, const char *what, const char *query, const char *body, int head);      /* -webset.c: settings, servers */
 static int webdata_request(web_conn_t *c, const char *what, const char *query, const char *body, int head);     /* -webdata.c: statistics, sky, fixes, exports */
 static void webdata_feed(dev_t_ *d, const gpsstate_t *g, int flags);        /* cmd_web(), after every report */
+static int webdata_offset(double *ms);
 
 /* One whole request is in c->in: its header lines end at end, the body follows. */
 static void web_answer(web_conn_t *c, int end, const char *body)
@@ -824,6 +825,7 @@ static int cmd_web(dev_t_ *d, int port, int asked)
         status_fill(&web.st, d, reports, flags, losses, holdover_update(&ho, flags, plat_tick_ms()), &web.g, &mon);
         web.st.have_ready = own_ready(&web.st.ready);
         own_lock_since(&web.st.lock, &web.st.ready);
+        web.st.have_offset = webdata_offset(&web.st.computer_offset_ms);
         web_poll();
     }
     web_close();

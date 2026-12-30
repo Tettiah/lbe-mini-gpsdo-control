@@ -929,6 +929,9 @@ static int webdata_request(web_conn_t *c, const char *what, const char *query, c
     return 1;
 }
 
+/* This computer's clock minus GPS time, for "live". 1 = known. */
+static int webdata_offset(double *ms) { return clock_check_get(&wd_clock, ms, NULL); }
+
 /* After every report, also while nobody looks and while the web app is closed: then with the messages the history has on. */
 static void webdata_feed(dev_t_ *d, const gpsstate_t *g, int flags)
 {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # sudo bash chrony-real.sh watch | use DELAY_MS | off - connects chrony with the service that has the real device, on Raspberry Pi OS or Debian.
 #   watch  chrony only compares (noselect): the computer's clock goes on following the network servers
-#   use    chrony may follow the device; DELAY_MS is the figure of "measure-delay", 0 to 2000. The network servers stay as well
+#   use    chrony may follow the device; DELAY_MS is the figure of "measure-delay", a whole number from 0 to 2000. The network servers stay as well
 #   off    takes all of it out again
 # It writes two files of its own and the lines chrony= and delay= of the service's configuration, and restarts both services.
 # It opens nothing to the network. The configuration as it was before the first run is kept as FILE.before-chrony.
@@ -12,7 +12,7 @@ usage() { sed -n 2,5p "$0"; exit 2; }
 case "${1:-}" in
     watch) [ $# = 1 ] || usage; OPT=" noselect"; DELAY= ;;
     use) [ $# = 2 ] || usage; OPT=; DELAY=$2
-        [[ $DELAY =~ ^[0-9]{1,4}(\.[0-9]{1,3})?$ ]] && [ "${DELAY%%.*}" -le 2000 ] || { echo "DELAY_MS is a number from 0 to 2000"; exit 2; } ;;
+        [[ $DELAY =~ ^[0-9]{1,4}$ ]] && [ "$DELAY" -le 2000 ] || { echo "DELAY_MS is a whole number from 0 to 2000"; exit 2; } ;;
     off) [ $# = 1 ] || usage ;;
     *) usage ;;
 esac
