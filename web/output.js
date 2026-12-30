@@ -611,7 +611,7 @@ draw.help = () => {
     return [el('dt', '', a), el('dd', '', ouPages[k])];
   }));
 };
-const webVersion = '0.3.0';                            /* of this page, apart from the program: bump it when the page changes (SemVer) */
+const webVersion = '0.3.1';                            /* of this page, apart from the program: bump it when the page changes (SemVer) */
 const ouList = () => { location.hash = 'terminal'; ouRun('help'); };
 $('ouhelplist').onclick = ouList;
 draw.about = () => {
@@ -660,7 +660,7 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.`);
-$('ousite').onclick = () => { open('https://www.stratuo.com', '_blank', 'noopener,noreferrer'); };
+$('ousite').onclick = () => { open('https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html', '_blank', 'noopener,noreferrer'); };
 $('oudiag').onclick = async () => {
   let t;
   try { const j = await api('diagnostics'); if (!j.text || j.ok === false) throw new Error(); t = j.text; } catch (e) { ouSay('ouabsay', 'Copy failed: the service does not answer.', 'bad'); return; }
