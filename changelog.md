@@ -9,6 +9,7 @@ Written and checked with the simulator only: on Windows, with MSYS2's POSIX gcc,
 
 ### Added
 - Web app: every page of the Windows app. New are Dashboard, Stability, X-Y plot, NMEA server, Automation, Alerts, NTP server, Terminal, Help and About; Sky plot, Satellites, History, Position, Frequency, Events and Settings have the functions of the Windows pages (trails, heat map, sky estimate and mask, antenna test, log, CSV and PDF export, survey, reference, other plans, own frequencies, profiles). Not in the browser: notification area, start with Windows, *Open folder* and the choice between several devices. Simulator only.
+- Web app: *About* shows two versions, that of the Raspberry Pi package (such as `1.0.3+dev20261230.0120`, with *test build* or the release date) and that of the web interface, which has a number of its own from now on: 0.3.0 (`webVersion` in `web/output.js`). API: `build`, `released` and `platform` in `live`.
 - Web app: the appearance is Black until another one is chosen on *Settings* (it was System).
 - Web app: the page *NTP server* is in the menu from the start and can be hidden on *Settings* (in the Windows and Pi apps it is still hidden until it is ticked). The server itself stays off until it is switched on.
 - Web app and API: commands of the command line run in the service, up to four at once, with their output while they run, a question before a change, *Stop*, and the files of `log`, `save` and `selftest -o` as downloads. Profiles kept by the service (up to 50: from a file, from the device's settings, load, download, delete), the saved antenna tests and the surveys. Commands from the web read and write no file named by the user, run no other program for alerts and start no server. Simulator only.
@@ -459,7 +460,7 @@ The version jumps from 0.0.33 to 0.3.5.
 
 ## [0.0.32] - 2026-11-30
 
-Fixes from the first write test on a real device (tests/hardware/hardware-test-2026-11-30.md).
+Fixes from the first write test on a real device ([tests/hardware/hardware-test-2026-11-30.md](tests/hardware/hardware-test-2026-11-30.md)).
 
 ### Fixed
 - `ntp` typed in the app's terminal now uses the **Correction** saved on the NTP page, and says so, unless the line gives its own `--delay`. Before, it served time without any correction: 69 ms out on the test device instead of about 4 ms.
@@ -936,7 +937,7 @@ Fixes from the first write test on a real device (tests/hardware/hardware-test-2
 First numbered version.
 
 ### Added
-- **Protocol analysis** of the original VB6 "mini GPS Clock Configuration" v1.10 app (analysis.md): USB HID 1DD2:2211, feature-report commands, read-back layout, input reports, UBX messages and the Si5324/Si5328 divider model. Includes an annotated disassembly and the scripts that made it.
+- **Protocol analysis** of the original VB6 "mini GPS Clock Configuration" v1.10 app ([analysis.md](analysis.md)): USB HID 1DD2:2211, feature-report commands, read-back layout, input reports, UBX messages and the Si5324/Si5328 divider model. Includes an annotated disassembly and the scripts that made it.
 - **minigps CLI** (`cli/minigps.exe`, 64-bit, static):
   - commands `list`, `info`, `status [-t SEC] [--sats]`, `plan FREQ`, `set FREQ [-y]`, `output on|off`, `drive 8|16|24|32`, `blink on|off`, `reg ADDR VALUE --force`
   - `-s SERIAL` to choose between several clocks, and `--version`
@@ -953,7 +954,7 @@ First numbered version.
   - **built-in terminal** that runs any minigps command, with command history and Stop or Ctrl+C. Every button runs its matching command there.
   - start-up options `--sim`, `--exec "CMD"` and `--freq F`
   - connects to the clock by itself and reconnects after an unplug
-- **Documentation**: a help guide with screenshots, docs/minigps-help.pdf (11 pages, built from `docs/minigps-help.html`); a console screenshot renderer (`docs/render-terminal.ps1`); and a window capture script for the app (`docs/capture-window.ps1`).
+- **Documentation**: a help guide with screenshots, [docs/minigps-help.pdf](docs/minigps-help.pdf) (11 pages, built from `docs/minigps-help.html`); a console screenshot renderer (`docs/render-terminal.ps1`); and a window capture script for the app (`docs/capture-window.ps1`).
 
 ### Known limitations
 - Tested only with the simulator; nothing has run on a real clock yet.

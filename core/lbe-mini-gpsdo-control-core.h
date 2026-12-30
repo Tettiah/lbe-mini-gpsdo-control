@@ -31,6 +31,9 @@
      gui/gtk/  every .c and .h, with gui/draw-cairo.c */
 #define MINIGPS_VERSION "1.0.3"
 #define MINIGPS_RELEASED "2026-12-18"
+#ifndef MINIGPS_BUILD                                     /* a package gives its own version, such as 1.0.3+dev20261230.0120 */
+#define MINIGPS_BUILD MINIGPS_VERSION
+#endif
 #if defined(_WIN64) || (!defined(_WIN32) && defined(__x86_64__))
 #define MINIGPS_PLATFORM "x64"
 #elif defined(__aarch64__)

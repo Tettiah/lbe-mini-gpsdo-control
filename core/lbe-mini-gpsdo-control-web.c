@@ -510,7 +510,8 @@ static void web_live(char *o, int n)
     char name[128];
     json_escape(name, sizeof name, svc.dev.info.product);
     status_fresh(&web.st, &pvt, &clk, &sat);
-    J("{\"product\":\"%s\",\"firmware\":\"%x.%02x\",\"simulator\":%s,\"read_only\":%s,\"led_blinks\":%s,\"history\":%s,\n\"status\":", name,
+    J("{\"product\":\"%s\",\"firmware\":\"%x.%02x\",\"simulator\":%s,\"read_only\":%s,\"led_blinks\":%s,\"history\":%s,\n"
+      "\"build\":\"" MINIGPS_BUILD "\",\"released\":\"" MINIGPS_RELEASED "\",\"platform\":\"" MINIGPS_PLATFORM "\",\n\"status\":", name,
       svc.dev.info.version >> 8, svc.dev.info.version & 0xFF, svc.sim ? "true" : "false", g_read_only ? "true" : "false",
       FLAG_GET(&svc.led) == 1 ? "true" : "false", FLAG_GET(&svc_hist.on) ? "true" : "false");
     if (k < n) k += status_json(&web.st, o + k, (size_t)(n - k));

@@ -611,16 +611,16 @@ draw.help = () => {
     return [el('dt', '', a), el('dd', '', ouPages[k])];
   }));
 };
+const webVersion = '0.3.0';                            /* of this page, apart from the program: bump it when the page changes (SemVer) */
 const ouList = () => { location.hash = 'terminal'; ouRun('help'); };
 $('ouhelplist').onclick = ouList;
 draw.about = () => {
   if (!ouEnter('about')) return;
   const s = live.status, d = s.device;
-  put($('ouver'), 'LBE-Mini GPSDO Control ' + s.version);
-  put($('ourel'), 'Version ' + s.version);
+  put($('ouver'), 'LBE-Mini GPSDO Control');
+  $('ouvers').replaceChildren(...[[/^arm/.test(live.platform) ? 'Raspberry Pi' : 'Service', live.build + (live.build === s.version ? ', released ' + live.released : ', test build') + ' (' + live.platform + ')'], ['Web interface', webVersion]].flatMap(q => [el('dt', '', q[0]), el('dd', '', q[1])]));
   $('oudevice').replaceChildren(...[['Model', d.connected ? live.product : 'not connected'], ...(d.connected ? [['Firmware', live.firmware], ['Serial number', d.serial || '-']] : [])].flatMap(q => [el('dt', '', q[0]), el('dd', '', q[1])]));
   ouSay('ouabsay', '');
-  api('diagnostics').then(j => { const m = /^LBE-Mini GPSDO Control (\S+) \((\S+)\), released (\S+)/.exec(j.text || ''); if (m) put($('ourel'), 'Version ' + m[1] + ' \u00b7 released ' + m[3] + ' \u00b7 ' + m[2]); }).catch(() => { });
 };
 /* A window with a text: the self-test, the license, and the diagnostics where copying failed. */
 let ouSave = null, ouTest = 0;

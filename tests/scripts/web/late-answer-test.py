@@ -45,6 +45,7 @@ try:
         h = {'Content-Type': 'application/json'}; h.update({'Authorization': 'Bearer ' + tok} if tok else {})
         return json.load(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:%d/api/v1/%s' % (PORT, p), json.dumps(body).encode() if body else None, h), timeout=20))
     tok, v = api('login', {'password': PW, 'token': True})['token'], None
+    j = api('live', tok=tok); want = os.environ.get('WEB_TEST_BUILD', j['status']['version']); ok('live has the version of the package', j['build'] == want and j['platform'] and j['released'], (j['build'], want))
     for _ in range(25):
         v = api('live', tok=tok)['status']['time']['computer_offset_ms']
         if v is not None: break

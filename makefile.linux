@@ -21,6 +21,10 @@
 CC        ?= cc
 PKGCONFIG ?= pkg-config
 CFLAGS    ?= -O2
+# BUILD=1.0.3+dev20261230.0120: the version of the package, shown in About of the web app (debian/rules gives it)
+ifneq ($(BUILD),)
+VERDEF    := -DMINIGPS_BUILD='"$(BUILD)"'
+endif
 PREFIX    ?= /usr/local
 UDEVDIR   ?= /etc/udev/rules.d
 UNITDIR   ?= /etc/systemd/system
@@ -75,13 +79,13 @@ $(PROG): $(OBJS)
 	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(if $(PKGS),`$(PKGCONFIG) --libs $(PKGS)`) $(LIBS)
 
 $(OUT)/cli.o: cli/lbe-mini-gpsdo-control-cli.c $(HEADS) | $(OUT)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(VERDEF) -c -o $@ $<
 
 $(OUT)/core.o: core/lbe-mini-gpsdo-control-core.c $(HEADS) | $(OUT)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(VERDEF) -c -o $@ $<
 
 $(OUT)/plat-linux.o: plat/plat-linux.c plat/plat.h | $(OUT) check-libs
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(PLATFLAGS) $(if $(PKGS),`$(PKGCONFIG) --cflags $(PKGS)`) -c -o $@ $<
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(VERDEF) $(PLATFLAGS) $(if $(PKGS),`$(PKGCONFIG) --cflags $(PKGS)`) -c -o $@ $<
 
 $(OUT):
 	mkdir -p $(OUT)
