@@ -100,7 +100,7 @@ lbe-mini-gpsdo-control-cli status -t 10</pre>
 <p>With the second package installed, restart the Pi once with <code>sudo reboot</code>, so that the desktop also gets the access rights from section 5. <b>LBE-Mini GPSDO Control</b> is then in the desktop menu. It uses the running service. On a touch screen it changes to larger controls by itself; <b>Settings</b>, <b>Touch layout</b> sets this by hand. The touch layout was designed for a 7-inch display with 1280 &times; 720 pixels and has so far been tried on a virtual screen only.</p>
 
 <h2>9. Optional: GPS time for chrony</h2>
-<div class="warn"><b>Read first.</b> GPS time arrives over USB tens of milliseconds late, and the delay is not constant. In a first measurement of 13 minutes it moved between 53 and 69 ms. Time servers on the internet are usually more accurate. The steps below therefore only let chrony <i>compare</i> the device (<code>noselect</code>); the clock of the Pi is not changed by it.</div>
+<div class="warn"><b>Read first.</b> GPS time arrives over USB tens of milliseconds late, and the delay is not constant. Two measurements gave 51 to 59 ms over one hour and 53 to 69 ms over 13 minutes. Time servers on the internet are usually more accurate. The steps below therefore only let chrony <i>compare</i> the device (<code>noselect</code>); the clock of the Pi is not changed by it.</div>
 <ol class="steps">
 <li>Tell chrony about the device:<br><span class="where pi">On the Raspberry Pi</span>
 <pre>echo "refclock SOCK /run/chrony.lbe-mini.sock refid GPS precision 1e-3 poll 4 filter 16 noselect" | sudo tee /etc/chrony/conf.d/lbe-mini.conf</pre></li>

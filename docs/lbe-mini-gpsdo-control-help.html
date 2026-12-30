@@ -803,7 +803,7 @@ It shares the saved simulator settings with the command-line tool.</p>
 </table>
 
 <h2 id="pi">10. Raspberry Pi 5 and Linux</h2>
-<div class="note"><b>Not yet tried on a Raspberry Pi or on Linux.</b> This holds for sections 10 to 12. The programs for Raspberry Pi OS (64-bit, Debian 13) are written, but have been built and tested on Windows with the simulator only. The answers of <code>lbe-mini-gpsdo-control-cli</code> shown in these sections come from such runs, with the names of files and services as they are meant to be on the Pi; those of <code>chrony-status</code> come from a stand-in for chrony. The installation, the systemd service, the groups, chrony, tmux and SSH to a Pi have not been tried: those steps follow the sources and the documentation of these programs.</div>
+<div class="note"><b>Tried on one Raspberry Pi 5 only.</b> This holds for sections 10 to 12. The packages, the service, the groups, SSH and the web app run there with a real device; chrony received its time but has not followed it, and the desktop app was tried on a virtual screen only. The answers of <code>lbe-mini-gpsdo-control-cli</code> shown in these sections come from runs with the simulator; those of <code>chrony-status</code> come from a stand-in for chrony.</div>
 <p>There are the same command-line program, a desktop app <code>lbe-mini-gpsdo-control-gtk</code> with the pages of the Windows app, and a system service. The manual pages (<code>man lbe-mini-gpsdo-control-cli</code>) list every option and setting.</p>
 <h3>Where the desktop app differs from the Windows app</h3>
 <table>

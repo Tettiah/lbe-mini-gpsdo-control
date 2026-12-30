@@ -1,7 +1,7 @@
 LBE-Mini GPSDO Control on Debian and Raspberry Pi OS
 ====================================================
 
-Not yet tried on a real Debian or Raspberry Pi OS system (2026-12-24).
+Tried on one Raspberry Pi 5 with Raspberry Pi OS (Debian 13, 64-bit) only (2026-12-29).
 
 Device without root
   The udev rule gives the device to the user at the desktop and to the group

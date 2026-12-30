@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""web-shots.py CLI WORKDIR OUTDIR - pictures of the web app for brochures and guides.
+"""web-shots.py CLI WORKDIR OUTDIR [PAGE...] - pictures of the web app for brochures and guides.
 Starts the service with the simulator and a made-up history on 127.0.0.1 only, logs in with a test password in headless Edge
-and saves PNGs. WORKDIR must be new. Needs Microsoft Edge; no other packages."""
+and saves PNGs. WORKDIR must be new. Give a few pages at a time (home, phone, ...): headless Edge can stop answering in a long run. Needs Microsoft Edge; no other packages."""
 import base64, json, math, os, pathlib, random, socket, struct, subprocess, sys, time, urllib.request
 cli, work, out = os.path.abspath(sys.argv[1]), pathlib.Path(sys.argv[2]).resolve(), pathlib.Path(sys.argv[3]).resolve()
 work.mkdir(parents=True); out.mkdir(parents=True, exist_ok=True)
@@ -63,10 +63,17 @@ try:
     p.do('Page.navigate', url='http://127.0.0.1:%d/' % PORT); time.sleep(3); p.shot('web-login')
     print('login', p.js("return (await fetch('api/v1/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:'%s'})})).status" % PW))
     p.do('Page.reload'); time.sleep(8)
-    for name, h in (('home', 900), ('dashboard', 1180), ('stability', 1000), ('sats', 900), ('freq', 900), ('events', 700), ('settings', 900), ('sky', 900), ('history', 900)):
+    want = sys.argv[4:]
+    for name, h in (('home', 900), ('dashboard', 1180), ('stability', 1000), ('sats', 900), ('freq', 900), ('events', 700), ('settings', 900), ('sky', 900), ('history', 900),
+                    ('position', 900), ('xy', 900), ('nmea', 900), ('automation', 1000), ('alerts', 1000), ('ntp', 1000), ('terminal', 900), ('help', 900), ('about', 900)):
+        if want and name not in want: continue
         p.size(1240, h); p.js("location.hash='%s'" % (name)); time.sleep(5)
         p.js("const s=[...document.querySelectorAll('section:not([hidden]) select')].find(x=>[...x.options].some(o=>o.text==='24 hours')); if(s){s.value=[...s.options].find(o=>o.text==='24 hours').value;s.dispatchEvent(new Event('change'))}"); time.sleep(3)
+        if name == 'freq': p.js("oufreq.value='28.8M';ouff.requestSubmit()"); time.sleep(3)
+        if name == 'terminal':
+            for c, w in (('plans 10M', 5), ('presets', 5)): p.js("ouin.value='%s';ouform.requestSubmit()" % c); time.sleep(w)
+        if name == 'sky' and want: time.sleep(150)               # trails need time
         p.shot('web-' + name)
-    p.size(390, 844, 2, True); p.js("location.hash='home'"); time.sleep(5); p.shot('web-phone')
+    if not want or 'phone' in want: p.size(390, 844, 2, True); p.js("location.hash='home'"); time.sleep(5); p.shot('web-phone')
 finally:
     view.kill(); serve.kill()

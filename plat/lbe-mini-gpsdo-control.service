@@ -1,5 +1,5 @@
 # lbe-mini-gpsdo-control.service - keeps the LBE-Mini open and serves it (systemd system service)
-# NOT YET TRIED ON LINUX (2026-12-21). Comes with the Debian package or "make install-service".
+# Tried on one Raspberry Pi 5 only (2026-12-29). Comes with the Debian package or "make install-service".
 # Users who may control the device through it: sudo usermod -aG lbe-mini USER, then log in again.
 
 [Unit]
