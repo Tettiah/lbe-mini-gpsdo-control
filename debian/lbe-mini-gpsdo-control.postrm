@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = remove ] && [ -z "$DPKG_ROOT" ] && command -v udevadm > /dev/null 2>&1; then
+    udevadm control --reload-rules 2> /dev/null || true
+fi
+
+# The service's own folder (StateDirectory= in the unit): the history and any CSV log. It can write nowhere else.
+# dpkg removes the configuration file. The account lbe-mini stays, as is usual in Debian (its number must not be given
+# to another account while a file may still belong to it), and so does everything in the users' home folders.
+# An earlier "make install-service" uses the same folder: while its unit is there, the history is that service's.
+if [ "$1" = purge ]; then
+    unit=$DPKG_ROOT/etc/systemd/system/lbe-mini-gpsdo-control.service
+    if [ -e "$unit" ] && [ "$(readlink "$unit")" != /dev/null ]; then       # to /dev/null: only masked
+        echo "lbe-mini-gpsdo-control: /var/lib/lbe-mini-gpsdo-control is kept, because $unit is there" >&2
+        echo "  (from 'make install-service' or 'systemctl edit --full'). Its configuration file is gone." >&2
+    else
+        rm -rf "$DPKG_ROOT/var/lib/lbe-mini-gpsdo-control"
+    fi
+fi
+
+#DEBHELPER#
+
+exit 0

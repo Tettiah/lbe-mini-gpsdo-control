@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><title>LBE-Mini GPSDO Control - Installation on a Raspberry Pi 5</title><link rel="stylesheet" href="guide.css"></head>
+<body>
+<div class="cover"><img src="img/lbe-mini-gpsdo-control-logo.svg" alt="Logo"><div><h1>Installation on a Raspberry Pi 5</h1><p>LBE-Mini GPSDO Control &middot; @EDITION@</p><p>Step by step: memory card, wiring, service and web app</p></div></div>
+
+<p>In this guide the Pi is named <code>gpsdo-pi</code> and the account <code>user</code>. Put your own names in their place. No monitor or keyboard is needed on the Pi.</p>
+<div class="warn"><b>Enter commands one line at a time.</b> The first <code>sudo</code> asks for your password; lines pasted along with it would be taken for the password.</div>
+
+<h2>1. What you need</h2>
+<table>
+<tr><th>Raspberry Pi</th><td>Raspberry Pi 5. The software was tested on the 4 GB model.</td></tr>
+<tr><th>Power supply</th><td>The official 27 W USB-C supply (5 V, 5 A) is recommended. A 5 V, 3 A supply also works, but the Pi then limits its USB ports to 600 mA in total. Avoid sharing a multi-port charger with other devices: some interrupt every port for a moment when something is plugged in.</td></tr>
+<tr><th>Memory card</th><td>microSD, 32 GB or more, and a card reader for the PC</td></tr>
+<tr><th>Device</th><td>Leo Bodnar Mini Precision GPS Reference Clock with its USB cable and GPS antenna</td></tr>
+<tr><th>Network</th><td>Ethernet cable or Wi-Fi, the same network as the PC</td></tr>
+<tr><th>Files</th><td>The two packages of LBE-Mini GPSDO Control for arm64: <code>lbe-mini-gpsdo-control_&hellip;_arm64.deb</code> and, for the desktop app, <code>lbe-mini-gpsdo-control-gtk_&hellip;_arm64.deb</code></td></tr>
+</table>
+
+<h2>2. Prepare the memory card</h2>
+<ol class="steps">
+<li>Install <b>Raspberry Pi Imager</b> from <code>www.raspberrypi.com/software</code> on the PC, insert the card and start Imager.</li>
+<li><b>Device:</b> Raspberry Pi 5.</li>
+<li><b>OS:</b> Raspberry Pi OS (64-bit), the recommended entry at the top. It must be based on Debian 13 &ldquo;Trixie&rdquo;; the 32-bit edition does not work.</li>
+<li><b>Storage:</b> your memory card. Everything on it will be erased.</li>
+<li><b>Customisation:</b>
+<table>
+<tr><th>Hostname</th><td><code>gpsdo-pi</code></td></tr>
+<tr><th>Localisation</th><td>your capital city; check the time zone</td></tr>
+<tr><th>User</th><td>a user name in lower case and a strong password</td></tr>
+<tr><th>Wi-Fi</th><td>only if you do not use a network cable</td></tr>
+<tr><th>Remote access</th><td><b>Enable SSH</b>. Password authentication is the simplest; public key authentication is safer if you already have an SSH key.</td></tr></table></li>
+<li><b>Write</b> the card, confirm, and wait until it has been verified.</li>
+</ol>
+
+<h2>3. Connect everything</h2>
+<figure><svg viewBox="0 0 720 270" width="100%" role="img" aria-label="Wiring: antenna to device, device by USB to the Raspberry Pi, power supply and network to the Pi, output to the equipment">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#10151f"/></marker></defs>
+<g fill="#fff" stroke="#10151f" stroke-width="2"><rect x="10" y="20" width="150" height="62" rx="8"/><rect x="250" y="20" width="190" height="62" rx="8" fill="#dbe9ff" stroke="#0a66d6"/><rect x="540" y="20" width="170" height="62" rx="8" fill="#fde1ec" stroke="#b0124f"/><rect x="250" y="190" width="190" height="62" rx="8"/><rect x="470" y="190" width="110" height="62" rx="8"/><rect x="600" y="190" width="110" height="62" rx="8"/></g>
+<g stroke="#10151f" stroke-width="2.5" fill="none" marker-end="url(#a)"><path d="M160 51H248"/><path d="M440 51H538"/><path d="M345 82V188"/><path d="M525 190V140H585V84"/><path d="M655 190V84"/></g>
+<g font-size="14" font-weight="600" fill="#10151f" text-anchor="middle"><text x="85" y="46">GPS antenna</text><text x="345" y="46">LBE-Mini</text><text x="625" y="46">Raspberry Pi 5</text><text x="345" y="226">Your equipment</text><text x="525" y="226">Power supply</text><text x="655" y="226">Router</text></g>
+<g font-size="12" fill="#465064" text-anchor="middle"><text x="85" y="66">open sky</text><text x="345" y="66">GPS reference</text><text x="625" y="66">service + web app</text><text x="489" y="42">USB</text><text x="204" y="42">antenna</text><text x="395" y="140">RF output</text><text x="545" y="132">USB-C</text><text x="683" y="140">network</text></g>
+</svg><figcaption>Connections. The LBE-Mini takes its power and data from the USB port of the Pi.</figcaption></figure>
+<ol class="steps">
+<li>Insert the memory card into the Pi. Leave the power off.</li>
+<li>Connect the GPS antenna to the antenna input of the LBE-Mini and place it with a clear view of the sky.</li>
+<li>Connect the LBE-Mini to a USB port of the Pi, directly and not through a hub.</li>
+<li>Connect the network cable, unless you use Wi-Fi.</li>
+<li>Connect the power supply last. The first start takes a few minutes.</li>
+<li>Connect the RF output to your equipment only when the frequency has been checked in section 6.</li>
+</ol>
+
+<h2>4. Log in and update the system</h2>
+<span class="where">On the PC, in PowerShell</span>
+<pre>ssh user@gpsdo-pi.local</pre>
+<p>At the first connection answer <code>yes</code> to the question about the host key, then enter your password. If the name is not found, use the address that your router shows for the Pi.</p>
+<span class="where pi">On the Raspberry Pi</span>
+<pre>grep VERSION_CODENAME /etc/os-release; dpkg --print-architecture
+<span class="out">VERSION_CODENAME=trixie
+arm64</span></pre>
+<p>If the answer differs, prepare the card again with the 64-bit system. Otherwise update and restart:</p>
+<pre>sudo apt update &amp;&amp; sudo apt full-upgrade -y
+sudo reboot</pre>
+
+<h2>5. Install the software</h2>
+<ol class="steps">
+<li>On the PC, put the two <code>.deb</code> files into a folder of their own named <code>lbe</code>. For a Pi without a monitor the first package is enough. Open PowerShell in the folder above it and copy it to the Pi:<br><span class="where">On the PC, in PowerShell</span>
+<pre>scp -r lbe user@gpsdo-pi.local:</pre></li>
+<li>Log in again and install:<br><span class="where pi">On the Raspberry Pi</span>
+<pre>sudo apt install ./lbe/*.deb</pre>
+<p>apt adds what is missing. This normally includes chrony, which takes over from the time service of the system.</p></li>
+<li>Give your account access to the service, then log out and in again:
+<pre>sudo usermod -aG lbe-mini,plugdev $USER
+exit</pre></li>
+</ol>
+
+<h2>6. Start the service and check the device</h2>
+<span class="where pi">On the Raspberry Pi</span>
+<pre>sudo systemctl enable --now lbe-mini-gpsdo-control
+systemctl is-active lbe-mini-gpsdo-control
+lbe-mini-gpsdo-control-cli info
+lbe-mini-gpsdo-control-cli status -t 10</pre>
+<div class="ok"><b>Expected:</b> <code>active</code>, then the device with its firmware and output frequency, then the reception with <code>GPS ok</code> and <code>PLL locked</code>. After a cold start this can take several minutes. From now on the service starts with the Pi.</div>
+<p><code>info</code> prints the serial number and <code>status</code> the position. Remove both before you publish the output.</p>
+
+<h2>7. Open the web app</h2>
+<ol class="steps">
+<li>Set a password of at least 8 characters. It is not shown while you type:<br><span class="where pi">On the Raspberry Pi</span>
+<pre>sudo lbe-mini-gpsdo-control-cli web-password --lan</pre></li>
+<li>Within five seconds the service opens the page. On any computer, tablet or phone in the same network open the address that the command printed, or:
+<pre>http://gpsdo-pi.local:10114/</pre></li>
+<li>Log in. <b>Home</b> shows signal, lock and output; <b>Frequency</b> changes the output after a confirmation.</li>
+</ol>
+<figure><img src="img/web-login.png" alt="The login page."><figcaption>The login page.</figcaption></figure>
+<figure><img src="img/web-home.png" alt="Home in the web app."><figcaption>Home in the web app.</figcaption></figure>
+<div class="warn"><b>Local network only.</b> The page uses HTTP without encryption. Do not forward port 10114 in the router. From elsewhere use a VPN or an SSH tunnel.</div>
+<p><code>sudo lbe-mini-gpsdo-control-cli web-password off</code> closes the page again.</p>
+
+<h2>8. Optional: screen on the Pi</h2>
+<p>With the second package installed, restart the Pi once with <code>sudo reboot</code>, so that the desktop also gets the access rights from section 5. <b>LBE-Mini GPSDO Control</b> is then in the desktop menu. It uses the running service. On a touch screen it changes to larger controls by itself; <b>Settings</b>, <b>Touch layout</b> sets this by hand. The touch layout was designed for a 7-inch display with 1280 &times; 720 pixels and has so far been tried on a virtual screen only.</p>
+
+<h2>9. Optional: GPS time for chrony</h2>
+<div class="warn"><b>Read first.</b> GPS time arrives over USB tens of milliseconds late, and the delay is not constant. In a first measurement of 13 minutes it moved between 53 and 69 ms. Time servers on the internet are usually more accurate. The steps below therefore only let chrony <i>compare</i> the device (<code>noselect</code>); the clock of the Pi is not changed by it.</div>
+<ol class="steps">
+<li>Tell chrony about the device:<br><span class="where pi">On the Raspberry Pi</span>
+<pre>echo "refclock SOCK /run/chrony.lbe-mini.sock refid GPS precision 1e-3 poll 4 filter 16 noselect" | sudo tee /etc/chrony/conf.d/lbe-mini.conf</pre></li>
+<li>Allow the service to write to chrony&rsquo;s socket:
+<pre>sudo mkdir -p /etc/systemd/system/chrony.service.d
+printf '[Service]\nExecStartPost=-+/bin/chown lbe-mini /run/chrony.lbe-mini.sock\n' | sudo tee /etc/systemd/system/chrony.service.d/lbe-mini.conf</pre></li>
+<li>Tell the service to send samples, and restart both, chrony first:
+<pre>echo "chrony=/run/chrony.lbe-mini.sock" | sudo tee -a /etc/lbe-mini-gpsdo-control.conf
+sudo systemctl daemon-reload
+sudo systemctl restart chrony
+sudo systemctl restart lbe-mini-gpsdo-control</pre></li>
+<li>After two minutes look at the result:
+<pre>lbe-mini-gpsdo-control-cli chrony-status</pre></li>
+</ol>
+<p>How to measure the delay and let chrony use the device is in the help guide, in the section <i>Time for the local network with chrony</i>.</p>
+
+<h2>10. Troubleshooting</h2>
+<table><thead><tr><th>Observation</th><th>Action</th></tr></thead>
+<tr><td><code>ssh</code> does not find the Pi</td><td>Wait a few minutes after the first start. Use the address from the router. Check that SSH was enabled in Imager.</td></tr>
+<tr><td>The service is not <code>active</code></td><td><code>journalctl -u lbe-mini-gpsdo-control -n 20</code> names the reason. If the device is not connected, the service tries again by itself.</td></tr>
+<tr><td>&ldquo;this user may not use it&rdquo;</td><td>Log out and in again after section 5. <code>id</code> must list <code>lbe-mini</code>.</td></tr>
+<tr><td>GPS signal stays missing</td><td>Move the antenna to open sky and wait several minutes. Check its connector.</td></tr>
+<tr><td>The web page does not open</td><td>Use the numeric address and <code>http://</code>, not <code>https://</code>. Set the password again <b>with</b> <code>--lan</code>.</td></tr>
+<tr><td>Login refused after several attempts</td><td>After five wrong passwords wait before you try again. A new password can be set as in section 7.</td></tr>
+<tr><td>The Pi restarts by itself</td><td><b>Events</b> in the web app lists power interruptions and low voltage. <code>vcgencmd get_throttled</code> should answer <code>throttled=0x0</code>. Replace the cable or the supply.</td></tr></table>
+
+<h2>11. Update and remove</h2>
+<p><b>Update:</b> first delete the old folder on the Pi with <code>rm -r ~/lbe</code>. Then put only the new packages into the folder <code>lbe</code> on the PC, copy it as in section 5 and run the same <code>apt install</code> line. A running service is restarted; settings and history are kept. Browsers have to log in again.</p>
+<p><b>Remove:</b> the first line keeps configuration and history, the second also deletes them (this cannot be undone). The desktop app goes with it.</p>
+<span class="where pi">On the Raspberry Pi</span>
+<pre>sudo apt remove lbe-mini-gpsdo-control
+sudo apt purge lbe-mini-gpsdo-control</pre>
+<p>If you carried out section 9, undo it with these lines. The second one is not needed after <code>purge</code>. If the program stays installed, then also run <code>sudo systemctl restart lbe-mini-gpsdo-control</code>.</p>
+<pre>sudo rm /etc/chrony/conf.d/lbe-mini.conf /etc/systemd/system/chrony.service.d/lbe-mini.conf
+sudo sed -i '/^chrony=/d' /etc/lbe-mini-gpsdo-control.conf
+sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart chrony
+sudo rm -f /run/chrony.lbe-mini.sock</pre>
+
+<p class="foot">LBE-Mini GPSDO Control &middot; Stratuo &middot; www.stratuo.com &middot; support@stratuo.com. For the Leo Bodnar Mini Precision GPS Reference Clock; not made or endorsed by Leo Bodnar Electronics. Pictures were taken with the built-in simulator.</p>
+</body>
+</html>

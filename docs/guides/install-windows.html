@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><title>LBE-Mini GPSDO Control - Installation on Windows</title><link rel="stylesheet" href="guide.css"></head>
+<body>
+<div class="cover"><img src="img/lbe-mini-gpsdo-control-logo.svg" alt="Logo"><div><h1>Installation on Windows</h1><p>LBE-Mini GPSDO Control &middot; @EDITION@</p><p>Step by step, from the download to the first frequency</p></div></div>
+
+<h2>What you need</h2>
+<table>
+<tr><th>Computer</th><td>Windows 11, 64-bit, with a free USB port. Administrator rights are not needed.</td></tr>
+<tr><th>Device</th><td>Leo Bodnar Mini Precision GPS Reference Clock with its USB cable and GPS antenna.</td></tr>
+<tr><th>Antenna location</th><td>A clear view of the sky. Behind a window is often not enough.</td></tr>
+<tr><th>Software</th><td>The ZIP file of LBE-Mini GPSDO Control for Windows. No driver and no other software is required.</td></tr>
+</table>
+
+<h2>Install</h2>
+<ol class="steps">
+<li><b>Close Leo Bodnar&rsquo;s configuration app</b> (mini GPS Clock Configuration) if it is running. Both programs cannot use the device at the same time.</li>
+<li><b>Unpack the ZIP.</b> Right-click it, choose <b>Extract All&hellip;</b> and select a permanent folder, for example <code>C:\tools\lbe-mini</code>. Do not start the program from inside the ZIP.
+<table><thead><tr><th>File</th><th>Purpose</th></tr></thead>
+<tr><td><code>lbe-mini-gpsdo-control.exe</code></td><td>The Windows app</td></tr>
+<tr><td><code>lbe-mini-gpsdo-control-cli.exe</code></td><td>The same functions for PowerShell and scripts</td></tr>
+<tr><td><code>lbe-mini-gpsdo-control-help.pdf</code></td><td>The full help guide</td></tr>
+<tr><td><code>license.txt</code></td><td>BSD 3-Clause licence</td></tr></table></li>
+<li><b>Connect the antenna</b> to the device&rsquo;s antenna input, then <b>connect the device to the PC</b> with the USB cable. Windows uses its own driver.</li>
+<li><b>Start</b> <code>lbe-mini-gpsdo-control.exe</code> with a double-click.
+<div class="warn"><b>If Windows shows &ldquo;Windows protected your PC&rdquo;:</b> the programs are not digitally signed, so SmartScreen may stop the first start. If you downloaded the ZIP from the publisher&rsquo;s own page, choose <b>More info</b>, then <b>Run anyway</b>. Otherwise do not run it.</div></li>
+<li><b>Wait for the lock.</b> The app finds the device by itself. The GPS signal usually comes within a minute; after a cold start it can take several minutes.
+<div class="ok"><b>Finished when</b> Home shows <b>GPS: SIGNAL OK</b> and <b>PLL: LOCKED</b>. <i>Ready to use</i> follows after 15 minutes of lock.</div></li>
+</ol>
+<figure><img src="img/10-gui-main.png" alt="Home with the device locked."><figcaption>Home with the device locked.</figcaption></figure>
+
+<h2>Set the output frequency</h2>
+<ol class="steps">
+<li>Open <b>Frequency</b> and type a value, for example <code>10M</code>, <code>28.8M</code> or <code>25M</code>.</li>
+<li>Press <b>Calculate</b>. The preview shows the plan and whether it is exact. Nothing has been written yet.</li>
+<li>Press <b>Write to device</b> and confirm. The app reads the settings back, compares them and waits for the PLL to lock.</li>
+</ol>
+<div class="warn"><b>Before writing:</b> equipment connected to the output receives the new frequency at once. <b>Save profile&hellip;</b> on the same page keeps the present settings, so that they can be loaded again.</div>
+<figure><img src="img/14-gui-write.png" alt="The Frequency page: running plan, preview and, below, the terminal."><figcaption>The Frequency page: running plan, preview and, below, the terminal.</figcaption></figure>
+
+<h2>Optional settings</h2>
+<table><thead><tr><th>Purpose</th><th>Where</th></tr></thead>
+<tr><td>Run in the background and start with Windows</td><td><b>Settings</b>: tick <b>Start with Windows, in the notification area</b>. If the folder is moved later, untick and tick it again.</td></tr>
+<tr><td>Black or dark appearance</td><td><b>Settings</b>, <b>Appearance</b></td></tr>
+<tr><td>Alerts for a lost signal or lock</td><td><b>Alerts</b>: Windows Event Log, a command or a webhook</td></tr>
+<tr><td>Try the app without a device</td><td>Start it with <code>--sim</code>, as shown below</td></tr></table>
+
+<h2>Check with the command line</h2>
+<p>Open the folder in File Explorer, right-click an empty area and choose <b>Open in Terminal</b>.</p>
+<span class="where">On the PC, in PowerShell</span>
+<pre>.\lbe-mini-gpsdo-control-cli.exe list
+.\lbe-mini-gpsdo-control-cli.exe info
+.\lbe-mini-gpsdo-control-cli.exe status -t 10</pre>
+<p><code>list</code> names the connected device, <code>info</code> shows its settings, <code>status</code> the reception for ten seconds. <code>list</code> and <code>info</code> print the serial number and <code>status</code> the position: remove both before you publish the output. The app itself with the simulator:</p>
+<pre>.\lbe-mini-gpsdo-control.exe --sim</pre>
+<div class="warn">The status bar then shows <i>Simulated device</i>. When you have finished, right-click the icon in the notification area and choose <b>Exit</b>. Closing the window only hides it, and the next double-click would show the simulator again instead of your device.</div>
+
+<h2>Troubleshooting</h2>
+<table><thead><tr><th>Observation</th><th>Action</th></tr></thead>
+<tr><td>No device is found</td><td>Close Leo Bodnar&rsquo;s app, unplug the device and plug it in again, try another cable and a USB port of the PC itself instead of a hub.</td></tr>
+<tr><td>The GPS signal stays missing</td><td>Move the antenna to a place with open sky and wait several minutes. Check its connector.</td></tr>
+<tr><td>GPS is OK, the PLL does not lock</td><td>Wait a minute. Then open <b>Frequency</b> and write your own frequency again, or choose another plan for it with <b>Other plans&hellip;</b></td></tr>
+<tr><td>Export PDF reports a missing printer</td><td>Switch on <i>Microsoft Print to PDF</i> in the optional features of Windows.</td></tr></table>
+
+<h2>Update and remove</h2>
+<p><b>End the app first</b> for both: closing the window only hides it. Right-click its icon in the notification area by the clock and choose <b>Exit</b>.</p>
+<p><b>Update:</b> replace the files in the folder with those of the new ZIP. Settings and history are kept.</p>
+<p><b>Remove:</b> before you end the app, untick <i>Start with Windows, in the notification area</i> on Settings. Then delete its folder. The commands below also delete the settings, the recorded history, the event log, saved antenna tests, surveys and reports. This cannot be undone.</p>
+<span class="where">On the PC, in PowerShell</span>
+<pre>Remove-Item -Recurse "$env:LOCALAPPDATA\lbe-mini-gpsdo-control"
+Remove-Item -Recurse "HKCU:\Software\lbe-mini-gpsdo-control"</pre>
+
+<p class="foot">LBE-Mini GPSDO Control &middot; Stratuo &middot; www.stratuo.com &middot; support@stratuo.com. For the Leo Bodnar Mini Precision GPS Reference Clock; not made or endorsed by Leo Bodnar Electronics. Pictures were taken with the built-in simulator.</p>
+</body>
+</html>

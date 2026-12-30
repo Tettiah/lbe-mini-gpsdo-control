@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>LockWatch logo</title>
+  <rect width="256" height="256" rx="56" fill="#0F1B2D"/>
+  <!-- lock ring with a gap for the satellite -->
+  <circle cx="128" cy="128" r="78" fill="none" stroke="#2DD4BF" stroke-width="14"
+          stroke-linecap="round" stroke-dasharray="436 54" transform="rotate(-26.5 128 128)"/>
+  <!-- satellite / lock-status dot -->
+  <circle cx="183.2" cy="72.8" r="13" fill="#FBBF24"/>
+  <!-- locked square-wave output -->
+  <path d="M76 150 H102 V106 H128 V150 H154 V106 H180" fill="none" stroke="#FFFFFF"
+        stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

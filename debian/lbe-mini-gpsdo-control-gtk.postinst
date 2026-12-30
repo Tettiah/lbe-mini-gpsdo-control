@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+
+# Files of an earlier "make install-gui" win over the package's: name them, never remove them.
+if [ "$1" = configure ]; then
+    for f in /usr/local/bin/lbe-mini-gpsdo-control-gtk \
+             /usr/local/share/applications/com.stratuo.lbe-mini-gpsdo-control.desktop \
+             /usr/local/share/icons/hicolor/scalable/apps/com.stratuo.lbe-mini-gpsdo-control.svg \
+             /usr/local/share/man/man1/lbe-mini-gpsdo-control-gtk.1; do
+        [ -e "$DPKG_ROOT$f" ] || continue
+        echo "lbe-mini-gpsdo-control-gtk: WARNING: $f from an earlier 'make install-gui'" >&2
+        echo "  is used instead of this package's file. It was left alone; remove it unless you want it." >&2
+    done
+fi
+
+#DEBHELPER#
+
+exit 0

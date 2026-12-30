@@ -1,0 +1,44 @@
+Source: lbe-mini-gpsdo-control
+Section: electronics
+Priority: optional
+Maintainer: Stratuo <support@stratuo.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-sequence-installsysusers,
+               libcurl4-openssl-dev,
+               libgtk-4-dev <!pkg.lbe-mini-gpsdo-control.nogtk>,
+               libhidapi-dev (>= 0.14),
+               pkgconf
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://www.stratuo.com
+
+Package: lbe-mini-gpsdo-control
+Architecture: linux-any
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Recommends: chrony
+Suggests: lbe-mini-gpsdo-control-gtk
+Description: control program and service for a Leo Bodnar mini GPS reference clock
+ Command line program for the Leo Bodnar Mini Precision GPS Reference Clock
+ (LBE-Mini, USB 1dd2:2211), a GPS-disciplined frequency reference. It shows
+ the GPS and PLL status, sets the output frequency and drive, records logs,
+ watches for a lost signal and has a full-screen text dashboard.
+ .
+ As a background service it keeps the device open, serves NMEA, UBX and
+ status data over TCP, gives time samples to chrony, keeps an event log, can
+ send alerts and lets the other commands use the device meanwhile. The service
+ is installed, but neither enabled nor started.
+
+Package: lbe-mini-gpsdo-control-gtk
+Architecture: linux-any
+Build-Profiles: <!pkg.lbe-mini-gpsdo-control.nogtk>
+Depends: lbe-mini-gpsdo-control (= ${binary:Version}),
+         librsvg2-common,
+         ${misc:Depends},
+         ${shlibs:Depends}
+Description: desktop app for a Leo Bodnar mini GPS reference clock
+ GTK 4 app for the Leo Bodnar Mini Precision GPS Reference Clock (LBE-Mini,
+ USB 1dd2:2211): settings, status, sky plot, satellites, history, stability,
+ position, servers and exports.
+ .
+ It works beside the background service of the package
+ lbe-mini-gpsdo-control, or opens the device itself.

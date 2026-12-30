@@ -1,0 +1,4 @@
+# Leo Bodnar LBE-Mini GPS reference (USB 1dd2:2211): access without root.
+# The Debian package has it in /usr/lib/udev/rules.d, "make install" puts it in /etc/udev/rules.d, where it
+# is used instead of the package's. "uaccess" is for the user at the desktop, the group for SSH sessions.
+KERNEL=="hidraw*", ATTRS{idVendor}=="1dd2", ATTRS{idProduct}=="2211", TAG+="uaccess", GROUP="plugdev", MODE="0660"

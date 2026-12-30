@@ -1,0 +1,54 @@
+#!/usr/bin/make -f
+# debian/rules - builds the two packages through makefile.linux. NOT YET RUN ON LINUX (2026-12-22).
+# Usual way in: make -f makefile.linux deb   (tools/build-deb.sh)
+# Without the desktop app (needs no GTK): the build profile pkg.lbe-mini-gpsdo-control.nogtk (NO_GTK=1 with make deb)
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+DPKG_EXPORT_BUILDFLAGS = 1
+include /usr/share/dpkg/buildflags.mk
+include /usr/share/dpkg/pkg-info.mk
+
+# the one source of the version number
+APP_VERSION := $(shell sed -n 's/^.define MINIGPS_VERSION "\(.*\)"/\1/p' core/lbe-mini-gpsdo-control-core.h)
+GTK := $(filter lbe-mini-gpsdo-control-gtk,$(shell dh_listpackages))
+
+MK   = $(MAKE) -f makefile.linux
+DIRS = DESTDIR=$(CURDIR)/debian/tmp PREFIX=/usr UDEVDIR=/usr/lib/udev/rules.d UNITDIR=/usr/lib/systemd/system CONFDIR=/etc
+
+%:
+	dh $@ --buildsystem=makefile
+
+# the build makes a folder of this name (Debian Policy 4.9). A phony target needs a recipe of its own: make looks for no
+# pattern rule for it
+.PHONY: build
+build:
+	dh $@ --buildsystem=makefile
+
+# debian/changelog must be for this version: 1.4.0, or 1.4.0+something
+override_dh_auto_configure:
+	@v='$(DEB_VERSION)'; if [ -z '$(APP_VERSION)' ] || [ "$${v%%+*}" != '$(APP_VERSION)' ]; then \
+	  echo "debian/changelog has version $$v, but MINIGPS_VERSION is '$(APP_VERSION)'" >&2; exit 1; fi
+
+override_dh_auto_build:
+	dh_auto_build -- -f makefile.linux all $(if $(GTK),gui)
+
+# the simulator only: no device, and no network but 127.0.0.1. debhelper leaves it out with DEB_BUILD_OPTIONS=nocheck
+override_dh_auto_test:
+	dh_auto_test -- -f makefile.linux
+
+override_dh_auto_install:
+	$(MK) install-package $(DIRS)
+	$(if $(GTK),$(MK) install-package-gui $(DIRS))
+
+override_dh_auto_clean:
+	$(MK) clean
+
+# Installing must not take the device: the service is not enabled and not started. An upgrade restarts it only if it is
+# running (with these three options debhelper writes "try-restart"). With --no-start debhelper writes nothing that stops
+# it when the package is removed: debian/lbe-mini-gpsdo-control.prerm does that.
+override_dh_installsystemd:
+	dh_installsystemd --no-enable --no-start --restart-after-upgrade
+
+# debhelper would compress files over 4 kB: the app opens the help guide by its name, and chrony-pps.conf names pi5-pps.md
+override_dh_compress:
+	dh_compress -X.pdf -X.md

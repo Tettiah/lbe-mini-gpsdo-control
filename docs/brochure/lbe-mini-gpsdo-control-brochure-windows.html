@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>LBE-Mini GPSDO Control for Windows - Brochure</title>
+<link rel="stylesheet" href="brochure.css">
+</head>
+<body>
+<section class="sheet front">
+    <div class="brand">
+        <img src="img/lbe-mini-gpsdo-control-logo.svg" alt="LBE-Mini GPSDO Control logo">
+        <div class="kicker">Windows &middot; @EDITION@</div>
+    </div>
+    <h1>LBE-Mini <span>GPSDO Control</span></h1>
+    <p class="for">for the Leo Bodnar Mini Precision GPS Reference Clock</p>
+    <p class="tagline">Configuration, monitoring and long-term records of a GPS-disciplined reference.</p>
+    <img class="hero" src="img/dev-45-gui-black.png" alt="Dashboard in the Black theme">
+    <div class="pills">
+        <span class="pill">365 Hz &ndash; 812.5 MHz</span>
+        <span class="pill">GPS &middot; GLONASS &middot; Galileo</span>
+        <span class="pill">NMEA &middot; JSON &middot; Prometheus</span>
+        <span class="pill">Windows 11, 64-bit</span>
+        <span class="pill">Free &middot; BSD 3-Clause</span>
+    </div>
+    <div class="trio">
+        <div><b>Configuration</b>Divider plan with GPS reference, VCO and BWSEL, shown before it is written and read back afterwards.</div>
+        <div><b>Monitoring</b>GPS signal, PLL lock with start time, holdover, C/N0 per satellite, receiver clock drift.</div>
+        <div><b>Records</b>Up to five years of history, an event log, CSV and PDF export.</div>
+    </div>
+    <div class="foot">
+        <div><b>Portable: no installer, no driver.</b>Desktop app and command-line tool.</div>
+        <div style="text-align: right">Stratuo &middot; www.stratuo.com</div>
+    </div>
+</section>
+<section class="sheet back">
+    <h2>Functions</h2>
+    <div class="features">
+        <div class="feature"><h3>Frequency synthesis</h3><p>Any frequency from 365 Hz to 812.5 MHz with up to nine decimals, or entered as a period. Where no exact plan exists, the closest is offered with its deviation. Alternative plans can be compared. After a write every field is compared and the PLL lock awaited.</p></div>
+        <div class="feature"><h3>Lock supervision</h3><p>GPS signal, fix and PLL state with loss count and holdover time. The start of the present lock is given as date, UTC time, epoch and duration. A ready indication follows after a set time of lock.</p></div>
+        <div class="feature"><h3>Satellites and antenna</h3><p>Sky plot with trails, C/N0 heat map and horizon mask; signal by constellation; antenna test with saved results for comparing locations.</p></div>
+        <div class="feature"><h3>Stability</h3><p>Availability over a day to five years, Allan deviation and drift histogram of the receiver clock. These describe the receiver, not the output signal.</p></div>
+        <div class="feature"><h3>Alerts</h3><p>Loss and return of signal, fix or lock; limits for satellites, C/N0 and holdover. Output to the Windows Event Log, a command or a webhook.</p></div>
+        <div class="feature"><h3>Interfaces</h3><p>NMEA 0183 server, JSON status and Prometheus metrics, read-only UBX bridge, and the command line for PowerShell and scripts.</p></div>
+    </div><div class="shots"><figure><img src="img/dev-12-gui-plan.png" alt="Frequency: plan preview for 28.8 MHz."><figcaption>Frequency: plan preview for 28.8 MHz.</figcaption></figure><figure><img src="img/dev-23-gui-sky.png" alt="Sky plot with heat map and horizon mask."><figcaption>Sky plot with heat map and horizon mask.</figcaption></figure><figure><img src="img/dev-42-gui-stability.png" alt="Stability: availability, Allan deviation, drift."><figcaption>Stability: availability, Allan deviation, drift.</figcaption></figure></div><div class="band">Specification</div><table class="spec"><tr><th>Supported device</th><td>Leo Bodnar Mini Precision GPS Reference Clock (USB 1DD2:2211)</td></tr><tr><th>Output</th><td>365 Hz to 812.5 MHz (published range of the device: 400 Hz to 810 MHz; the app warns outside it); drive 8, 16, 24 or 32 mA; on/off</td></tr><tr><th>System</th><td>Windows 11, 64-bit; no driver, runtime or administrator rights</td></tr><tr><th>History</th><td>1 s resolution for the last hour, averages for up to 5 years; about 6 MB</td></tr><tr><th>Appearance</th><td>Light, Dark, Dark blue, Black, or as the system</td></tr><tr><th>Without a device</th><td>Built-in simulator: start with <code>--sim</code></td></tr></table><div class="foot">
+        <div><b>LBE-Mini GPSDO Control @EDITION@ &middot; Stratuo &middot; www.stratuo.com</b><span>Pictures: built-in simulator.</span></div>
+        <div><span>For the Leo Bodnar Mini Precision GPS Reference Clock. Not made or endorsed by Leo Bodnar Electronics.</span></div>
+    </div>
+</section>
+</body>
+</html>

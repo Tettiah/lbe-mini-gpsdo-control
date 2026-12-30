@@ -1,0 +1,133 @@
+<section data-page="nmea" data-name="NMEA server" hidden>
+<p class="card seshut" hidden></p>
+<div class="two setwo"><div class="card"><h2>Server</h2>
+<div class="row"><label class="sw"><input type="checkbox" id="se-nmea-on"> NMEA server</label><label class="sw"><input type="checkbox" id="se-nmea-lan"> Allow other computers</label></div>
+<div class="serow"><label for="se-nmea-port">Port</label><div><input class="senum" id="se-nmea-port" inputmode="numeric" maxlength="5" autocomplete="off" value="10110"></div></div>
+<div class="serow"><label for="se-nmea-addr">Address</label><div class="row"><input class="seaddr" id="se-nmea-addr" readonly><button type="button" id="se-nmea-copy">Copy</button></div></div>
+<p class="dim" id="se-nmea-more" hidden></p>
+<p class="sestate" id="se-nmea-state" role="status">...</p>
+<p class="sesay" role="status"></p>
+</div>
+<div class="card"><h2>What is sent</h2>
+<div class="serow" role="group" aria-labelledby="se-sentl"><span id="se-sentl">Sentences</span><div class="row"><label class="sw"><input type="checkbox" data-sent="RMC"> RMC</label><label class="sw"><input type="checkbox" data-sent="GGA"> GGA</label><label class="sw"><input type="checkbox" data-sent="ZDA"> ZDA</label><label class="sw"><input type="checkbox" data-sent="GSA"> GSA</label><label class="sw"><input type="checkbox" data-sent="GSV"> GSV</label><label class="sw"><input type="checkbox" data-sent="VTG"> VTG</label><label class="sw"><input type="checkbox" data-sent="GLL"> GLL</label></div></div>
+<div class="serow"><label for="se-talker">Talker ID</label><div><select id="se-talker" data-set="talker"><option value="auto">Automatic (GP or GN)<option value="gp">Always GP<option value="gn">Always GN</select></div></div>
+<div class="serow"><label for="se-position">Position</label><div><select id="se-position" data-set="position"><option value="exact">Exact<option value="rounded">Rounded to about 1 km<option value="none">Left out (time only)</select></div></div>
+<p class="dim" id="se-poshid" hidden>The position is hidden (setting of the service): it is left out in any case.</p>
+<p class="sesay" role="status"></p>
+</div></div>
+<div class="card"><h2>Connected</h2><div class="scroll"><table id="se-nmea-tab" hidden><thead><tr><th>Address<th>Connected since<th><span class="dim"></span></thead><tbody id="se-nmea-clients"></tbody></table></div><p class="dim" id="se-nmea-none">No program is connected.</p>
+<p class="sesay" role="status"></p>
+</div>
+<div class="card dim senote">Sends time, position and satellites as NMEA 0183 over TCP. In the other program choose a TCP connection to the address above; 127.0.0.1 is the computer of the service itself. Changes to the sentences, talker ID and position apply at once. Allow other computers lets anyone on your network connect, with no password, and they receive what the Position setting gives away; switch the server off to change it. Untick GSV if a program is slow or confused by many satellites; choose Always GP for older programs that ignore GN sentences.</div>
+</section>
+
+<section data-page="automation" data-name="Automation" hidden>
+<p class="card seshut" hidden></p>
+<div class="two setwo"><div class="card"><h2>Status for monitoring tools</h2>
+<div class="row"><label class="sw"><input type="checkbox" id="se-http-on"> Status server</label><label class="sw"><input type="checkbox" id="se-http-lan"> Allow other computers</label></div>
+<div class="serow"><label for="se-http-port">Port</label><div><input class="senum" id="se-http-port" inputmode="numeric" maxlength="5" autocomplete="off" value="10111"></div></div>
+<div class="serow"><label for="se-http-addr">Address</label><div class="row"><input class="seaddr" id="se-http-addr" readonly><button type="button" id="se-http-copy">Copy</button></div></div>
+<p class="dim" id="se-http-more" hidden></p>
+<p class="sestate" id="se-http-state" role="status">...</p>
+<p class="sesay" role="status"></p>
+</div>
+<div class="card"><h2>UBX bridge for u-center and PyGPSClient</h2>
+<div class="row"><label class="sw"><input type="checkbox" id="se-ubx-on"> UBX bridge</label><label class="sw"><input type="checkbox" id="se-ubx-lan"> Allow other computers</label></div>
+<div class="serow"><label for="se-ubx-port">Port</label><div><input class="senum" id="se-ubx-port" inputmode="numeric" maxlength="5" autocomplete="off" value="10112"></div></div>
+<div class="serow"><label for="se-ubx-addr">Address</label><div class="row"><input class="seaddr" id="se-ubx-addr" readonly><button type="button" id="se-ubx-copy">Copy</button></div></div>
+<p class="dim" id="se-ubx-more" hidden></p>
+<p class="sestate" id="se-ubx-state" role="status">...</p>
+<p class="sesay" role="status"></p>
+<div class="scroll"><table id="se-ubx-tab" hidden><thead><tr><th>Address<th>Connected since<th><span class="dim"></span></thead><tbody id="se-ubx-clients"></tbody></table></div><p class="dim" id="se-ubx-none">No program is connected.</p>
+</div></div>
+<div class="card"><h2>Automatic profiles</h2>
+<div class="row"><label class="sw"><input type="checkbox" id="se-conn-on"> When device</label><input id="se-serial" size="12" maxlength="120" placeholder="any serial" aria-label="Serial number of the device" autocomplete="off" spellcheck="false"><label for="se-conn">connects, load</label><select id="se-conn"></select></div>
+<div class="row"><label class="sw"><input type="checkbox" id="se-time-on"> Every day at</label><input id="se-time" type="time" value="06:00" aria-label="Time, hours:minutes" required><label for="se-time-prof">load</label><select id="se-time-prof"></select></div>
+<p class="sestate" id="se-auto-state" role="status"></p>
+<p class="sesay" role="status"></p>
+<p class="dim" id="se-noprof" hidden>The service keeps no profile yet. Save one on the page Frequency.</p></div>
+<div class="card dim senote"><p>The status server answers /status (JSON) and /metrics (Prometheus). The UBX bridge passes on the receiver's own messages and ignores anything sent to it, so it cannot change the receiver. The status server gives the device's state, never its position; the bridge also passes on your exact position. Allow other computers only on a network you trust, and switch a server off to change it.</p>
+Profiles are applied without asking, and only while the service runs: at its start, when the device connects, and at once when you switch it on. Nothing is written if the device has the same settings. The daily time is the local time of the service's computer.</div>
+</section>
+
+<section data-page="alerts" data-name="Alerts" hidden>
+<p class="card seshut" hidden></p>
+<div class="card"><h2>Alert actions</h2>
+<div class="row"><label class="sw"><input type="checkbox" data-set="alerts"> Report alerts with these actions</label></div>
+<div class="row"><label class="sw"><input type="checkbox" data-set="syslog"> Write it to the system log</label></div>
+<div class="serow"><span>Run command</span><div id="se-run" class="dim"></div></div>
+<div class="serow"><label for="se-webhook">Webhook URL</label><div class="row"><input class="setext" style="flex:1 1 200px" id="se-webhook" data-set="webhook" maxlength="511" placeholder="https://..." autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"><button type="button" id="se-hook">Test</button></div></div>
+<div class="serow"><label for="se-format">Message format</label><div><select id="se-format" data-set="webhook_format"><option value="auto">Automatic<option value="json">JSON<option value="ntfy">Text for ntfy</select></div></div>
+<p class="sestate" id="se-al-state" role="status"></p>
+<p class="sesay" role="status"></p>
+</div>
+<div class="two setwo"><div class="card"><h2>What is reported</h2>
+<p class="dim">GPS signal, GPS fix and PLL lock are always reported. 0 switches one of the limits off. The numbers count while the alert actions are on.</p>
+<div class="row"><label for="se-hold">A change must last</label><input class="senum" id="se-hold" data-set="hold" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="se-hold-u" data-lo="0" data-hi="3600"><span id="se-hold-u">s</span></div>
+<div class="row"><label for="se-min_sats">Fewer than</label><input class="senum" id="se-min_sats" data-set="min_sats" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="se-min_sats-u" data-lo="0" data-hi="50"><span id="se-min_sats-u">satellites in use</span></div>
+<div class="row"><label for="se-min_signal">Mean signal below</label><input class="senum" id="se-min_signal" data-set="min_signal" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="se-min_signal-u" data-lo="0" data-hi="60"><span id="se-min_signal-u">dBHz</span></div>
+<div class="row"><label for="se-max_holdover">Holdover longer than</label><input class="senum" id="se-max_holdover" data-set="max_holdover" inputmode="numeric" maxlength="5" autocomplete="off" aria-describedby="se-max_holdover-u" data-lo="0" data-hi="10080"><span id="se-max_holdover-u">min</span></div>
+<p class="sesay" role="status"></p>
+</div>
+<div class="card"><h2>Still running</h2>
+<div class="row"><label class="sw"><input type="checkbox" id="se-heartbeat-on"> Send a message every</label><input class="senum" id="se-heartbeat" aria-label="Hours between the messages" inputmode="numeric" maxlength="3" autocomplete="off" value="24"><span>hours</span></div>
+<p class="sesay" role="status"></p>
+<h2 style="margin-top:14px">Output off after a long loss of lock</h2>
+<div class="row"><label class="sw"><input type="checkbox" id="se-output_off_after-on"> Switch the output off when the PLL has had no lock for</label><input class="senum" id="se-output_off_after" aria-label="Minutes without lock" inputmode="numeric" maxlength="4" autocomplete="off" value="30"><span>minutes</span></div>
+<p class="dim">The output stays off until you switch it on again.</p>
+<p class="sesay" role="status"></p>
+</div></div>
+<div class="card"><h2>Reports</h2>
+<div class="row"><select id="se-report" data-set="report" aria-label="Reports"><option value="off">Off<option value="week">Every week<option value="month">Every month</select><label class="sw"><input type="checkbox" data-set="report_send"> Send the main figures as a message</label><button type="button" id="se-now">Report now...</button></div>
+<p class="sestate" id="se-rep-state" role="status"></p>
+<p class="sesay" role="status"></p>
+<div id="se-rep" hidden><pre id="se-rep-text" tabindex="0" aria-label="Report"></pre><div class="row" style="margin:10px 0 0"><button type="button" id="se-rep-save">Download</button><button type="button" id="se-rep-close">Close</button></div></div></div>
+<div class="card dim senote">The webhook gets a JSON post with "text" and "content", which Slack, Discord, Mattermost and Home Assistant accept, or plain text with a title for an ntfy topic; Automatic chooses by the address. A report is a text file in the folder of the event log. The device's alerts are in Events in any case. For a sound and a notice in this browser see Settings.</div>
+</section>
+
+<section data-page="events" data-name="Events" hidden>
+<div class="row" id="evtypes" role="group" aria-label="Show"></div>
+<div class="row"><button id="evread" type="button">Refresh</button><a class="sebtn" id="evexport" href="api/v1/events.csv" download="lbe-mini-gpsdo-control-events.csv">Export CSV</a><span class="dim" id="evnote" role="status"></span></div>
+<div class="card scroll"><table><thead><tr id="evhead"></tr></thead><tbody id="evrows"></tbody></table></div>
+</section>
+
+<section data-page="ntp" data-name="NTP server" hidden>
+<p class="card seshut" hidden></p>
+<div class="two setwo"><div class="card"><h2>Server</h2>
+<div class="row"><label class="sw"><input type="checkbox" id="se-ntp-on"> NTP server</label><label class="sw"><input type="checkbox" id="se-ntp-lan"> Allow other computers</label></div>
+<div class="serow"><label for="se-ntp-port">Port</label><div><input class="senum" id="se-ntp-port" inputmode="numeric" maxlength="5" autocomplete="off" value="123"></div></div>
+<div class="serow"><label for="se-delay">Correction</label><div class="row"><input class="senum" id="se-delay" data-set="delay" maxlength="6" autocomplete="off" aria-describedby="se-delay-u" data-lo="-10000" data-hi="10000"><span id="se-delay-u">ms added to the time</span></div></div>
+<div class="serow"><label for="se-ntp-addr">Address</label><div class="row"><input class="seaddr" id="se-ntp-addr" readonly><button type="button" id="se-ntp-copy">Copy</button></div></div>
+<p class="dim" id="se-ntp-more" hidden></p>
+<p class="sestate" id="se-ntp-state" role="status">...</p>
+<p class="sesay" role="status"></p>
+</div>
+<div class="card"><h2>chrony</h2><pre id="se-chrony" style="margin:0;font:inherit">Asking chrony...</pre><div class="scroll"><table id="se-chr-tab" hidden><thead><tr><th>Computer<th>Requests<th>Not answered<th>Last</thead><tbody id="se-chr"></tbody></table></div></div></div>
+<div class="card senote"><p><b>Experimental: this does not replace a real NTP server.</b></p>
+<div class="dim"><p>Use it to set a computer's clock roughly, on a network you trust. For anything that depends on the time, use a proper NTP server or a GPS receiver with a pulse output; on a Raspberry Pi, chrony with the background service is the supported way.</p>
+<ul><li>No pulse signal over USB: the time arrives tens of milliseconds late, and the delay changes with the computer, its load and the USB port. The correction is one fixed guess.<li>It still answers as stratum 1, so clients may trust it more than better servers. Do not mix it with other time servers.<li>About 5 seconds after GPS is lost it stops giving time. It has no holdover.<li>It runs only while the service runs.<li>No authentication and no rate limit. Allow other computers only on a network you trust.<li>Most clients only use port 123, which is usually held by chrony, systemd-timesyncd or the Windows Time service already.<li>Tested on one PC only. Serving other computers has not been tested.</ul></div></div>
+</section>
+
+<div id="se-set" hidden>
+<div class="card"><h2>Alerts in this browser</h2>
+<div class="row"><label class="sw"><input type="checkbox" id="se-sound"> Alert sound</label><button type="button" id="se-try">Play it</button></div>
+<div class="row"><label class="sw"><input type="checkbox" id="se-note"> Show a notice on every page</label></div>
+<p class="dim">Both are kept in this browser and work while this page is open in it. A browser plays a sound only after a click or a key in the page.</p></div>
+<p class="card seshut" hidden></p>
+<div class="card"><h2>Device</h2>
+<div class="row"><label class="sw"><input type="checkbox" id="se-ro"> Read-only</label><span class="dim">No change of frequency, output, drive or registers can be made through the service.</span></div>
+<div class="row"><label class="sw"><input type="checkbox" id="se-hide"> Hide the position</label></div>
+<div class="row"><label for="se-ready_after">Ready after</label><input class="senum" id="se-ready_after" data-set="ready_after" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="se-ready_after-u" data-lo="1" data-hi="1440"><span id="se-ready_after-u">minutes of lock</span></div>
+<p class="dim" id="se-lock" hidden></p>
+<p class="sesay" role="status"></p>
+</div>
+<div class="card"><h2>History</h2>
+<div class="row"><label class="sw"><input type="checkbox" id="se-hist"> Keep history for up to 5 years on the service's computer</label></div>
+<div class="row"><button type="button" id="se-clear">Clear saved history...</button></div>
+<p class="sesay" role="status"></p>
+</div>
+<div class="card"><h2>Experimental</h2>
+<div class="row"><label class="sw"><input type="checkbox" id="se-ntpmenu"> Show the NTP server page (experimental, unsupported)</label></div>
+<p class="sesay" role="status"></p>
+</div>
+</div>

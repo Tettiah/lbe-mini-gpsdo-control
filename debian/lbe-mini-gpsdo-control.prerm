@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+# "dh_installsystemd --no-start" writes no code that stops the service (see debian/rules). Not on an upgrade: there the
+# new package's postinst restarts it.
+if [ "$1" = remove ] && [ -z "$DPKG_ROOT" ] && [ -d /run/systemd/system ]; then
+    deb-systemd-invoke stop lbe-mini-gpsdo-control.service > /dev/null || true
+fi
+
+#DEBHELPER#
+
+exit 0

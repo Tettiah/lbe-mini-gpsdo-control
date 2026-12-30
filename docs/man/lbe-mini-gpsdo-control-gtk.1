@@ -1,0 +1,279 @@
+.\" Manual page of lbe-mini-gpsdo-control-gtk. The makefile puts the version in.
+.\" tests/scripts/phase5/check-man.py compares its options, pages and settings with the program.
+.TH LBE-MINI-GPSDO-CONTROL-GTK 1 2026-12-24 "LBE-Mini GPSDO Control @VERSION@" "User Commands"
+.SH NAME
+lbe-mini-gpsdo-control-gtk \- desktop app for a Leo Bodnar Mini Precision GPS Reference Clock
+.SH SYNOPSIS
+.B lbe-mini-gpsdo-control-gtk
+.RI [ options ]
+.br
+.B lbe-mini-gpsdo-control-gtk
+.RB [ \-\-history\-dir
+.IR DIR ]
+.RB [ \-\-range
+.IR KEY ]
+.B \-\-export\-csv
+.I FILE
+.RB [ \-\-with\-position ]
+|
+.B \-\-export\-pdf
+.I FILE
+.SH DESCRIPTION
+.B lbe-mini-gpsdo-control-gtk
+shows and changes the settings of the Leo Bodnar Mini Precision GPS Reference Clock (LBE-Mini, USB 1dd2:2211): status,
+sky plot, satellites and antenna tests, history, stability, position and survey, frequency, servers, alerts, events,
+reports and exports.
+.PP
+When a service or another program of the package has the device, the app shows its live data and works through it.
+It then loads no automatic profile and leaves alert actions, messages and reports to a service or another copy of the app.
+While that program is read-only or hides the position, the app does so too.
+When a service ends, the app waits 8 seconds for it to come back and then opens the device itself.
+.PP
+When no other program has the device, the app opens it itself, and the commands of
+.BR lbe-mini-gpsdo-control-cli (1)
+then run through the app.
+.PP
+Started without options while a copy is running, it brings that copy to the front.
+.SH OPTIONS
+The options count for this run and leave the saved settings alone, apart from
+.BR \-\-set .
+.TP
+.B \-\-sim
+Use a simulated device instead of a real one.
+.TP
+.BI \-\-exec " COMMAND"
+Run a command of
+.BR lbe-mini-gpsdo-control-cli (1)
+in the app's terminal at the start.
+Up to 16 times.
+.TP
+.BI \-\-page " NAME"
+Start on this page:
+.BR home ", " dashboard ", " sky ", " satellites ", " history ", " stability ", " position ", " xy ", "
+.BR frequency ", " nmea ", " automation ", " alerts ", " events ", " ntp ", " terminal ", " help ", " about " or " settings .
+.TP
+.BR \-\-history ", " \-\-sky
+Start on the history page or the sky plot.
+.TP
+.B \-\-window
+Also open the chart of the starting page in a window of its own.
+.TP
+.BR \-\-theme " " system | light | dark | blue | black
+Colours.
+.TP
+.BI \-\-freq " F"
+Fill in the frequency box and calculate the plan.
+Nothing is written.
+.TP
+.BI \-\-range " KEY"
+Time range:
+.BR 5m ", " 15m ", " 1h ", " 6h ", " 24h ", " 7d ", " 30d ", " 90d ", " 1y " or " 5y .
+.TP
+.B \-\-heat
+Sky plot as a heat map.
+.TP
+.B \-\-estimate
+Show the estimate of the sky visibility.
+.TP
+.B \-\-by\-network
+Colour the satellite bars by network.
+.TP
+.BI \-\-mask " TEXT"
+Horizon mask, for example "10, 90-180:35".
+.TP
+.BI \-\-ref " TEXT"
+Reference position in decimal degrees: latitude, longitude.
+.TP
+.BR \-\-x " \fINAME\fR, " \-\-y " \fINAME\fR"
+Axes of the X-Y plot:
+.BR time ", " best ", " average ", " used ", " drift ", " east ", " north " or " alt .
+.TP
+.BR \-\-plot " " heat | dots
+Style of the position page.
+.TP
+.BI \-\-log " FILE"
+Start to record to this CSV file.
+.TP
+.BI \-\-history\-dir " DIR"
+Keep the history in this folder.
+.TP
+.BI \-\-demo\-history " YEARS"
+With
+.BR \-\-sim :
+fill the history with made-up data, up to 5 years.
+.TP
+.BR \-\-nmea ", " \-\-http ", " \-\-ubx ", " \-\-ntp " \fIPORT\fR"
+Start this server on this port.
+.TP
+.BI \-\-size " W\fRx\fIH"
+Size of the window, at least 400x300.
+.TP
+.BI \-\-set " NAME\fR=\fIVALUE"
+Save a setting first (see
+.BR SETTINGS ).
+Can be repeated.
+.TP
+.B \-\-version
+Print the version.
+.TP
+.BR \-h ", " \-\-help
+Print the options.
+.SS Export without a window
+No device is needed; the saved history of the range is read, from the folder of your own history
+.RI ( ~/.local/share/lbe-mini-gpsdo-control )
+or the one that
+.B \-\-history\-dir
+names.
+.PP
+While the system service has the device, the app writes nothing in your own folder: the history is the service's, in
+.IR /var/lib/lbe-mini-gpsdo-control ,
+which root and the group
+.B lbe-mini
+may read.
+Export from the app's window, or name that folder.
+.TP
+.BI \-\-export\-csv " FILE"
+Write a CSV file and quit.
+.TP
+.B \-\-with\-position
+Add latitude, longitude and altitude to it.
+.TP
+.BI \-\-export\-pdf " FILE"
+Write a PDF report on A4 and quit.
+.SH SETTINGS
+The names for
+.B \-\-set
+are those of the settings file.
+.TP
+.BR theme ", " range ", " mask ", " reference ", " x\-axis ", " y\-axis
+As the options above.
+.TP
+.BR sky\-heat ", " sky\-estimate ", " sky\-trails ", " by\-network ", " position\-heat
+Charts: 0 or 1.
+.TP
+.BR alert\-sound ", " keep\-history ", " ntp\-menu
+Sound on an alert, keep the history on disk, show the page of the NTP server: 0 or 1.
+.TP
+.BR nmea\-on ", " nmea\-lan ", " ntp\-on ", " ntp\-lan ", " http\-on ", " http\-lan ", " ubx\-on ", " ubx\-lan
+A server runs, and other computers can connect to it: 0 or 1.
+.TP
+.BR nmea\-port ", " ntp\-port ", " http\-port ", " ubx\-port
+Ports.
+.TP
+.BR nmea\-sentences " (0 to 127), " nmea\-talker " (0 to 2), " nmea\-position " (0 to 2)"
+NMEA output, as numbers of the choices on the NMEA page.
+.TP
+.B ntp\-delay
+Correction of the NTP server in ms.
+.TP
+.BR act\-system\-log ", " act\-command ", " act\-webhook
+Alerts to the system log (0 or 1), command and web address for alerts.
+.TP
+.BR act\-format " (0 to 2)"
+Message format of the webhook: automatic, JSON or text for ntfy.
+.TP
+.BR alert\-hold " (0 to 3600), " alert\-sats " (0 to 50), " alert\-signal " (0 to 60), " alert\-holdover " (0 to 10080)"
+Seconds that a change must last, and the limits for the satellites in use, the mean signal in dBHz and the holdover in
+minutes. A limit of 0 is off.
+.TP
+.BR heartbeat " (0 to 168)"
+Hours between two messages that the app is running; 0 is off.
+.TP
+.BR report " (0 to 2), " report\-send " (0 or 1)"
+Reports: off, each week or each month; send the main figures as a message.
+.TP
+.BR lock\-off " (0 or 1), " lock\-off\-min " (1 to 1440)"
+Switch the output off when the PLL has had no lock for so many minutes.
+.TP
+.BR auto\-conn\-on ", " auto\-serial ", " auto\-conn\-profile
+Load a profile when a device connects.
+.TP
+.BR auto\-time\-on ", " auto\-time ", " auto\-time\-profile
+Load a profile each day at HH:MM.
+.TP
+.BR read\-only ", " hide\-position
+No change of the device from the app, and the position left out: 0 or 1.
+.TP
+.BR ready\-after " (1 to 1440)"
+Minutes of lock until the output counts as ready to use.
+.TP
+.BR touch " (0 to 2), " full\-screen " (0 or 1)"
+The layout for a small touch screen, with large controls: automatic (when a touch screen is found), on or off; it fills the
+screen. The desktop's on\-screen keyboard comes when a box is touched.
+.TP
+.BI favourites " NAME" | "FREQUENCY" ; ...
+The buttons of My frequencies.
+.SH EXIT STATUS
+.TP
+.B 0
+Done.
+.TP
+.B 1
+An export failed, or the app could not start, for example without a desktop.
+.TP
+.B 2
+Wrong option or value.
+.SH ENVIRONMENT
+.TP
+.B GPSDO_SIM
+Any value but 0 is the same as
+.BR \-\-sim .
+.TP
+.BR XDG_CONFIG_HOME ", " XDG_DATA_HOME
+Base folders of the settings and the history.
+.SH FILES
+.TP
+.I ~/.config/lbe-mini-gpsdo-control/gtk.ini
+Settings.
+.TP
+.I ~/.config/autostart/com.stratuo.lbe-mini-gpsdo-control.desktop
+Written when the app is to start with the desktop.
+.TP
+.I ~/.local/share/lbe-mini-gpsdo-control/history.bin
+History, for up to 5 years, with the average position. In the folder of
+.B \-\-history\-dir
+if one is given;
+.I sky.bin
+is always beside it.
+.TP
+.I ~/.local/share/lbe-mini-gpsdo-control/sky.bin
+Trails and heat map of the sky plot.
+.TP
+.I ~/.local/share/lbe-mini-gpsdo-control/events.csv
+Event log;
+.I events-1.csv
+has the older part once it has passed 4 MB.
+.TP
+.I ~/.local/share/lbe-mini-gpsdo-control/antenna.csv
+Saved antenna tests.
+.TP
+.I ~/.local/share/lbe-mini-gpsdo-control/survey.csv
+Results of position surveys, with the position.
+.TP
+.I ~/.local/share/lbe-mini-gpsdo-control/reports/
+Reports of a week or month, for example
+.IR report-2026-w51.txt .
+.TP
+.I /usr/share/doc/lbe-mini-gpsdo-control/lbe-mini-gpsdo-control-help.pdf
+Help guide.
+.PP
+Removing the package leaves the files in the home folder.
+.SH EXAMPLES
+Look at the app without a device:
+.PP
+.RS 4
+.nf
+lbe-mini-gpsdo-control-gtk \-\-sim \-\-page dashboard
+.fi
+.RE
+.PP
+A PDF report of the last week, from your own history and from the system service's:
+.PP
+.RS 4
+.nf
+lbe-mini-gpsdo-control-gtk \-\-range 7d \-\-export\-pdf week.pdf
+lbe-mini-gpsdo-control-gtk \-\-history\-dir /var/lib/lbe-mini-gpsdo-control \-\-range 7d \-\-export\-pdf week.pdf
+.fi
+.RE
+.SH SEE ALSO
+.BR lbe-mini-gpsdo-control-cli (1)

@@ -1,0 +1,15 @@
+[Desktop Entry]
+# The GTK 4 app's menu entry for Linux desktops (labwc on Raspberry Pi OS, GNOME and others).
+# Comes with the Debian package or "make install-gui". NOT YET TRIED ON LINUX.
+Type=Application
+Version=1.5
+Name=LBE-Mini GPSDO Control
+GenericName=GPS reference clock control
+Comment=Settings, status, history and servers for the Leo Bodnar Mini Precision GPS Reference Clock
+Exec=lbe-mini-gpsdo-control-gtk
+Icon=com.stratuo.lbe-mini-gpsdo-control
+Terminal=false
+Categories=Utility;
+Keywords=GPS;GPSDO;clock;frequency;reference;NMEA;Leo Bodnar;
+StartupNotify=true
+SingleMainWindow=true

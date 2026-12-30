@@ -1,0 +1,70 @@
+LBE-Mini GPSDO Control on Debian and Raspberry Pi OS
+====================================================
+
+Not yet tried on a real Debian or Raspberry Pi OS system (2026-12-24).
+
+Device without root
+  The udev rule gives the device to the user at the desktop and to the group
+  plugdev (for SSH). Check with "id"; to add yourself, then log in again:
+      sudo usermod -aG plugdev $USER
+
+Service
+  It is installed, but not enabled and not started, as it takes the device.
+      sudo nano /etc/lbe-mini-gpsdo-control.conf
+      sudo systemctl enable --now lbe-mini-gpsdo-control
+      sudo usermod -aG lbe-mini $USER        (then log in again)
+  An upgrade restarts it if it is running. Removing the package stops it. If
+  you install the package again after that, an enabled service stays stopped
+  until the next start of the computer, or: sudo systemctl start ...
+
+  A configuration file that you deleted does not come back with an upgrade, and
+  the service does not run without one. Copy it from
+      /usr/share/doc/lbe-mini-gpsdo-control/examples/lbe-mini-gpsdo-control.conf
+
+Time server
+  chrony is recommended, so apt installs it unless told not to. On Debian it
+  takes the place of systemd-timesyncd. An example for its configuration:
+      /usr/share/doc/lbe-mini-gpsdo-control/examples/chrony-lbe-mini.conf
+  chrony makes its socket for root only. The example has the line for
+  "sudo systemctl edit chrony" that gives it to the account lbe-mini.
+  To install without chrony: apt install --no-install-recommends ...
+  "lbe-mini-gpsdo-control-cli chrony-status" says whether chrony uses the
+  device, and if not, why.
+  With a second receiver that has a pulse per second (not yet tried):
+      /usr/share/doc/lbe-mini-gpsdo-control/pi5-pps.md
+      /usr/share/doc/lbe-mini-gpsdo-control/examples/chrony-pps.conf
+
+Event log, alerts and reports
+  The service keeps the event log events.csv in /var/lib/lbe-mini-gpsdo-control
+  ("lbe-mini-gpsdo-control-cli events --system" shows it, for members of the
+  group lbe-mini). Alerts, the still-running message, reports and "output off
+  after a long loss of lock" are off until they are switched on in
+  /etc/lbe-mini-gpsdo-control.conf. That file can be read by every user of the
+  computer. If you put a secret webhook address in it:
+      sudo chown root:lbe-mini /etc/lbe-mini-gpsdo-control.conf
+      sudo chmod 640 /etc/lbe-mini-gpsdo-control.conf
+
+Earlier "make install"
+  Its files in /usr/local/bin, /etc/udev/rules.d and /etc/systemd/system are
+  used instead of the package's. The package names them when it is installed
+  and does not remove them. To remove them, in the source folder:
+      sudo make -f makefile.linux uninstall-service uninstall uninstall-gui \
+          uninstall-man
+  Both installs use the same service name, so this also stops and disables the
+  package's service. If you use it, switch it on again:
+      sudo systemctl enable --now lbe-mini-gpsdo-control
+
+  Both also use /etc/lbe-mini-gpsdo-control.conf. If yours differs from the
+  package's, dpkg asks at the first installation; Enter keeps yours. Without a
+  terminal to answer on, the installation stops there, unless told in advance:
+      sudo apt install -o Dpkg::Options::=--force-confold ...
+
+Removing
+  "apt remove" keeps /etc/lbe-mini-gpsdo-control.conf and the history, event
+  log and reports in /var/lib/lbe-mini-gpsdo-control. "apt purge" removes both,
+  also when the configuration comes from an earlier "make install": copy it
+  first if you go back to that. The folder stays while the earlier install's
+  unit, /etc/systemd/system/lbe-mini-gpsdo-control.service, is there. The
+  account lbe-mini stays (sudo userdel lbe-mini), as do each user's own settings
+  and files in ~/.config and ~/.local/share, and changes made with
+  "systemctl edit".

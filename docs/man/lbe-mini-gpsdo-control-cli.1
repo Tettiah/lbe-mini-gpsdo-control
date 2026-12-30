@@ -1,0 +1,789 @@
+.\" Manual page of lbe-mini-gpsdo-control-cli. The makefile puts the version in.
+.\" tests/scripts/phase5/check-man.py compares its commands, options and keys with the program.
+.TH LBE-MINI-GPSDO-CONTROL-CLI 1 2026-12-24 "LBE-Mini GPSDO Control @VERSION@" "User Commands"
+.SH NAME
+lbe-mini-gpsdo-control-cli \- control a Leo Bodnar Mini Precision GPS Reference Clock
+.SH SYNOPSIS
+.B lbe-mini-gpsdo-control-cli
+.RB [ \-\-sim ]
+.RB [ \-\-direct ]
+.RB [ \-\-read\-only ]
+.RB [ \-\-hide\-position ]
+.RB [ \-s
+.IR SERIAL ]
+.I COMMAND
+.RI [ args ]
+.br
+.B lbe-mini-gpsdo-control-cli
+.BR \-\-version " | " \-\-help
+.SH DESCRIPTION
+.B lbe-mini-gpsdo-control-cli
+shows the state of the Leo Bodnar Mini Precision GPS Reference Clock (LBE-Mini, USB 1dd2:2211), sets its output
+frequency and drive, records logs, watches for a lost signal and serves its data to other programs.
+.PP
+Only one program can have the device open.
+While a service
+.RB ( serve ),
+the desktop app or
+.B tui
+has it, the commands
+.BR info ", " status ", " log ", " watch ", " antenna ", " sky ", " diag ", " set ", " save ", "
+.BR load ", " output ", " drive ", " blink ", " reg ", " ready ", " clock ", " survey " and " selftest
+run through that program.
+Questions are asked, and files read and written, on the side of the command.
+.PP
+Commands that change the frequency plan show it, ask before they write it
+.RB ( \-y
+answers yes), then read it back, compare every field and wait for the PLL to lock.
+.BR output " and " drive
+ask only when standard input is a terminal, so scripts need no change;
+.B blink
+does not ask.
+.SH OPTIONS
+These go with every command.
+.TP
+.B \-\-sim
+Use a simulated device instead of a real one.
+It can stand anywhere on the line.
+.TP
+.BI \-s " SERIAL"
+Use the device with this serial number, when more than one is connected.
+.B list
+shows the numbers.
+.TP
+.B \-\-direct
+Open the device in this program even when a service has it.
+.TP
+.B \-\-read\-only
+Refuse every change of frequency, output, drive and registers; reading and
+.B blink
+stay.
+It can stand anywhere on the line.
+With
+.BR serve " and " tui
+it holds for as long as they run, and for the clients of a service as well.
+.TP
+.B \-\-hide\-position
+Leave the position out:
+.BR status " and " log
+leave it blank,
+.B nmea
+sends none, and
+.B ubx
+does not start, because its data holds it.
+With
+.B serve
+it goes for the servers and for all commands that run through the service.
+The file of the long-term history still holds the average position.
+.TP
+.B \-\-version
+Print the version and the licence notice.
+The word
+.B version
+does the same.
+.TP
+.BR \-h ", " \-\-help
+Print the list of commands.
+.SH COMMANDS
+Times are whole seconds.
+.BR log ", " watch ", " tui ", " serve " and the servers"
+run until Ctrl+C unless
+.B \-t
+sets a time;
+.B status
+does so with
+.BR "\-t 0" .
+.SS Status
+.TP
+.B list
+List the connected devices.
+.TP
+.B info
+Show the output state and the frequency plan.
+.TP
+.BR status " [" \-t " \fISEC\fR] [" \-\-sats ]
+Live GPS and PLL status, for 10 seconds unless
+.B \-t
+says otherwise.
+.B \-\-sats
+adds a line for each satellite.
+tAcc is the receiver's own estimate of its time accuracy, without the delay over USB.
+A leap second is named once when the receiver announces one.
+.TP
+.BR ready " [" \-\-after " \fIMIN\fR] [" \-\-wait "] [" \-t " \fISEC\fR]"
+Has the PLL been locked for
+.I MIN
+minutes (1 to 1440, default 15)?
+The exit code is 0 for yes and 4 for not yet.
+.B \-\-wait
+waits until it is, at most
+.B \-t
+seconds when given; without it,
+.B \-t
+is how long to watch before the answer.
+A running service knows the time since it started; without one it counts from the start of the command.
+This is a rule of time, not a measurement.
+.TP
+.BR clock " [" \-t " \fISEC\fR] [" \-\-delay " \fIMS\fR]"
+The clock of this computer minus GPS time, compared for 20 seconds unless
+.B \-t
+says otherwise.
+The delay of the time over USB is in the result unless
+.B \-\-delay
+takes it out.
+It never sets a clock.
+.TP
+.BR sky " [" \-t " \fISEC\fR]"
+Sky plot and table of the satellite positions, collected for 5 seconds unless
+.B \-t
+says otherwise.
+.TP
+.BR antenna " [" \-t " \fISEC\fR] [" \-\-name " \fITEXT\fR]"
+Average signal strength, over 60 seconds unless
+.B \-t
+says otherwise, to compare antenna positions.
+.B \-\-name
+saves the result under that name (at most 40 characters).
+.TP
+.BR antenna " " \-\-list
+Show the saved tests, best first, each with its difference to the newest.
+.TP
+.BI "antenna \-\-delete" " N"
+Remove the test with this number in the list.
+.TP
+.BR survey " [" \-t " \fISEC\fR]"
+Average position over a long time, 172800 seconds (two days) unless
+.B \-t
+says otherwise (at least 60), with its spread.
+Leave the antenna still.
+Ctrl+C ends it early with the result so far.
+The result is for the reference position of the desktop app: it improves the plots, not the timing.
+It is saved, with the position (see
+.BR FILES ).
+.TP
+.BR selftest " [" \-t " \fISEC\fR] [" \-o " \fIFILE\fR]"
+Check the device, the reception and this computer, over 20 seconds unless
+.B \-t
+says otherwise (5 to 3600), without changing anything.
+Each check gives PASS, WARN, FAIL or SKIP with the reason.
+.B \-o
+also writes the report to a file.
+It does not hold the position.
+.TP
+.BR tui " [" \-t " \fISEC\fR]"
+Full-screen dashboard with a command line, for a terminal or SSH, from 80 x 24.
+The output frequency is shown with up to 9 decimals.
+Keys: F1 or ? help, F2 output, F3 drive, F4 frequency, Enter runs a command, Up and Down recall earlier ones, Esc stops
+a running one; q, F10 or Ctrl+C quit.
+When standard input or output is not a terminal it prints status lines.
+.TP
+.B diag
+Details for a bug report.
+They do not hold the position.
+.TP
+.B help
+Print the list of commands.
+.SS Recording and alerts
+.TP
+.BR log " [" \-t " \fISEC\fR] [" \-i " \fISEC\fR] [" \-o " \fIFILE\fR]"
+Record the status to a CSV file, a row every
+.B \-i
+seconds (1 to 86400, default 1).
+Without
+.B \-o
+the file is
+.IR lbe-mini-gpsdo-control-log-DATE-TIME.csv
+in the current folder.
+An existing file is added to.
+The file holds the position.
+.TP
+.BR watch " [" \-t " \fISEC\fR]"
+Report a lost GPS signal, fix or PLL lock, and its recovery.
+.TP
+.BI report " FILE"
+Reliability and Allan deviation from a log file.
+No device is needed.
+.TP
+.BR "report \-\-period" " " week | month " [" \-\-previous "] [" \-\-history " \fIDIR\fR] [" \-\-system ]
+Report on this week (from Monday) or month so far, by local time, from the long-term history: time covered, GPS signal and
+lock, losses, satellites and signal strength, and the alerts in the event log.
+.B \-\-previous
+takes the one before.
+The history is read from its usual folder, with
+.B \-\-system
+from that of the system service, or from
+.IR DIR .
+No device is needed.
+.TP
+.BR events " [" \-n " \fIN\fR] [" \-\-since " \fIYYYY\-MM\-DD\fR] [" \-o " \fIFILE\fR] [" \-y "] [" \-\-system ]
+Print the event log: the newest 20 events, the newest
+.IR N ,
+or all from a day on.
+Times and the day are UTC.
+.B \-o
+writes them to a CSV file instead;
+.B \-y
+writes over an existing one without asking.
+The service writes its start and stop, connection, lost signal, lock and fix with their recovery, and alerts; every
+command writes the settings it changes.
+The log never holds the position or a web address.
+.PP
+.BR log " and " watch
+also take:
+.TP
+.BI \-\-hold " SEC"
+How long a change must last before it counts (0 to 3600, default 3).
+.TP
+.B \-\-beep
+Sound the terminal bell on an alert or recovery.
+.TP
+.BR \-\-syslog ", " \-\-event\-log
+Send each alert and recovery to the system log, under the name
+.BR lbe-mini-gpsdo-control .
+Both do the same.
+.TP
+.BI \-\-run " COMMAND"
+Run
+.I COMMAND
+through
+.B /bin/sh
+on each alert and recovery (see
+.BR ENVIRONMENT ).
+.TP
+.BI \-\-webhook " URL"
+Post each alert and recovery to this http or https address.
+.TP
+.BR \-\-webhook\-format " " auto | json | ntfy
+.B ntfy
+posts a readable sentence with a title, a priority and a tag to an ntfy topic,
+.B json
+a JSON text for Slack, Mattermost, Discord and others.
+.B auto
+(the default) takes ntfy when the host is ntfy.sh or begins with "ntfy.", else JSON.
+.PP
+.BR \-\-syslog ", " \-\-event\-log ", " \-\-run ", " \-\-webhook " and " \-\-webhook\-format
+do not work through a service; use
+.B \-\-direct
+or stop the service, or give them to
+.BR serve .
+.PP
+More kinds of alert, all off (0) unless set:
+.TP
+.BI \-\-min\-sats " N"
+Fewer than
+.I N
+satellites in use (0 to 50).
+.TP
+.BI \-\-min\-signal " DBHZ"
+The mean signal strength of the satellites in use is below this (0 to 60 dBHz).
+.TP
+.BI \-\-max\-holdover " MIN"
+Holdover for longer than this many minutes (0 to 10080).
+.PP
+Few or weak satellites are not reported while the signal or the fix is lost, and for 30 seconds after.
+.SS Settings of the device
+.TP
+.B presets
+List the frequency presets, whose names
+.BR plan ", " plans " and " set
+take.
+.TP
+.BR plan " \fIFREQ\fR [" \-\-plan " \fIN\fR]"
+Compute a frequency plan without writing it.
+No device is needed.
+.TP
+.BR plans " \fIFREQ\fR [" \-n " \fICOUNT\fR]"
+List the best plans for a frequency, 1 to 20 (default 5): GPS reference, dividers, oscillator frequency and its range.
+The one in the device is marked, when there is a device.
+.TP
+.BR set " \fIFREQ\fR [" \-y "] [" \-\-plan " \fIN\fR] [" \-\-no\-wait ]
+Compute a plan and write it.
+.I FREQ
+is in Hz or with k, M or G (10M, 28.8M, 1000, 1000.5), the name of a preset, or a period in s, ms, us or ns
+(100us, 40ns), with up to 9 decimal places.
+When the device cannot make it exactly, the closest value is offered.
+.TP
+.BI \-\-plan " N"
+With
+.BR plan " and " set :
+number
+.I N
+of the list that
+.B plans
+prints, instead of the first.
+.TP
+.B \-\-no\-wait
+With
+.BR set " and " load :
+do not wait for the PLL to lock, which takes a few seconds and is given up after 30.
+.TP
+.BR save " \fIFILE\fR [" \-y ]
+Save the settings of the device to a profile file.
+.B \-y
+writes over an existing file without asking.
+.TP
+.BR load " \fIFILE\fR [" \-y "] [" \-\-no\-wait ]
+Write a profile to the device.
+.TP
+.BR output " " on | off " [" \-y ]
+Switch the output on or off.
+.TP
+.BR drive " " 8 | 16 | 24 | 32 " [" \-y ]
+Output drive strength in mA.
+.TP
+.BR blink " " on | off
+Blink the front LED, to identify the unit.
+.TP
+.BR reg " \fIADDR VALUE\fR " \-\-force
+Write a raw PLL register; both numbers are 0 to 255, decimal or 0x hexadecimal.
+For experts: a wrong value upsets the output.
+.TP
+.BR \-y ", " \-\-yes
+With
+.BR set ", " save ", " load ", " output " and " drive :
+do not ask.
+.SS Servers
+.TP
+.BR nmea " [" \-t " \fISEC\fR] [" \-p " \fIPORT\fR] [" \-\-lan "] [" \-\-print ]
+Serve NMEA 0183 over TCP, port 10110.
+.B \-\-print
+also shows the sentences.
+.TP
+.BR http " [" \-t " \fISEC\fR] [" \-p " \fIPORT\fR] [" \-\-lan ]
+Status for monitoring tools: /status (JSON) and /metrics (Prometheus text), port 10111.
+A browser gets a page with the state at /, also on a phone; it does not hold the position.
+.TP
+.BR web\-password " [" off "] [" \-\-lan ]
+Set the password of the web app of
+.BR serve ,
+a page for watching and changing the device from a browser, and its API, port 10114.
+Without a password there is no web app;
+.B off
+takes it away.
+.B \-\-lan
+lets other computers in the network open it.
+It is plain HTTP: do not open its port to the internet.
+For the system service this needs root, and a running service follows within 5 seconds.
+.TP
+.BR ubx " [" \-t " \fISEC\fR] [" \-p " \fIPORT\fR] [" \-\-lan ]
+Pass on the receiver's UBX messages over TCP, read-only, port 10112.
+.TP
+.BR ntp " [" \-t " \fISEC\fR] [" \-p " \fIPORT\fR] [" \-\-lan "] [" \-\-delay " \fIMS\fR]"
+Serve GPS time over NTP, port 123, which needs root or the capability
+.BR cap_net_bind_service .
+Experimental: tens of milliseconds of error.
+To serve time, better feed
+.BR chronyd (8)
+from
+.BR serve .
+.PP
+Their options:
+.TP
+.BI \-p " PORT"
+Another port, 1 to 65535.
+.TP
+.B \-\-lan
+Let other computers connect.
+Without it only this computer can.
+The NMEA and UBX data hold the exact position, and there is no password.
+.TP
+.BI \-\-sentences " LIST"
+NMEA sentences, from RMC,GGA,ZDA,GSA,GSV,VTG,GLL (default: the first five).
+.TP
+.BR \-\-talker " " auto | gp | gn
+NMEA talker name.
+.TP
+.BR \-\-position " " exact | rounded | none
+The position in the NMEA sentences.
+.TP
+.BI \-\-delay " MS"
+A measured delay in milliseconds, \-10000 to 10000, added to the time that is served.
+.SS Time service
+.TP
+.BR chrony-status " [" \-\-clients ]
+Says whether
+.BR chronyd (8)
+runs, which source it follows, and whether it uses this device, the reference clock with the refid GPS; if not, why.
+.B \-\-clients
+lists the computers that have asked for the time; chrony tells that only root.
+Linux only.
+.TP
+.BR measure-delay " [" \-t " \fISEC\fR] [" \-\-server " \fIHOST\fR]..."
+Measure how late GPS time arrives over USB, and print it as a line
+.BI delay= N
+for the configuration file.
+It sets nothing.
+It asks up to 8 time servers,
+.I HOST
+or
+.IR HOST:PORT ,
+once every 64 seconds each (16 seconds when
+.B \-t
+is below 300), and no server that is not named.
+Without
+.B \-\-server
+it uses chrony's own estimate, if chrony gets samples of this device and follows another source.
+600 seconds unless
+.B \-t
+says otherwise, at least 30.
+.TP
+.BI \-\-server " HOST"
+For
+.BR measure-delay :
+a time server to compare with; can be repeated.
+.SS Service
+.TP
+.BR serve " [" \fIoptions\fR ]
+Keep the device open for several servers, a CSV log and the other commands of this program.
+It ends with exit code 1 when the device is unplugged or one of its parts fails.
+It takes
+.BR \-i ", " \-t ", " \-\-lan ", " \-\-delay ", " \-\-sentences ", " \-\-talker " and " \-\-position
+as above, and:
+.TP
+.BR \-\-nmea ", " \-\-http ", " \-\-ubx ", " \-\-ntp " \fIPORT\fR"
+Run this server.
+.I PORT
+is a number,
+.B on
+for the usual port, or
+.BR off .
+.TP
+.BI \-\-web " PORT"
+The port of the web app, 10114 unless named, or
+.BR off .
+It needs a password, see
+.BR web\-password .
+.TP
+.BI \-\-web\-host " NAME"
+One more name that the web app answers to, such as that of an HTTPS proxy.
+Without it only addresses and names of a local network work.
+.TP
+.BI \-o " FILE"
+Record the status to this CSV file.
+.TP
+.BR \-\-history " \fIDIR\fR|" on | off
+Long-term history for the desktop app's graphs, in this folder;
+.B on
+means the usual one (see
+.BR FILES ).
+It is on unless switched off; with
+.B \-\-sim
+only when a folder is named.
+.TP
+.BI \-\-chrony " SOCKET"
+Send time samples to the socket of a
+.B refclock SOCK
+line of
+.BR chrony.conf (5).
+chrony makes the socket for root only; the example
+.I chrony-lbe-mini.conf
+has the line for chrony's unit that gives it to the account
+.BR lbe-mini .
+.TP
+.BI \-\-ready\-after " MIN"
+How long the PLL must be locked before the device counts as ready (1 to 1440, default 15), for
+.B ready
+and the status server.
+.TP
+.B \-\-alerts
+Alerts from the service itself: it watches for the same things as
+.BR watch ,
+and also reports that it has started and that the device was unplugged.
+It takes the alert options of
+.B watch
+except
+.BR \-\-beep .
+Without this option those have no effect, except on
+.BR \-\-heartbeat " and " \-\-report\-send .
+.TP
+.BR \-\-heartbeat " \fIHOURS\fR|" off
+A "still running" message through the same actions every 1 to 168 hours, with the state, the output frequency and the time
+since the last alert.
+The first one comes after one period.
+.TP
+.BR \-\-report " " week | month | off
+Write a report to a text file when a week or a month has ended (see
+.BR FILES ).
+It needs the long-term history; without it
+.B serve
+ends with exit code 2.
+If the latest one is missing because the service was not running, it is made at the next start, once.
+.TP
+.B \-\-report\-send
+Also send the main figures of the report to the webhook, which must be given.
+.TP
+.BI \-\-config " FILE"
+Read settings from a file (see
+.BR "CONFIGURATION FILE" ).
+Options on the command line win.
+.TP
+.B \-\-system
+Use the control socket of the system service.
+The systemd unit gives this option.
+.TP
+.BR \-\-output\-off\-after " \fIMIN\fR|" on | off
+Switch the output off when the PLL has been without lock for so many minutes, 1 to 1440
+.RB ( on
+is 30), after it had been locked.
+The service does not switch it on again:
+.B output on
+does.
+Off unless given.
+.TP
+.BR \-\-nmea\-lan ", " \-\-http\-lan ", " \-\-ubx\-lan ", " \-\-ntp\-lan " " yes | no
+As
+.BR \-\-lan ,
+for one server only.
+It wins over
+.BR \-\-lan .
+.TP
+.BI \-\-auto\-connect " PROFILE"
+Apply this profile when the service has opened the device, so also at each start of the service.
+It is one of the profiles that the service keeps, see the web app.
+Nothing is asked, and nothing is written when the device has these settings already.
+.B \-\-read\-only
+wins.
+.TP
+.BI \-\-auto\-connect\-serial " SERIAL"
+Only when the device has this serial number.
+.TP
+.BI \-\-auto\-time " HH:MM"
+Apply the profile of
+.B \-\-auto\-time\-profile
+once a day at this local time, if the service runs then.
+.TP
+.BI \-\-auto\-time\-profile " PROFILE"
+The profile for every day.
+.TP
+.BR \-\-web\-settings " " yes | no
+.B no
+means that the web app shows the settings, but cannot change them.
+.SH CONFIGURATION FILE
+.B serve \-\-config
+reads lines of the form
+.IR key = value ;
+a line that starts with # is a comment.
+A line it does not understand ends the program with exit code 2.
+.PP
+Settings changed in the web app win over this file and the command line.
+They are in
+.I web-settings.conf
+in the data folder of the service; without that file everything is as configured here.
+.TP
+.BR nmea ", " http ", " ubx ", " ntp
+A port,
+.BR on " or " off .
+.TP
+.B web
+The port of the web app, or
+.BR off .
+It is on, once
+.B web\-password
+has set a password.
+.TP
+.B web_host
+.BR \-\-web\-host .
+.TP
+.B lan
+.BR yes " or " no :
+.BR \-\-lan .
+.TP
+.BR sentences ", " talker ", " position ", " delay ", " history ", " chrony
+The options of the same names.
+.TP
+.B ready_after
+.BR \-\-ready\-after .
+.TP
+.B hide_position
+.BR yes " or " no :
+.BR \-\-hide\-position .
+.TP
+.BR alerts ", " syslog ", " report_send
+.BR yes " or " no :
+.BR \-\-alerts ", " \-\-syslog " and " \-\-report\-send .
+.TP
+.BR hold ", " run ", " webhook ", " webhook_format ", " min_sats ", " min_signal ", " max_holdover ", " heartbeat ", " report
+The options of the same names, with \- for _.
+.TP
+.BR log ", " interval
+.BR \-o " and " \-i .
+.TP
+.B serial
+.BR \-s .
+.TP
+.B system
+.BR yes " or " no :
+.BR \-\-system .
+.TP
+.B readonly
+.BR yes " or " no :
+.BR \-\-read\-only .
+.TP
+.B output_off_after
+.BR \-\-output\-off\-after .
+.TP
+.BR nmea_lan ", " http_lan ", " ubx_lan ", " ntp_lan ", " web_settings
+.BR yes " or " no ,
+as the options of the same names, with \- for _.
+.TP
+.BR auto_connect ", " auto_connect_serial ", " auto_time ", " auto_time_profile
+The options of the same names, with \- for _.
+.SH EXIT STATUS
+.TP
+.B 0
+Done.
+.TP
+.B 1
+Failed: no device, a file or port that cannot be opened, a write that could not be verified or that
+.B \-\-read\-only
+refused; for
+.B chrony-status
+a chrony that cannot be asked, or
+.B \-\-clients
+without root.
+.TP
+.B 2
+No command, a wrong command line, or a configuration file that is wrong or cannot be read.
+Nothing was sent to the device.
+.TP
+.B 3
+.B watch
+saw an alert, or a signal, fix or lock was never good while it watched;
+.BR set " or " load
+wrote and verified a plan, but the PLL did not lock within 30 seconds;
+.B chrony-status
+found chrony running without using this device;
+or a check of
+.B selftest
+failed.
+.TP
+.B 4
+.BR ready :
+not yet.
+.SH ENVIRONMENT
+.TP
+.B GPSDO_SIM
+Any value but 0 is the same as
+.BR \-\-sim .
+.TP
+.B GPSDO_DATA_DIR
+Only with the simulator: the folder for its event log, saved antenna tests, surveys and reports, instead of
+.I lbe-mini-gpsdo-control-sim-data
+in the folder for temporary files.
+.TP
+.B GPSDO_CHRONYC
+Another program than
+.B chronyc
+for
+.BR chrony-status " and " measure-delay .
+.TP
+.BR GPSDO_ALERT ", " GPSDO_RAISED
+Set for the command of
+.BR \-\-run :
+the text of the alert, and 1 for an alert or 0 for a recovery or another message.
+.TP
+.B XDG_RUNTIME_DIR
+Folder of a user's own control socket, and of the simulator's state.
+.TP
+.B XDG_DATA_HOME
+Base folder of the history of a user's own
+.BR serve .
+.TP
+.B TMPDIR
+Folder of the simulator's state when
+.B XDG_RUNTIME_DIR
+is not set.
+.TP
+.B NO_COLOR
+No colours in
+.BR tui .
+.TP
+.BR LC_ALL ", " LC_CTYPE ", " LANG
+.B tui
+draws its lines with ASCII characters unless these name a UTF-8 locale.
+.SH FILES
+.TP
+.I /etc/lbe-mini-gpsdo-control.conf
+Configuration of the system service.
+.TP
+.I /var/lib/lbe-mini-gpsdo-control/
+History of the system service
+.RI ( history.bin ),
+its event log
+.RI ( events.csv ,
+and
+.I events-1.csv
+with the older ones once that has passed 4 MB), the time it was last running
+.RI ( alive.txt ,
+removed by an orderly stop: a start that finds it reports a power loss), its reports
+.RI ( reports/report-2026-w51.txt " or " reports/report-2026-12.txt ;
+only root and the service can open that folder),
+and its CSV log if one is set.
+.TP
+.I /run/lbe-mini-gpsdo-control/control.sock
+Control socket of the system service, for the group
+.BR lbe-mini .
+.TP
+.I $XDG_RUNTIME_DIR/lbe-mini-gpsdo-control.sock
+Control socket of a user's own service or app.
+.TP
+.I ~/.local/share/lbe-mini-gpsdo-control/
+History, event log and reports of a user's own service or app; the event log of the user's own commands; also
+.I antenna.csv
+(saved antenna tests),
+.I survey.csv
+(survey results, with the position) and
+.I sky.bin
+(sky map of the desktop app).
+.TP
+.I /usr/lib/udev/rules.d/70-lbe-mini.rules
+Gives the device to the user at the desktop and to the group
+.BR plugdev .
+.TP
+.I /usr/share/doc/lbe-mini-gpsdo-control/examples/
+The configuration file as delivered, and examples for chrony, also with a second receiver that has a pulse per second.
+.SH NOTES
+The system service is
+.BR lbe-mini-gpsdo-control.service .
+It is not started by the installation:
+.PP
+.RS 4
+.nf
+sudo systemctl enable \-\-now lbe-mini-gpsdo-control
+sudo usermod \-aG lbe-mini $USER
+.fi
+.RE
+.PP
+The second line lets you use the device through it, after the next login.
+.SH EXAMPLES
+Try the program without a device:
+.PP
+.RS 4
+.nf
+lbe-mini-gpsdo-control-cli \-\-sim status \-t 5
+.fi
+.RE
+.PP
+Look at a plan, then set 28.8 MHz:
+.PP
+.RS 4
+.nf
+lbe-mini-gpsdo-control-cli plan 28.8M
+lbe-mini-gpsdo-control-cli set 28.8M
+.fi
+.RE
+.PP
+Record a row every 10 seconds until Ctrl+C, then look at the result:
+.PP
+.RS 4
+.nf
+lbe-mini-gpsdo-control-cli log \-i 10 \-o clock.csv
+lbe-mini-gpsdo-control-cli report clock.csv
+.fi
+.RE
+.SH SEE ALSO
+.BR lbe-mini-gpsdo-control-gtk (1),
+.BR systemctl (1),
+.BR journalctl (1),
+.BR chronyc (1),
+.BR chrony.conf (5)

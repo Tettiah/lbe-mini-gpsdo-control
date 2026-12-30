@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>LBE-Mini GPSDO Control for Raspberry Pi - Brochure</title>
+<link rel="stylesheet" href="brochure.css">
+</head>
+<body>
+<section class="sheet front">
+    <div class="brand">
+        <img src="img/lbe-mini-gpsdo-control-logo.svg" alt="LBE-Mini GPSDO Control logo">
+        <div class="kicker">Raspberry Pi 5 &middot; @EDITION@</div>
+    </div>
+    <h1>LBE-Mini <span>GPSDO Control</span></h1>
+    <p class="for">for the Leo Bodnar Mini Precision GPS Reference Clock</p>
+    <p class="tagline">An unattended monitor and controller for a GPS-disciplined reference.</p>
+    <div class="heroes"><img class="hero" src="img/web-dashboard.png" alt="Web app: Dashboard"><img class="hero phone" src="img/web-phone.png" alt="Web app on a phone"></div>
+    <div class="pills">
+        <span class="pill">Background service</span>
+        <span class="pill">Web app, port 10114</span>
+        <span class="pill">Desktop app &middot; SSH</span>
+        <span class="pill">JSON API &middot; Prometheus &middot; NMEA</span>
+        <span class="pill">Raspberry Pi OS, 64-bit</span>
+        <span class="pill">Free &middot; BSD 3-Clause</span>
+    </div>
+    <div class="trio">
+        <div><b>Headless</b>A systemd service owns the device, records its history and, once enabled, starts with the Pi.</div>
+        <div><b>In the browser</b>All 18 pages on a PC, tablet or phone in the local network, behind a password.</div>
+        <div><b>Over SSH</b>Command line and a full-screen text dashboard from 80&nbsp;&times;&nbsp;24 characters.</div>
+    </div>
+    <div class="foot">
+        <div><b>Installed as a Debian package.</b>Service, web app and command line in one; the desktop app is separate.</div>
+        <div style="text-align: right">Stratuo &middot; www.stratuo.com</div>
+    </div>
+</section>
+<section class="sheet back">
+    <h2>Functions</h2>
+    <div class="features">
+        <div class="feature"><h3>Continuous service</h3><p>Keeps the device open, restarts after a failure or reconnection, and records up to five years of history. Other commands work through it at the same time.</p></div>
+        <div class="feature"><h3>Web app</h3><p>Dashboard, sky plot, satellites, history, stability, frequency, alerts, events and terminal. Changes to frequency and drive ask for confirmation and are logged; read-only mode refuses them.</p></div>
+        <div class="feature"><h3>Lock and power records</h3><p>Start of the present PLL lock as date, UTC time, epoch and duration. The event log also records power interruptions and low supply voltage of the Pi.</p></div>
+        <div class="feature"><h3>Alerts and reports</h3><p>Loss and return of signal, fix or lock to the system log, a command or a webhook; weekly or monthly reports.</p></div>
+        <div class="feature"><h3>Interfaces</h3><p>JSON API with token login, status page, Prometheus metrics, NMEA 0183 server and read-only UBX bridge.</p></div>
+        <div class="feature"><h3>Time samples for chrony</h3><p>GPS time over USB as a chrony reference clock: tens of milliseconds late, with a delay that varies. A reserve source, not a replacement for a receiver with a pulse per second.</p></div>
+    </div><div class="shots"><figure><img src="img/web-freq.png" alt="Web app: frequency plan and output."><figcaption>Web app: frequency plan and output.</figcaption></figure><figure><img src="img/web-stability.png" alt="Web app: availability, Allan deviation, drift."><figcaption>Web app: availability, Allan deviation, drift.</figcaption></figure><figure><img src="img/53-tui.png" alt="Text dashboard over SSH."><figcaption>Text dashboard over SSH.</figcaption></figure></div><div class="band">Specification</div><table class="spec"><tr><th>Supported device</th><td>Leo Bodnar Mini Precision GPS Reference Clock (USB 1DD2:2211)</td></tr><tr><th>Computer</th><td>Raspberry Pi 5; developed and tested on the 4 GB model</td></tr><tr><th>System</th><td>Raspberry Pi OS, 64-bit, based on Debian 13 &ldquo;Trixie&rdquo;; packages for arm64</td></tr><tr><th>Access</th><td>Web app over HTTP in the local network; closed until a password is set. Remote access through a VPN or SSH tunnel</td></tr><tr><th>Memory</th><td>About 14 MB measured for the service in operation; more while recordings are kept for download</td></tr><tr><th>Desktop app</th><td>GTK 4; optional layout for a 7-inch 1280 &times; 720 touch screen, so far tried on a virtual screen only</td></tr></table><div class="foot">
+        <div><b>LBE-Mini GPSDO Control @EDITION@ &middot; Stratuo &middot; www.stratuo.com</b><span>Pictures: built-in simulator.</span></div>
+        <div><span>For the Leo Bodnar Mini Precision GPS Reference Clock. Not made or endorsed by Leo Bodnar Electronics.</span></div>
+    </div>
+</section>
+</body>
+</html>

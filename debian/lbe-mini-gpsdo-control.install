@@ -1,0 +1,8 @@
+etc/lbe-mini-gpsdo-control.conf
+usr/bin/lbe-mini-gpsdo-control-cli
+usr/lib/systemd/system/lbe-mini-gpsdo-control.service
+usr/lib/udev/rules.d/70-lbe-mini.rules
+usr/share/doc/lbe-mini-gpsdo-control/examples
+usr/share/doc/lbe-mini-gpsdo-control/license.txt
+usr/share/doc/lbe-mini-gpsdo-control/pi5-pps.md
+usr/share/man/man1/lbe-mini-gpsdo-control-cli.1

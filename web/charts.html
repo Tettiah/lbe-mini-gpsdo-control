@@ -1,0 +1,73 @@
+<section data-page="dashboard" data-name="Dashboard" hidden>
+<div id="chdash" data-enlarge="Dashboard">
+<div class="card ch-strip"><b id="chgps"></b><b id="chpll"></b><span id="chloss"></span><span id="chsince"></span></div>
+<div class="row"><label for="chr1">Time range</label><select id="chr1" class="ch-range"></select><button type="button" class="ch-csv">Export CSV...</button><button type="button" class="ch-pdf">Export PDF...</button><span class="ch-say" role="status"></span></div>
+<div class="ch-dash">
+<div class="card" data-go="sky"><h2><a href="#sky">Sky plot</a></h2><canvas id="chdsky" height="280" role="img" aria-label="Satellites in the sky"></canvas></div>
+<div class="card" data-go="position"><h2><a href="#position">Position scatter</a></h2><canvas id="chdpos" height="280" role="img" aria-label="Position fixes in metres from their centre"></canvas></div>
+<div class="card" data-go="xy"><h2><a href="#xy">X-Y plot, last <span class="ch-last"></span></a></h2><canvas id="chdxy" height="280" role="img" aria-label="Two history values against each other"></canvas></div>
+<div class="card" data-go="sats"><h2><a href="#sats">Satellite signal strength, C/N0 dBHz</a></h2><canvas id="chdbars" height="250" role="img" aria-label="Signal of each satellite"></canvas></div>
+<div class="card" data-go="history"><h2><a href="#history">History, last <span class="ch-last"></span></a></h2><canvas id="chdstate" height="58" data-fix role="img" aria-label="GPS signal and PLL lock over time"></canvas><div class="key"><span><i style="background:var(--c1)"></i>best C/N0</span><span><i style="background:var(--c2)"></i>average used, dBHz</span></div><canvas id="chdsig" height="96" role="img" aria-label="Best and average signal over time, dBHz"></canvas><div class="key">drift ns/s</div><canvas id="chddrift" height="96" role="img" aria-label="Receiver clock drift over time, ns/s"></canvas></div>
+<div class="card" data-go="sats"><h2><a href="#sats">Satellite visibility history (seen vs active), last <span class="ch-last"></span></a></h2><div class="key" id="chdviskey"></div><canvas id="chdvis" height="170" role="img" aria-label="Satellites seen and active over time"></canvas></div>
+<div class="card" data-go="sats"><h2><a href="#sats">Satellite SNR by constellation (average C/N0 dBHz), last <span class="ch-last"></span></a></h2><div class="key" id="chdsnrkey"></div><canvas id="chdsnr" height="170" role="img" aria-label="Average signal of each network over time"></canvas></div>
+</div>
+</div>
+</section>
+
+<section data-page="sky" data-name="Sky plot" hidden>
+<div class="card">
+<div class="row ch-tight"><label for="chmask">Mask</label><input id="chmask" size="18" maxlength="199" autocomplete="off" spellcheck="false" aria-describedby="chmasknote"><label class="sw"><input type="checkbox" id="chtrails"> Show trails</label><label class="sw"><input type="checkbox" id="chheat"> Heat map</label><label class="sw"><input type="checkbox" id="chestimate"> Sky estimate</label><button type="button" id="chcleartrails">Clear trails</button></div>
+<p class="dim" id="chmasknote" role="status"></p><p class="ch-say" id="chskysay" role="status"></p></div>
+<div class="card" data-enlarge="Sky plot"><h2>Sky plot</h2><div class="ch-side"><div><canvas id="skyplot" height="560" role="img" aria-label="Satellites in the sky, north up, overhead in the centre"></canvas></div><div class="ch-key" id="skykey"></div></div></div>
+</section>
+
+<section data-page="sats" data-name="Satellites" hidden>
+<div class="row"><label for="chr2">Time range</label><select id="chr2" class="ch-range"></select><button type="button" class="ch-csv">Export CSV...</button><button type="button" class="ch-pdf">Export PDF...</button><label class="sw"><input type="checkbox" id="chbynet"> Colour by network</label><span class="ch-say" role="status"></span></div>
+<div class="card" data-enlarge="Satellite signal strength"><h2>Satellite signal strength, C/N0 dBHz</h2><div class="key" id="chbarkey"></div><canvas id="chbars" height="230" role="img" aria-label="Signal of each satellite; the table below has the values"></canvas></div>
+<div class="card" data-enlarge="Satellite visibility history"><h2>Satellite visibility history (seen vs active), last <span class="ch-last"></span></h2><div class="key" id="chviskey"></div><canvas id="chvis" height="190" role="img" aria-label="Satellites seen and active over time"></canvas></div>
+<div class="card" data-enlarge="Satellite SNR by constellation"><h2>Satellite SNR by constellation (average C/N0 dBHz), last <span class="ch-last"></span></h2><div class="key" id="chsnrkey"></div><canvas id="chsnr" height="190" role="img" aria-label="Average signal of each network over time"></canvas></div>
+<div class="card scroll"><p class="dim" id="satnote"></p><table><thead><tr><th>Satellite<th>Signal<th>dBHz<th>In the fix<th>Elevation<th>Azimuth</thead><tbody id="satrows"></tbody></table></div>
+<div id="antennabox"></div>
+</section>
+
+<section data-page="history" data-name="History" hidden>
+<div class="row"><label for="chr3">Time range</label><select id="chr3" class="ch-range"></select><button type="button" class="ch-csv">Export CSV...</button><button type="button" class="ch-pdf">Export PDF...</button><span class="ch-say" role="status"></span></div>
+<div class="row"><button type="button" id="chrecord">Record log...</button><button type="button" id="chrecget" hidden>Download log</button><span class="dim" id="chrecsay" role="status"></span></div>
+<p class="dim" id="histnote"></p>
+<div class="card" data-enlarge="GPS signal and PLL lock"><h2>GPS signal and PLL lock</h2><div class="key"><span><i style="background:var(--ok)"></i>good</span><span><i style="background:var(--warn)"></i>GPS lost, in holdover</span><span><i style="background:var(--bad)"></i>GPS lost, PLL unlocked</span></div><canvas id="hstate" height="64" data-fix role="img" aria-label="GPS signal and PLL lock over time"></canvas></div>
+<div class="card" data-enlarge="Signal strength"><h2>Signal strength, C/N0 dBHz</h2><div class="key"><span><i style="background:var(--c1)"></i>best C/N0</span><span><i style="background:var(--c2)"></i>average used</span></div><canvas id="hsig" height="210" role="img" aria-label="Best and average signal over time"></canvas></div>
+<div class="card" data-enlarge="Satellites"><h2>Satellites</h2><div class="key"><span><i style="background:var(--c1)"></i>seen</span><span><i style="background:var(--c2)"></i>active (used)</span></div><canvas id="hsat" height="170" role="img" aria-label="Satellites seen and active over time"></canvas></div>
+<div class="card" data-enlarge="Receiver clock drift"><h2>Receiver clock drift, ns/s</h2><canvas id="hdrift" height="170" role="img" aria-label="Receiver clock drift over time"></canvas></div>
+</section>
+
+<section data-page="stability" data-name="Stability" hidden>
+<div class="row"><label for="chr4">Time range</label><select id="chr4" class="ch-range"></select><button type="button" class="ch-csv">Export CSV...</button><button type="button" class="ch-pdf">Export PDF...</button><span class="ch-say" role="status"></span></div>
+<div class="card"><h2>Reliability</h2><div class="scroll" tabindex="0" role="region" aria-label="Reliability"><table class="ch-stab"><thead><tr><th>Period<th>Recorded<th>GPS signal<th>Losses<th>Longest loss<th>Holdover<th>PLL locked<th>Unlocks<th>Largest drift</thead><tbody id="chstab"></tbody></table></div>
+<p class="dim" style="margin:10px 0 0">Drift and stability are the receiver's own oscillator measured against GPS, not the output signal. Short averaging times mostly show measurement noise.</p></div>
+<div class="two">
+<div class="card" data-enlarge="Allan deviation"><h2>Allan deviation, last <span class="ch-last"></span></h2><p class="dim" id="challannote"></p><canvas id="challan" height="260" role="img" aria-label="Allan deviation against averaging time"></canvas></div>
+<div class="card" data-enlarge="Receiver clock drift"><h2>Receiver clock drift, last <span class="ch-last"></span></h2><p class="dim" id="chbandnote"></p><canvas id="chband" height="260" role="img" aria-label="Share of the time in each band of drift"></canvas></div>
+</div>
+</section>
+
+<section data-page="position" data-name="Position" hidden>
+<p id="poshidden" class="card" hidden>The position is hidden (setting of the service).</p>
+<div id="posbox"><dl class="tiles" id="postiles"></dl>
+<div class="card">
+<div class="row ch-tight"><span class="ch-pair"><label for="chref">Reference</label><input id="chref" size="24" maxlength="99" autocomplete="off" spellcheck="false" aria-describedby="chrefnote"></span><button type="button" id="chclearpos">Clear points</button>
+<span class="ch-pair"><label for="chstyle">Show the fixes as</label><select id="chstyle"><option value="heat">Heat map<option value="dots">Dots</select></span><span class="ch-pair"><label for="chpick">Satellite for the error direction</label><select id="chpick"><option value="">Weakest signal</select></span></div>
+<p class="dim" id="chrefnote" role="status"></p><p class="ch-say" id="chpossay" role="status"></p></div>
+<div class="card" data-enlarge="Position scatter"><h2>Position scatter</h2><div class="ch-side"><div><canvas id="scatter" height="560" role="img" aria-label="Position fixes in metres from their centre; the figures are beside it"></canvas></div><div class="ch-key" id="chposkey"></div></div></div></div>
+<form class="card" id="chsurvey"><h2>Survey</h2>
+<div class="row"><label for="chhours">Length, hours</label><input id="chhours" size="5" maxlength="10" value="48" inputmode="decimal" autocomplete="off"><button id="chsurgo">Start survey</button><button type="button" id="chsuruse" disabled>Use as reference</button></div>
+<p id="chsurstate" role="status" style="margin:0"></p>
+<div class="scroll" id="chsurlist" tabindex="0" role="region" aria-label="Saved surveys" hidden><table class="ch-stab"><thead><tr><th>Saved<th>Length<th>Fixes<th>Average position<th>Altitude<th>Spread<th><span class="ch-only">Use</span></thead><tbody id="chsurs"></tbody></table></div></form>
+</section>
+
+<section data-page="xy" data-name="X-Y plot" hidden>
+<div class="row"><label for="chr5">Time range</label><select id="chr5" class="ch-range"></select><button type="button" class="ch-csv">Export CSV...</button><button type="button" class="ch-pdf">Export PDF...</button><span class="ch-say" role="status"></span></div>
+<div class="row"><label for="chx">X</label><select id="chx"></select><label for="chy">Y</label><select id="chy"></select><button type="button" id="chswap">Swap X and Y</button></div>
+<div class="card" data-enlarge="X-Y plot"><h2>X-Y plot, last <span class="ch-last"></span></h2><p class="dim" id="chxynote"></p><canvas id="chxy" height="480" role="img" aria-label="Two history values against each other"></canvas></div>
+</section>
+<dialog id="chbig" aria-label="Enlarged"></dialog>
+<dialog id="chcsv" aria-labelledby="chcsvt"><h2 id="chcsvt">Export CSV</h2><p>Include the position (latitude, longitude, altitude) in the file?</p><p>Choose No if you will share it.</p><form method="dialog" class="row"><button value="">Cancel</button><button value="1">Yes</button><button class="main" value="0" autofocus>No</button></form></dialog>

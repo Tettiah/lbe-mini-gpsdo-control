@@ -1,0 +1,40 @@
+#!/bin/sh
+# debhelper puts the rest in below: the account (sysusers), and a restart of the service on an upgrade, if it runs
+set -e
+
+# Files of an earlier "make install" or "make install-service" win over the package's. They may have been changed by
+# hand, so they are only named here.
+warn_shadows() {
+    old=
+    for f in /etc/udev/rules.d/70-lbe-mini.rules \
+             /etc/systemd/system/lbe-mini-gpsdo-control.service \
+             /usr/local/bin/lbe-mini-gpsdo-control-cli \
+             /usr/local/share/man/man1/lbe-mini-gpsdo-control-cli.1; do
+        [ -e "$DPKG_ROOT$f" ] || continue
+        # "systemctl mask" makes a link to /dev/null: that is a choice, not an old file
+        if [ -L "$DPKG_ROOT$f" ] && [ "$(readlink "$DPKG_ROOT$f")" = /dev/null ]; then continue; fi
+        old="$old $f"
+    done
+    if [ -n "$old" ]; then
+        echo "lbe-mini-gpsdo-control: WARNING: files from an earlier 'make install' are used instead of this package's:"
+        for f in $old; do echo "    $f"; done
+        echo "  They were left alone. Unless you want them, remove them, then run:"
+        echo "    sudo systemctl daemon-reload; sudo udevadm control --reload-rules"
+        echo "    sudo systemctl try-restart lbe-mini-gpsdo-control     (until then the old program goes on)"
+        echo "  A purge of this package also removes /etc/lbe-mini-gpsdo-control.conf, which both use."
+        echo "  More: /usr/share/doc/lbe-mini-gpsdo-control/README.Debian"
+    fi >&2
+}
+
+if [ "$1" = configure ]; then
+    warn_shadows
+    # udev has no dpkg trigger for rules. This sends the hidraw devices through the rules again; it does not open them.
+    if [ -z "$DPKG_ROOT" ] && command -v udevadm > /dev/null 2>&1; then
+        udevadm control --reload-rules 2> /dev/null || true
+        udevadm trigger --subsystem-match=hidraw 2> /dev/null || true
+    fi
+fi
+
+#DEBHELPER#
+
+exit 0

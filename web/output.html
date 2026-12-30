@@ -1,0 +1,77 @@
+<section data-page="freq" data-name="Frequency" hidden>
+<p id="ouro" class="card" hidden></p>
+<div class="card"><h2>Output</h2>
+<p class="dim">dBm: Leo Bodnar's figures at 10 MHz.</p>
+<div class="row" style="gap:8px 22px"><label class="sw"><input type="checkbox" id="ouon" class="ouwr"> Output on</label>
+<span><label for="oudrive">Drive</label> <select id="oudrive" class="ouwr"><option value="8">8 mA +6.4 dBm<option value="16">16 mA +9.0 dBm<option value="24">24 mA +9.9 dBm<option value="32">32 mA +10.3 dBm</select></span>
+<label class="sw"><input type="checkbox" id="oublink" class="oudev"> Blink LED</label></div>
+<p class="ouline" id="ouoresult" role="status"></p></div>
+<div class="card"><h2>Frequency</h2>
+<form class="row" id="ouff"><label for="oufreq">Frequency</label><input id="oufreq" size="16" maxlength="40" value="10M" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="ouhint">
+<button>Calculate</button><button type="button" class="main ouwr" id="ouwrite">Write to device</button><button type="button" id="ouplans">Other plans...</button></form>
+<p class="dim" id="ouhint">Such as 10M, 28.8M, 1000.5, or a period such as 100us. Calculate writes nothing.</p>
+<p class="ouline" id="ouresult" role="status"></p>
+<div class="outwo"><div class="ouplan" id="ounow"></div><div class="ouplan" id="oupreview" aria-live="polite"></div></div>
+<div class="row oubtns"><span>Preset</span><div id="oupresets"></div></div>
+<div class="row oubtns"><span>My frequencies</span><div id="oufavs"></div></div>
+<p class="dim" id="oufavwhy" hidden></p>
+<div class="row"><button type="button" class="ouwr" id="oufactory">Factory defaults</button><button type="button" class="oudev" id="ousave">Save profile...</button><button type="button" class="ouwr" id="ouload">Load profile...</button></div>
+</div>
+<div class="card"><h2>Profiles kept by the service</h2><p class="dim">Save profile keeps the device's settings here. Load profile takes a file of this computer.</p>
+<p class="ouline" id="oupsay" role="status"></p><div id="ouprofiles"></div>
+<div class="row" style="margin:10px 0 0"><button type="button" id="ouupload">Upload a file...</button></div></div>
+<input type="file" id="oufile" accept=".ini,text/plain" aria-label="Profile file" hidden>
+</section>
+
+<section data-page="terminal" data-name="Terminal" hidden>
+<p class="dim">Type any lbe-mini-gpsdo-control-cli command (Command list or help shows them). The device controls run their commands here too.</p>
+<div id="ouout" role="log" aria-label="Output of the commands" tabindex="0"><div class="oudim" id="ouintro"></div></div>
+<form id="ouform"><input id="ouin" maxlength="500" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Command" placeholder="lbe-mini-gpsdo-control-cli&gt;">
+<button class="main">Run</button><button type="button" id="oustop" disabled>Stop</button><button type="button" id="oulist">Command list</button></form>
+<p class="dim" id="ourunning" style="margin:8px 0 0" role="status"></p>
+</section>
+
+<section data-page="help" data-name="Help" hidden>
+<div class="card"><div class="oucol"><h2>Pages</h2><dl class="oudl" id="ouhelp"></dl>
+<p class="dim" style="margin:14px 0 0">Enlarge on a chart shows it on the whole page; Esc closes it.</p>
+<h2>Changes</h2>
+<p>A change of frequency, output or drive is asked for first, then written and read back; after a new frequency the service waits up to 30 s for the PLL to lock and says how it went. Read-only (Settings) refuses every change.</p>
+<h2>Several browsers</h2>
+<p>Settings, profiles, My frequencies and saved antenna tests are kept by the service: every browser shows the same. The appearance and the time zone belong to this browser.</p>
+<p>A command or an antenna test goes on when you leave its page or close the browser. The Terminal shows it again.</p>
+<hr class="ourule"><p class="dim">The command list has every command in full.</p>
+<div class="row"><button type="button" id="ouhelplist">Command list</button></div></div></div>
+</section>
+
+<section data-page="about" data-name="About" hidden>
+<div class="card"><div class="oucol">
+<div class="ouhead"><svg viewBox="0 0 256 256" role="img" aria-label="LBE-Mini GPSDO Control logo"><rect width="256" height="256" rx="56" fill="#0F1B2D"/><circle cx="128" cy="128" r="78" fill="none" stroke="#2DD4BF" stroke-width="14" stroke-linecap="round" stroke-dasharray="436 54" transform="rotate(-26.5 128 128)"/><circle cx="183.2" cy="72.8" r="13" fill="#FBBF24"/><path d="M76 150H102V106H128V150H154V106H180" fill="none" stroke="#FFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><h2 id="ouver">LBE-Mini GPSDO Control</h2><p class="dim" style="margin:0">for Leo Bodnar Mini Precision GPS Reference Clock</p></div></div>
+<p style="margin-top:16px">Free, open-source web app of the background service: frequency settings, GPS and satellite status, history, stability and plots, NMEA and status servers, and alert actions.</p>
+<p class="dim" id="ourel"></p><p class="dim">Not made or endorsed by Leo Bodnar Electronics.</p>
+<h2>Device</h2><dl class="oudl light_" id="oudevice"></dl>
+<h2>Credits</h2><dl class="oudl light_"><dt>Author</dt><dd>Martin Niec</dd><dt>Company</dt><dd>Stratuo &middot; <a href="https://www.stratuo.com" target="_blank" rel="noopener noreferrer">www.stratuo.com</a></dd><dt>Copyright</dt><dd>Copyright &copy; 2026 Martin Niec, Stratuo</dd></dl>
+<h2>License</h2><p>Licensed under the <a href="https://opensource.org/license/bsd-3-clause" target="_blank" rel="noopener noreferrer">BSD 3-Clause License</a> (BSD-3-Clause), open source.</p>
+<p class="dim">Provided "as is". No warranty of accuracy or completeness.</p>
+<h2>Privacy</h2><p>Nothing is sent to the author or anyone else, and there are no analytics or advertising. The page loads nothing from other sites. The network is used only by this web app, by the servers on the NMEA server, Automation and NTP server pages when they are switched on, by a webhook that was set up, and by your browser when you open a web link. Programs that connect to the NMEA server receive your position, unless its Position setting leaves it out; the UBX bridge always passes it on. History and survey results are saved only on the service's computer, with the average position of your fixes, and so is the event log, without a position.</p>
+<hr class="ourule"><p class="dim">What is changed here is kept in the data folder of the service. The appearance is kept in this browser.</p>
+<div class="row"><button type="button" id="ousite">Visit website</button><button type="button" id="oulicense">View license</button><button type="button" id="oudiag">Copy diagnostics</button><button type="button" id="ouself">Self-test</button></div>
+<p class="ouline" id="ouabsay" role="status"></p></div></div>
+</section>
+
+<div id="ouparts" hidden><div class="card" id="ouant" style="margin-top:12px"><h2>Antenna test</h2>
+<form class="row" id="ouantf"><label for="ouantname">Name</label><input id="ouantname" maxlength="40" autocomplete="off" placeholder="empty: not saved">
+<label for="ouantsec">Length (s)</label><input id="ouantsec" type="number" inputmode="numeric" min="10" max="3600" step="1" value="60"><button class="main" id="ouantgo">Start test</button></form>
+<p class="ouline" id="ouantsay" role="status"></p>
+<div class="scroll" id="ouantlist" hidden><table><thead><tr><th>To best<th>Name<th>Signal<th>Used<th>Received<th>Length<th>Time (UTC)<td></thead><tbody id="ouants"></tbody></table></div></div></div>
+
+<dialog id="ouplansd" class="ouwide" aria-labelledby="ouplanst"><h2 id="ouplanst">Other plans</h2><p id="ouplansh" role="status"></p>
+<div class="scroll" id="ouplist" hidden><table><thead><tr><th>No<th>GPS reference<th>N2<th>N1<th>Fosc<th>VCO range</thead><tbody id="ouplansb"></tbody></table></div>
+<p class="dim" id="ouplansn" style="margin-top:10px"></p><div class="row ouend"><button type="button" class="main" id="ouplansw">Write to device</button><button type="button" data-ouclose>Close</button></div></dialog>
+<dialog id="oufavd" class="ouwide" aria-labelledby="oufavt"><h2 id="oufavt">My frequencies</h2><p class="dim">Up to six buttons. Frequency: as in the Frequency box, such as 10M, 1000.5 or 100us. An empty line makes no button.</p>
+<form id="oufavf"><div class="oufav" id="oufavr"><span class="dim">Name</span><span class="dim">Frequency</span></div><p class="ouline alert" id="oufavn" role="alert"></p>
+<div class="row ouend"><button class="main" id="oufavs_">Save</button><button type="button" data-ouclose>Cancel</button></div></form></dialog>
+<dialog id="ousaved" aria-labelledby="ousavet"><h2 id="ousavet">Save the device's settings</h2><form id="ousavef"><p><label for="ousaven">Name of the profile</label><br><input id="ousaven" maxlength="40" value="reference-profile" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%"></p>
+<p class="ouline alert" id="ousavew" role="alert"></p><div class="row ouend"><button class="main">Save</button><button type="button" data-ouclose>Cancel</button></div></form></dialog>
+<dialog id="outextd" class="ouwide" aria-labelledby="outextt"><h2 id="outextt"></h2><p id="outexts" role="status"></p><pre id="outext" tabindex="0"></pre>
+<div class="row ouend"><button type="button" id="oucopy">Copy</button><button type="button" id="oukeep">Save...</button><button type="button" data-ouclose>Close</button></div></dialog>

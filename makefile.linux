@@ -1,0 +1,198 @@
+# makefile.linux - builds the LBE-Mini GPSDO Control CLI on Linux (Raspberry Pi OS / Debian 13 "Trixie")
+#
+# NOT YET TRIED ON LINUX (2026-12-21): written and checked on Windows only.
+#
+#   sudo apt install gcc make pkgconf libhidapi-dev libcurl4-openssl-dev
+#   make -f makefile.linux              build/linux/lbe-mini-gpsdo-control-cli
+#   make -f makefile.linux test         a few commands on the simulator, no device needed
+#   sudo make -f makefile.linux install the program and the udev rule
+#   sudo make -f makefile.linux install-service    also the systemd service and its configuration (not started)
+#   sudo make -f makefile.linux uninstall-service  stops and removes the service; keeps configuration, logs and the account lbe-mini
+#   sudo make -f makefile.linux uninstall          removes the program and the udev rule (after uninstall-service)
+#   make -f makefile.linux gui          build/linux/lbe-mini-gpsdo-control-gtk, the GTK 4 app (also: sudo apt install libgtk-4-dev)
+#   sudo make -f makefile.linux install-gui    the GTK app, its menu entry and icon (after make gui; the udev rule comes with install)
+#   sudo make -f makefile.linux uninstall-gui  removes them again
+#   make -f makefile.linux clean
+#   make -f makefile.linux deb          the Debian packages, in build/deb (tools/build-deb.sh says what it needs)
+#   sudo make -f makefile.linux install-man / uninstall-man    the manual pages, which install leaves out
+#
+# Without a library: make -f makefile.linux NO_HID=1 (simulator only) or NO_CURL=1 (no webhooks).
+
+CC        ?= cc
+PKGCONFIG ?= pkg-config
+CFLAGS    ?= -O2
+PREFIX    ?= /usr/local
+UDEVDIR   ?= /etc/udev/rules.d
+UNITDIR   ?= /etc/systemd/system
+CONFDIR   ?= /etc
+DESTDIR   ?=
+OUT       ?= build/linux
+
+NAME  := lbe-mini-gpsdo-control-cli
+PROG  := $(OUT)/$(NAME)
+OBJS  := $(OUT)/cli.o $(OUT)/core.o $(OUT)/plat-linux.o
+HEADS := core/lbe-mini-gpsdo-control-output.c core/lbe-mini-gpsdo-control-timing.c core/lbe-mini-gpsdo-control-events.c \
+         core/lbe-mini-gpsdo-control-survey.c core/lbe-mini-gpsdo-control-service.c core/lbe-mini-gpsdo-control-tui.c \
+         core/lbe-mini-gpsdo-control-web.c core/lbe-mini-gpsdo-control-webpage.h \
+         core/lbe-mini-gpsdo-control-webrun.c core/lbe-mini-gpsdo-control-webset.c core/lbe-mini-gpsdo-control-webdata.c \
+         core/lbe-mini-gpsdo-control-history.c core/lbe-mini-gpsdo-control-histfile.c core/compat.h \
+         core/lbe-mini-gpsdo-control-core.h plat/plat.h
+WARN  := -Wall -Wextra
+LIBS  := -lm -lpthread
+
+ifdef NO_HID
+PLATFLAGS += -DLBE_NO_HID
+else
+PKGS += hidapi-hidraw
+endif
+ifdef NO_CURL
+PLATFLAGS += -DLBE_NO_CURL
+else
+PKGS += libcurl
+endif
+
+.PHONY: all gui clean install install-gui install-service uninstall uninstall-gui uninstall-service test check-libs check-gtk
+all: $(PROG)
+
+# The GTK 4 app (roadmap phases 7 and 8; NOT YET TRIED ON LINUX, built and tested on Windows with MSYS2 UCRT64 only).
+GUI     := $(OUT)/lbe-mini-gpsdo-control-gtk
+GUIOBJS := $(OUT)/gtk.o $(OUT)/core.o $(OUT)/plat-linux.o
+GUISRC  := gui/gtk/lbe-mini-gpsdo-control-gtk.c gui/gtk/gtk-history.c gui/gtk/gtk-servers.c gui/gtk/gtk-alerts.c gui/gtk/gtk-cards.c \
+           gui/gtk/gtk-state.c gui/gtk/gtk-plans.c gui/gtk/gtk-tests.c gui/gtk/gtk-touch.c \
+           gui/gtk/w32-names.h gui/draw.h gui/draw-cairo.c $(wildcard gui/charts-*.c)
+gui: $(GUI)
+
+$(GUI): $(GUIOBJS)
+	$(CC) $(LDFLAGS) -o $@ $(GUIOBJS) `$(PKGCONFIG) --libs gtk4 $(PKGS)` $(LIBS)
+
+$(OUT)/gtk.o: $(GUISRC) $(HEADS) | $(OUT) check-gtk
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) `$(PKGCONFIG) --cflags gtk4` -c -o $@ $<
+
+check-gtk:
+	@$(PKGCONFIG) --exists --print-errors gtk4 || { echo "Install GTK 4: sudo apt install libgtk-4-dev"; exit 1; }
+
+$(PROG): $(OBJS)
+	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(if $(PKGS),`$(PKGCONFIG) --libs $(PKGS)`) $(LIBS)
+
+$(OUT)/cli.o: cli/lbe-mini-gpsdo-control-cli.c $(HEADS) | $(OUT)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -c -o $@ $<
+
+$(OUT)/core.o: core/lbe-mini-gpsdo-control-core.c $(HEADS) | $(OUT)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -c -o $@ $<
+
+$(OUT)/plat-linux.o: plat/plat-linux.c plat/plat.h | $(OUT) check-libs
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(PLATFLAGS) $(if $(PKGS),`$(PKGCONFIG) --cflags $(PKGS)`) -c -o $@ $<
+
+$(OUT):
+	mkdir -p $(OUT)
+
+check-libs:
+	@$(if $(PKGS),$(PKGCONFIG) --exists --print-errors $(PKGS) || { \
+	  echo "Install the libraries: sudo apt install pkgconf libhidapi-dev libcurl4-openssl-dev"; exit 1; },:)
+
+# Simulator only (--sim); its state file goes to a folder of its own.
+test: $(PROG)
+	rm -rf $(OUT)/test && mkdir -p $(OUT)/test
+	cd $(OUT)/test && export XDG_RUNTIME_DIR= TMPDIR="$$PWD" && set -e && \
+	  P="../$(NAME) --sim" && \
+	  $$P --version && $$P info && $$P diag && $$P status -t 3 && \
+	  $$P set 28.8M -y && $$P info | grep -q '28800000.000 Hz' && \
+	  $$P log -t 3 -o test.csv && test "`wc -l < test.csv`" -ge 3 && \
+	  { $$P watch -t 8 || test $$? = 3; } && \
+	  $$P nmea -t 3 -p 18110 --print | grep -q '^.G[PN]RMC' && \
+	  echo "test: PASS"
+
+install: $(PROG)
+	install -D -m 755 $(PROG) $(DESTDIR)$(PREFIX)/bin/$(NAME)
+	install -D -m 644 plat/70-lbe-mini.rules $(DESTDIR)$(UDEVDIR)/70-lbe-mini.rules
+	@if [ -z "$(DESTDIR)" ] && command -v udevadm > /dev/null; then \
+	  udevadm control --reload-rules && udevadm trigger --subsystem-match=hidraw; fi
+	@echo "Users of the device must be in the group plugdev: see 'id'."
+
+# NOT YET TRIED. Makes the account lbe-mini (no login) if it is missing, never overwrites the configuration
+# and starts nothing: sudo systemctl enable --now lbe-mini-gpsdo-control
+install-service: install
+	sed 's|/usr/local/bin/|$(PREFIX)/bin/|;s|/etc/lbe-mini-gpsdo-control.conf|$(CONFDIR)/lbe-mini-gpsdo-control.conf|' \
+	  plat/lbe-mini-gpsdo-control.service > $(OUT)/lbe-mini-gpsdo-control.service
+	install -D -m 644 $(OUT)/lbe-mini-gpsdo-control.service $(DESTDIR)$(UNITDIR)/lbe-mini-gpsdo-control.service
+	@if [ -e "$(DESTDIR)$(CONFDIR)/lbe-mini-gpsdo-control.conf" ]; then echo "configuration kept"; else \
+	  install -D -m 644 plat/lbe-mini-gpsdo-control.conf "$(DESTDIR)$(CONFDIR)/lbe-mini-gpsdo-control.conf"; fi
+	@if [ -z "$(DESTDIR)" ]; then \
+	  id lbe-mini > /dev/null 2>&1 || useradd --system --user-group --no-create-home --shell /usr/sbin/nologin lbe-mini; \
+	  systemctl daemon-reload; fi
+	@echo "Edit $(CONFDIR)/lbe-mini-gpsdo-control.conf, then: sudo systemctl enable --now lbe-mini-gpsdo-control"
+	@echo "Users of the service must be in the group lbe-mini: sudo usermod -aG lbe-mini USER"
+
+# Keeps the configuration, the logs and the account lbe-mini (remove that by hand: sudo userdel lbe-mini).
+uninstall-service:
+	-@if [ -z "$(DESTDIR)" ]; then systemctl disable --now lbe-mini-gpsdo-control; fi
+	rm -f $(DESTDIR)$(UNITDIR)/lbe-mini-gpsdo-control.service
+	-@if [ -z "$(DESTDIR)" ]; then systemctl daemon-reload; fi
+
+# NOT YET TRIED. The GTK app (build it first with make gui, as yourself), its menu entry, its icon and the license and
+# help guide it opens from About and Help. Settings and history stay in each user's ~/.config and ~/.local/share.
+DATADIR ?= $(PREFIX)/share
+APPID   := com.stratuo.lbe-mini-gpsdo-control
+install-gui:
+	@test -x $(GUI) || { echo "Build the app first: make -f makefile.linux gui"; exit 1; }
+	install -D -m 755 $(GUI) $(DESTDIR)$(PREFIX)/bin/lbe-mini-gpsdo-control-gtk
+	install -D -m 644 plat/$(APPID).desktop $(DESTDIR)$(DATADIR)/applications/$(APPID).desktop
+	install -D -m 644 plat/$(APPID).svg $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/$(APPID).svg
+	install -D -m 644 license.txt $(DESTDIR)$(DATADIR)/doc/lbe-mini-gpsdo-control/license.txt
+	@if [ -e docs/lbe-mini-gpsdo-control-help.pdf ]; then install -D -m 644 docs/lbe-mini-gpsdo-control-help.pdf \
+	  $(DESTDIR)$(DATADIR)/doc/lbe-mini-gpsdo-control/lbe-mini-gpsdo-control-help.pdf; fi
+	-@if [ -z "$(DESTDIR)" ]; then gtk-update-icon-cache -q -t $(DATADIR)/icons/hicolor 2> /dev/null; \
+	  update-desktop-database -q $(DATADIR)/applications 2> /dev/null; true; fi
+
+# NOT YET TRIED. Reverses install-gui. A user's autostart entry (Settings, Start with the desktop) is the user's to remove.
+uninstall-gui:
+	rm -f $(DESTDIR)$(PREFIX)/bin/lbe-mini-gpsdo-control-gtk $(DESTDIR)$(DATADIR)/applications/$(APPID).desktop \
+	  $(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/$(APPID).svg
+	rm -rf $(DESTDIR)$(DATADIR)/doc/lbe-mini-gpsdo-control
+	-@if [ -z "$(DESTDIR)" ]; then gtk-update-icon-cache -q -t $(DATADIR)/icons/hicolor 2> /dev/null; \
+	  update-desktop-database -q $(DATADIR)/applications 2> /dev/null; true; fi
+
+# NOT YET TRIED. Reverses install: the program and the udev rule. Never touches configuration, logs or user data.
+uninstall:
+	rm -f $(DESTDIR)$(PREFIX)/bin/$(NAME) $(DESTDIR)$(UDEVDIR)/70-lbe-mini.rules
+	@if [ -z "$(DESTDIR)" ] && command -v udevadm > /dev/null; then udevadm control --reload-rules; fi
+
+clean:
+	rm -rf $(OUT)
+
+# --- Manual pages and the Debian packages (roadmap phase 5). NOT YET TRIED ON LINUX. ---
+.PHONY: install-man install-man-gui uninstall-man install-package install-package-gui deb
+MANDIR  ?= $(DATADIR)/man
+DOCDIR   = $(DATADIR)/doc/lbe-mini-gpsdo-control
+VERSION  = $(shell sed -n 's/^.define MINIGPS_VERSION "\(.*\)"/\1/p' core/lbe-mini-gpsdo-control-core.h)
+
+install-man: | $(OUT)
+	sed 's/@VERSION@/$(VERSION)/' docs/man/$(NAME).1 > $(OUT)/$(NAME).1
+	install -D -m 644 $(OUT)/$(NAME).1 $(DESTDIR)$(MANDIR)/man1/$(NAME).1
+
+install-man-gui: | $(OUT)
+	sed 's/@VERSION@/$(VERSION)/' docs/man/lbe-mini-gpsdo-control-gtk.1 > $(OUT)/lbe-mini-gpsdo-control-gtk.1
+	install -D -m 644 $(OUT)/lbe-mini-gpsdo-control-gtk.1 $(DESTDIR)$(MANDIR)/man1/lbe-mini-gpsdo-control-gtk.1
+
+uninstall-man:
+	rm -f $(DESTDIR)$(MANDIR)/man1/$(NAME).1 $(DESTDIR)$(MANDIR)/man1/lbe-mini-gpsdo-control-gtk.1
+
+# What debian/rules installs, always with DESTDIR: then install-service only copies files (no account, no systemctl).
+ifneq ($(filter install-package install-package-gui,$(MAKECMDGOALS)),)
+ifeq ($(DESTDIR),)
+$(error install-package is for the package build and needs DESTDIR; to install directly: install, install-service, install-gui)
+endif
+endif
+install-package: install-service install-man
+	install -D -m 644 plat/chrony-lbe-mini.conf $(DESTDIR)$(DOCDIR)/examples/chrony-lbe-mini.conf
+	install -D -m 644 plat/chrony-pps.conf $(DESTDIR)$(DOCDIR)/examples/chrony-pps.conf
+	install -D -m 644 plat/lbe-mini-gpsdo-control.conf $(DESTDIR)$(DOCDIR)/examples/lbe-mini-gpsdo-control.conf
+	install -D -m 644 docs/pi5-pps.md $(DESTDIR)$(DOCDIR)/pi5-pps.md
+	install -D -m 644 license.txt $(DESTDIR)$(DOCDIR)/license.txt
+
+install-package-gui: install-gui install-man-gui
+
+# RELEASE=1: the version is MINIGPS_VERSION itself; without it a test build. NO_GTK=1: without the desktop app.
+# RELEASE_DIR=FOLDER: copy the packages there too.
+deb:
+	RELEASE='$(RELEASE)' NO_GTK='$(NO_GTK)' RELEASE_DIR='$(RELEASE_DIR)' STAMP='$(STAMP)' sh tools/build-deb.sh

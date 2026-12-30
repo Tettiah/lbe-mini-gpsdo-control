@@ -1,0 +1,41 @@
+/* ---- Frequency, antenna test, Terminal, Help, About ---- */
+.ouline { min-height: 1.45em; margin: 0 0 6px; overflow-wrap: anywhere; }
+.ouok { color: var(--ok); }
+.outwo { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0 0 12px; }
+.ouplan { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.ouplan h3 { font-size: .9rem; margin: 0 0 6px; }
+.ouplan dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; margin: 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.ouplan dt { color: var(--dim); } .ouplan dd { margin: 0; overflow-wrap: anywhere; }
+.ouplan p { margin: 0; font-size: .9rem; }
+.oubtns { align-items: flex-start; } .oubtns > span:first-child { min-width: 104px; padding-top: 9px; }
+.oubtns > div { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 200px; min-width: 0; }
+.oubtns button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ouitem { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.ouitem > div { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; } .ouitem b { display: block; }
+dialog.ouwide { max-width: min(760px, calc(100vw - 24px)); width: 760px; }
+dialog.ouwide pre { max-height: 55vh; overflow: auto; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+dialog .ouend { justify-content: flex-end; margin: 0; }
+.oufav { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; margin: 0 0 12px; }
+.oufav input { width: 100%; min-width: 0; padding: 6px 10px; }
+#ouplist label { display: block; cursor: pointer; } #ouplist input { min-height: 0; margin: 0; width: 18px; height: 18px; vertical-align: middle; accent-color: var(--accent); }
+#ouplist tr:has(input:checked) { background: var(--on); }
+#ouplist td, #ouplist th, #ouantlist td, #ouantlist th { white-space: nowrap; }
+#ouantlist .ouname { white-space: normal; overflow-wrap: anywhere; min-width: 90px; }
+#ouant input[type=number] { width: 90px; } #ouantname { width: 220px; max-width: 100%; }
+#ouout { height: calc(100vh - 225px); height: calc(100dvh - 225px); min-height: 220px; overflow: auto; padding: 12px; margin: 0 0 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  font: 13px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+#ouout .ouecho { color: var(--accent); } #ouout .oudim { color: var(--dim); } #ouout .oubad { color: var(--bad); } #ouout .ougood { color: var(--ok); }
+#ouout a { color: var(--accent); }
+#ouout > div { margin: 0 0 10px; } #ouout button { font: inherit; min-height: 32px; padding: 3px 12px; margin: 4px 0; }
+#ouform { display: flex; flex-wrap: wrap; gap: 8px; }
+#ouin { flex: 1 1 260px; min-width: 0; font-family: ui-monospace, Consolas, monospace; }
+.oucol { max-width: 760px; } .oucol a { color: var(--accent); } .oucol h2 { margin: 22px 0 8px; } .oucol > h2:first-child { margin-top: 0; }
+.oudl { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 10px; margin: 0; } .oudl dt { font-weight: 600; } .oudl dd { margin: 0; overflow-wrap: anywhere; }
+.oudl.light_ dt { font-weight: 400; color: var(--dim); }
+.ouhead { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; } .ouhead svg { width: 104px; height: 104px; flex: none; } .ouhead > div { flex: 1 1 230px; min-width: 0; } .ouhead h2 { font-size: 1.35rem; margin: 0; }
+.ourule { border: 0; border-top: 1px solid var(--line); margin: 20px 0 14px; }
+@media (max-width: 760px) {
+  #ouout { height: calc(100vh - 340px); height: calc(100dvh - 340px); white-space: pre; overflow-wrap: normal; font-size: 12px; }
+  .oudl { grid-template-columns: 96px minmax(0, 1fr); }
+  .oubtns > span:first-child { padding-top: 0; flex: 1 0 100%; }
+}

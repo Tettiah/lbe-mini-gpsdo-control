@@ -1,0 +1,63 @@
+# lbe-mini-gpsdo-control.service - keeps the LBE-Mini open and serves it (systemd system service)
+# NOT YET TRIED ON LINUX (2026-12-21). Comes with the Debian package or "make install-service".
+# Users who may control the device through it: sudo usermod -aG lbe-mini USER, then log in again.
+
+[Unit]
+Description=LBE-Mini GPSDO Control service
+Documentation=https://www.stratuo.com
+# a missing or unplugged device ends the program; it is tried again for ever, but less and less often
+# (RestartSteps below) so that an unplugged device does not fill the journal. Untested.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/lbe-mini-gpsdo-control-cli serve --system --config /etc/lbe-mini-gpsdo-control.conf
+Restart=on-failure
+RestartSec=5
+# systemd 254 or newer (Debian 13 has 257): the wait grows from 5 s to 1 min in 8 steps. The desktop app leaves a
+# device that was unplugged and is back to this service for 70 s, so keep it below that
+RestartSteps=8
+RestartMaxDelaySec=1min
+# 2: a mistake in the configuration file, which waiting does not mend
+RestartPreventExitStatus=2
+TimeoutStopSec=15
+
+# no root: an account of its own; plugdev is the group of the udev rule 70-lbe-mini.rules
+User=lbe-mini
+Group=lbe-mini
+SupplementaryGroups=plugdev
+# control.sock is in here, mode 0660, for the group lbe-mini
+RuntimeDirectory=lbe-mini-gpsdo-control
+RuntimeDirectoryMode=0750
+# history.bin (history= in the configuration file), and a CSV log (log=); relative names go here too. It is the one
+# place on the disk this unit may write (ProtectSystem=strict)
+StateDirectory=lbe-mini-gpsdo-control
+StateDirectoryMode=0750
+WorkingDirectory=/var/lib/lbe-mini-gpsdo-control
+
+# /dev/hidraw* only; PrivateDevices= would hide it
+DevicePolicy=closed
+DeviceAllow=char-hidraw rw
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+# AF_INET6 is for webhooks and alert commands only: the servers listen on IPv4
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
