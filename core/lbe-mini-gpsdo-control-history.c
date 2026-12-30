@@ -154,7 +154,8 @@ static void hist_feed(const sample_t *raw)
 
 /* Since when the PLL has been locked without a break, up to now; 0 = the history does not reach to now. Backwards through
    the samples, the finest first. *how: SINCE_EXACT or SINCE_ABOUT when the end of the last unlocked time was found,
-   SINCE_AT_LEAST when the samples end before that, or have a hole in which nobody was looking. */
+   SINCE_AT_LEAST when the samples end before that, or have a hole in which nobody was looking, also one right after the
+   unlocked time. */
 #define LOCK_HOLE_S 60                    /* a restart of the program is shorter */
 static long long hist_lock_start(long long now, int *how)
 {
@@ -168,7 +169,7 @@ static long long hist_lock_start(long long now, int *how)
             if (s->utc >= at) continue;
             if (at - end > LOCK_HOLE_S) return at > now ? 0 : at;
             if (s->pll_unlocked_s) {
-                *how = step >= 300 ? SINCE_ABOUT : SINCE_EXACT;
+                if (at - end <= 2) *how = step >= 300 ? SINCE_ABOUT : SINCE_EXACT;
                 return at > now ? 0 : at;
             }
             if (s->n + LOCK_HOLE_S < step) return at > now ? 0 : at;       /* a hole somewhere in it */

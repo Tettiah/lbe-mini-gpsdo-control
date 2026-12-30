@@ -3,8 +3,8 @@
 1 ICON "favicon.ico"
 
 1 VERSIONINFO
-FILEVERSION 1,1,0,0
-PRODUCTVERSION 1,1,0,0
+FILEVERSION 1,1,1,0
+PRODUCTVERSION 1,1,1,0
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
@@ -14,8 +14,8 @@ BEGIN
       VALUE "LegalCopyright", "Copyright (C) 2026 Martin Niec, Stratuo. BSD 3-Clause License."
       VALUE "FileDescription", "LBE-Mini GPSDO Control"
       VALUE "ProductName", "LBE-Mini GPSDO Control for Leo Bodnar Mini Precision GPS Reference Clock"
-      VALUE "FileVersion", "1.1.0"
-      VALUE "ProductVersion", "1.1.0"
+      VALUE "FileVersion", "1.1.1"
+      VALUE "ProductVersion", "1.1.1"
       VALUE "OriginalFilename", "lbe-mini-gpsdo-control.exe"
     END
   END

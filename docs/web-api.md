@@ -1,6 +1,6 @@
 # Web app and API of the service
 
-The service (`serve`, and the systemd service on the Raspberry Pi) has a web app: a page for any browser, and the API that the page itself uses. It is off until a password is set. This text describes version 1.1.0 with web interface 0.4.0.
+The service (`serve`, and the systemd service on the Raspberry Pi) has a web app: a page for any browser, and the API that the page itself uses. It is off until a password is set. This text describes version 1.1.1 with web interface 0.4.0.
 
 It was tested with the simulator on Windows 11 and on a Raspberry Pi 5, and used with one real device on that Raspberry Pi. Several devices were only simulated.
 

@@ -31,11 +31,11 @@
      gui/   lbe-mini-gpsdo-control.c and .exe, and what it includes: draw.h, draw-gdi.c, charts-*.c, pages-*.c
      gui/gtk/  every .c and .h, with gui/draw-cairo.c
    A release script makes them; they are not in the public repository. */
-#define MINIGPS_VERSION "1.1.0"
+#define MINIGPS_VERSION "1.1.1"
 #define MINIGPS_RELEASED "2026-12-30"
 /* the button "Visit website" of the apps; the web app has the same address in web/output.js */
 #define MINIGPS_DOCS_URL "https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html"
-#ifndef MINIGPS_BUILD                                     /* a package gives its own version, such as 1.1.0, or 1.1.0+dev20261230.0120 for a test build */
+#ifndef MINIGPS_BUILD                                     /* a package gives its own version, such as 1.1.1, or 1.1.1+dev20261230.0120 for a test build */
 #define MINIGPS_BUILD MINIGPS_VERSION
 #endif
 #if defined(_WIN64) || (!defined(_WIN32) && defined(__x86_64__))

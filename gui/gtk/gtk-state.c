@@ -78,14 +78,18 @@ static void time_row(int i, const char *t, const char *more)
     }
 }
 
-/* Since when the PLL is locked, from the ready state and this app's history (the service's, when that has the device). */
+/* Since when the PLL is locked, from the ready state and this app's history (the service's, when that has the device).
+   The history counts only after the first fix since the device connected: a device that has just been plugged in says
+   "locked" in its first reports too, and the lock in the history is then the one from before it was unplugged. */
+static int g_fix_seen;                                 /* set with every new state, in tick() */
+
 static void lock_now(lock_since_t *l)
 {
     int how = SINCE_AT_LEAST;
     long long start = 0;
     memset(l, 0, sizeof *l);
     if (!g_ui.connected || !g_ui.reports || g_paused) return;
-    if (g_ui.ready.locked && g_ui.ready.from_start) {
+    if (g_ui.ready.locked && g_ui.ready.from_start && g_fix_seen) {
         start = hist_lock_start(hist_utc() + g_hist_shift, &how);
         if (start) start -= g_hist_shift;
     }

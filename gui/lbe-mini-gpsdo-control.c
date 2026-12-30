@@ -5152,6 +5152,8 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l)
         EnterCriticalSection(&g_cs);
         g_ui = g_sh;
         LeaveCriticalSection(&g_cs);
+        if (m == WM_APP_CONN) g_fix_seen = 0;
+        if (g_ui.connected && g_ui.g.fix >= 2) g_fix_seen = 1;
         g_paused = g_stream_job && !g_ui.via;
         hide_turn();                                         /* before anything shows or sends the new data */
         holdover_tick();

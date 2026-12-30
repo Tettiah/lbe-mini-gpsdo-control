@@ -10,8 +10,8 @@
 # build are deleted first: RELEASE_DIR=FOLDER keeps a copy. Nothing is signed, installed or uploaded.
 #
 # Version: MINIGPS_VERSION in core/lbe-mini-gpsdo-control-core.h is the only source.
-#   test build (default)   1.1.0+dev20261230.1530: UTC date and time; newer than 1.1.0, older than 1.1.1
-#   RELEASE=1              1.1.0: debian/changelog must have an entry for it that is not UNRELEASED
+#   test build (default)   1.1.1+dev20261230.1530: UTC date and time; newer than 1.1.1, older than 1.1.2
+#   RELEASE=1              1.1.1: debian/changelog must have an entry for it that is not UNRELEASED
 # STAMP=20261222.1530 gives the time for a test build. "--stage-only" stops before dpkg-buildpackage (works anywhere).
 set -eu
 NAME=lbe-mini-gpsdo-control

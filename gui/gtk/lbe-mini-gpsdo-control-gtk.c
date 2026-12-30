@@ -1458,6 +1458,8 @@ static gboolean tick(gpointer u)
     g_mutex_lock(&g_cs);
     int changed = gen != g_sh_gen, conn_changed = conn != g_sh_conn, cfg_changed = cfg != g_sh_cfg, devs_changed = devs != g_devs_gen;
     if (changed) g_ui = g_sh;
+    if (conn_changed) g_fix_seen = 0;
+    if (g_ui.connected && g_ui.g.fix >= 2) g_fix_seen = 1;
     gen = g_sh_gen; conn = g_sh_conn; cfg = g_sh_cfg; devs = g_devs_gen;
     g_mutex_unlock(&g_cs);
     if (devs_changed) devices_shown();

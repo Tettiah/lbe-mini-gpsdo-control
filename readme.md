@@ -26,7 +26,7 @@ Control and monitoring software for the **Leo Bodnar Mini Precision GPS Referenc
 
 ## State
 
-**Version 1.1.0, released 2026-12-30**, for Windows 11 (64-bit) and Raspberry Pi OS (64-bit). The web interface has a number of its own, 0.4.0. All changes are in [changelog.md](changelog.md).
+**Version 1.1.1, released 2026-12-30**, for Windows 11 (64-bit) and Raspberry Pi OS (64-bit). The web interface has a number of its own, 0.4.0. All changes are in [changelog.md](changelog.md).
 
 The service and the web app run on a Raspberry Pi 5 with a real device. The Windows programs were tried on Windows 11 with the same device. Not tried with a real device: the change between several devices, and the desktop app on a screen of the Raspberry Pi. The web app was tried in Chrome and Edge.
 
@@ -55,7 +55,7 @@ The packages are written to `build/deb`. `NO_GTK=1` leaves the desktop app out.
 ## Documentation
 
 - Brochures: [Windows](docs/brochure/lbe-mini-gpsdo-control-brochure-windows.pdf), [Raspberry Pi](docs/brochure/lbe-mini-gpsdo-control-brochure-raspberry-pi.pdf)
-- Manuals: [Windows](docs/manual/lbe-mini-gpsdo-control-manual-windows-1.1.0.pdf), [Raspberry Pi](docs/manual/lbe-mini-gpsdo-control-manual-raspberry-pi-1.1.0.pdf)
+- Manuals: [Windows](docs/manual/lbe-mini-gpsdo-control-manual-windows-1.1.1.pdf), [Raspberry Pi](docs/manual/lbe-mini-gpsdo-control-manual-raspberry-pi-1.1.1.pdf)
 - [Help guide](docs/lbe-mini-gpsdo-control-help.pdf)
 - [Web API](docs/web-api.md)
 - [Tests of the web app](tests/scripts/web/readme.md)

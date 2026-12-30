@@ -21,7 +21,7 @@
 CC        ?= cc
 PKGCONFIG ?= pkg-config
 CFLAGS    ?= -O2
-# BUILD=1.1.0: the version of the package, shown in About of the web app (debian/rules gives it)
+# BUILD=1.1.1: the version of the package, shown in About of the web app (debian/rules gives it)
 ifneq ($(BUILD),)
 VERDEF    := -DMINIGPS_BUILD='"$(BUILD)"'
 endif

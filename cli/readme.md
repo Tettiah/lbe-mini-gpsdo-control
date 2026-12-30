@@ -4,7 +4,7 @@ Command-line tool of **LBE-Mini GPSDO Control**, for the Leo Bodnar **mini Preci
 It replaces the VB6 "mini GPS Clock Configuration" app and speaks the same USB protocol.
 On Windows it is one static executable with no runtime to install; for the Raspberry Pi it is in the package `lbe-mini-gpsdo-control`.
 
-Current version: **1.1.0**, released on 30 December 2026. What is new since 1.0.3, and what was not tried, is in [../changelog.md](../changelog.md).
+Current version: **1.1.1**, released on 30 December 2026. What it corrects, what is new since 1.0.3, and what was not tried, is in [../changelog.md](../changelog.md).
 
 ## Build
 
@@ -25,7 +25,7 @@ make -f makefile.linux                    the command line program, in build/lin
 make -f makefile.linux deb RELEASE=1      the two packages, in build/deb
 ```
 
-Without `RELEASE=1` the packages get a version such as `1.1.0+dev20261230.1530` and count as a test build. `NO_GTK=1` leaves out the desktop app and `libgtk-4-dev`. The head of `../makefile.linux` lists the other targets.
+Without `RELEASE=1` the packages get a version such as `1.1.1+dev20261230.1530` and count as a test build. `NO_GTK=1` leaves out the desktop app and `libgtk-4-dev`. The head of `../makefile.linux` lists the other targets.
 
 ## Commands
 
@@ -207,6 +207,7 @@ Up to 0.0.33 every version added one to the last number (0.0.02, 0.0.03, …). S
 
 | Version | Files | Changes |
 |---|---|---|
+| 1.1.1 | the same files as for 1.1.0, with `-1.1.1` | Fix: when a device was unplugged and plugged in again within a minute, the start time of the PLL lock was for a moment the one from before the unplugging. |
 | 1.1.0 | `cli/lbe-mini-gpsdo-control-cli-1.1.0.c/.exe`, `gui/lbe-mini-gpsdo-control-1.1.0.c/.exe`, and `<name>-1.1.0.c/.h` of every other source file in `core`, `plat`, `gui` and `gui/gtk` | First release for the Raspberry Pi: service, web app with API, desktop app, packages. In all programs: shared device, frequencies with decimals and periods, choice of plans, check after a write, read-only, hidden position, event log, alerts from the service, reports, `tui`. |
 | 1.0.3 | `cli/lbe-mini-gpsdo-control-cli-1.0.3.c/.exe`, `gui/lbe-mini-gpsdo-control-1.0.3.c/.exe`, `core/lbe-mini-gpsdo-control-core-1.0.3.c/.h`, `core/compat-1.0.3.h`, `plat/plat-1.0.3.h`, `plat/plat-win-1.0.3.c` | Internal structure: a core shared by the CLI and the app (`core/`), a platform layer for Windows (`plat/`) and output callbacks; preparation for Raspberry Pi 5. No change in behaviour. |
 | 1.0.2 | `cli/lbe-mini-gpsdo-control-cli-1.0.2.c/.exe`, `gui/lbe-mini-gpsdo-control-1.0.2.c/.exe` | Beta fixes: status server request checks (400, 431, Host), `log` stamps and cut-off last line, impossible dates skipped, webhooks do not follow redirects, options that do not apply refused, servers stop when their reader closes; app: damaged history kept as `.bad`, history lock, Stability counts and newest minutes, decimal comma refused, long text refused, start-up options checked. |
@@ -275,7 +276,7 @@ The working files (`lbe-mini-gpsdo-control-cli.c`, `../gui/lbe-mini-gpsdo-contro
 
 Changing settings was tested on a real device with version 0.0.30: output on and off, drive strength, frequency, profiles and factory defaults all read back correctly. Version 0.7.0 was tested with a real device, firmware 1.17, without changing its settings: `list`, `info`, `status`, `diag`, `log` and `report`, the status server and the UBX bridge (command line and app), the webhook test, and both automatic profiles. Alerts were not raised, as the signal never dropped, and u-center itself was not tried with the bridge. Versions 1.0.0 to 1.0.3 were checked only with the simulator.
 
-Version 1.1.0: every function was tested automatically with the simulator, on Windows 11 and on a Raspberry Pi 5 (Raspberry Pi OS 64-bit, Debian 13). On that Raspberry Pi the service ran with one real device, firmware 1.17: web app, history, events, NMEA, status server and time samples for chrony, which only compared them. Changed from the web app and put back: drive (8, 16 and 24 mA), LED blink, output off and on, 10 to 5 MHz and back with a profile, read-only. The Windows programs of 1.1.0 were not used with a real device. Plan maths, report encoding and decoding, and the UBX parser are also checked offline.
+Version 1.1.0: every function was tested automatically with the simulator, on Windows 11 and on a Raspberry Pi 5 (Raspberry Pi OS 64-bit, Debian 13). On that Raspberry Pi the service ran with one real device, firmware 1.17: web app, history, events, NMEA, status server and time samples for chrony, which only compared them. Changed from the web app and put back: drive (8, 16 and 24 mA), LED blink, output off and on, 10 to 5 MHz and back with a profile, read-only. On Windows 11 the programs of 1.1.0 were used with the same device on 2026-12-30: reading, the servers, all 18 pages of the app and unplugging; drive (16 and 24 mA), LED, output off and on, 12.8 MHz, 10 kHz, 10 MHz and a profile were written, read back and put back. The correction in 1.1.1, its only difference, was tested with the simulator only. Plan maths, report encoding and decoding, and the UBX parser are also checked offline.
 
 ## License
 

@@ -44,7 +44,7 @@
 
 The device controls run their matching `lbe-mini-gpsdo-control-cli` commands in the terminal, so the terminal is also a log of what was changed.
 
-Current version: **1.1.0**, released on 30 December 2026, shared with the CLI (see the Versions section in [../cli/readme.md](../cli/readme.md)). Each version is also kept as a copy, `lbe-mini-gpsdo-control-<version>.c` and `.exe`, from 1.1.0 also of the files it includes and of the GTK app in `gtk`; the copies are not in this repository. What is new since 1.0.3, and what was not tried, is in [../changelog.md](../changelog.md).
+Current version: **1.1.1**, released on 30 December 2026, shared with the CLI (see the Versions section in [../cli/readme.md](../cli/readme.md)). Each version is also kept as a copy, `lbe-mini-gpsdo-control-<version>.c` and `.exe`, from 1.1.0 also of the files it includes and of the GTK app in `gtk`; the copies are not in this repository. What it corrects, what is new since 1.0.3, and what was not tried, is in [../changelog.md](../changelog.md).
 
 ## Build
 
@@ -198,7 +198,7 @@ The script has the window draw itself with `PrintWindow` (`PW_RENDERFULLCONTENT`
 
 Changing settings was tested on a real device with version 0.0.30: output on and off, drive strength, frequency, profiles and factory defaults all read back correctly. Version 0.7.0 was tested with a real device, firmware 1.17, without changing its settings: `list`, `info`, `status`, `diag`, `log` and `report`, the status server and the UBX bridge (command line and app), the webhook **Test**, and both automatic profiles. Alerts were not raised, as the signal never dropped, and u-center itself was not tried with the bridge. Versions 1.0.0 to 1.0.3 were checked only with the simulator.
 
-Version 1.1.0: both apps were tested with the simulator only, the Windows app on Windows 11, the GTK app on Windows and on a Raspberry Pi 5 (Raspberry Pi OS 64-bit, Debian 13), there on a virtual screen, not on a real monitor or touch screen. The service and the web app also ran with a real device: see [../cli/readme.md](../cli/readme.md).
+Version 1.1.0: every function of both apps was tested with the simulator, the Windows app on Windows 11 and there on 2026-12-30 also with a real device, the GTK app with the simulator only, on Windows and on a Raspberry Pi 5 (Raspberry Pi OS 64-bit, Debian 13), there on a virtual screen, not on a real monitor or touch screen. The service and the web app also ran with a real device: see [../cli/readme.md](../cli/readme.md). The correction in 1.1.1 was tested with the simulator only.
 
 ## License
 

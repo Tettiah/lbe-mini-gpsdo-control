@@ -44,11 +44,11 @@
 
 <div class="cover">
   <img src="applogo.svg" alt="LBE-Mini GPSDO Control logo" width="96" height="96">
-  <h1>LBE-Mini GPSDO Control <span style="font-size:13pt;color:var(--muted);font-weight:400">version 1.1.0</span></h1>
+  <h1>LBE-Mini GPSDO Control <span style="font-size:13pt;color:var(--muted);font-weight:400">version 1.1.1</span></h1>
   <div class="subtitle">LBE-Mini GPSDO Control for Leo Bodnar Mini Precision GPS Reference Clock</div>
   <p>The Windows app is LBE-Mini GPSDO Control (<code>lbe-mini-gpsdo-control.exe</code>); its command-line tool is <code>lbe-mini-gpsdo-control-cli</code>.</p>
   <p>This guide covers installation, the Windows app with its built-in terminal, every command, live status monitoring,
-  how frequency plans are calculated, the built-in simulator, and the Raspberry Pi: where its app differs, the background service and its web app, and remote control over SSH. It describes version 1.1.0, released 30 December 2026. What has been tested, and what has not, is in <a href="#tested">section 13</a>. All screenshots were taken with the simulator (<code class="n">--sim</code>), so they show
+  how frequency plans are calculated, the built-in simulator, and the Raspberry Pi: where its app differs, the background service and its web app, and remote control over SSH. It describes version 1.1.1, released 30 December 2026. What has been tested, and what has not, is in <a href="#tested">section 13</a>. All screenshots were taken with the simulator (<code class="n">--sim</code>), so they show
   serial <code>SIM0001</code> and a test position in Greenwich.</p>
 </div>
 
@@ -73,10 +73,10 @@
 
 <h2 id="install">1. Installation</h2>
 <p>This section is for Windows, 64-bit; for the Raspberry Pi see <a href="#pi-install">section 11</a>. The downloads are on
-<a href="https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html">stratuo.com/docs/software/apps/lbe-mini-gpsdo-control</a>. The Windows programs are in <code>lbe-mini-gpsdo-control-1.1.0.zip</code>. There is no installer; no driver, runtime or administrator rights are needed. The programs were tested on Windows 11; Windows 10 has not been tried.</p>
+<a href="https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html">stratuo.com/docs/software/apps/lbe-mini-gpsdo-control</a>. The Windows programs are in <code>lbe-mini-gpsdo-control-1.1.1.zip</code>. There is no installer; no driver, runtime or administrator rights are needed. The programs were tested on Windows 11; Windows 10 has not been tried.</p>
 <ol>
 <li>Unzip the file to a permanent folder, for example <code>C:\tools</code>, in File Explorer or in PowerShell:
-<pre>Expand-Archive lbe-mini-gpsdo-control-1.1.0.zip C:\tools
+<pre>Expand-Archive lbe-mini-gpsdo-control-1.1.1.zip C:\tools
 C:\tools\lbe-mini-gpsdo-control-cli.exe --version</pre></li>
 <li>Start <code>lbe-mini-gpsdo-control.exe</code>. The programs are not digitally signed, so Windows may show <i>Windows protected your PC</i> at the first start: if the ZIP came from the page above, choose <b>More info</b>, then <b>Run anyway</b>.</li>
 </ol>
@@ -91,7 +91,7 @@ C:\tools\lbe-mini-gpsdo-control-cli.exe --version</pre></li>
 <div class="note"><b>Close Leo Bodnar's configuration app (mini GPS Clock Configuration) first.</b> It keeps the device open and
 switches GPS messages on and off, which conflicts with <code>lbe-mini-gpsdo-control-cli status</code> and with the Windows app.</div>
 <h3 id="build">Building from the sources</h3>
-<p>The sources of all programs, for Windows and Linux, are in <code>lbe-mini-gpsdo-control-1.1.0-source.zip</code>; <code>build.txt</code> in it has these commands on single lines. The Windows programs share the same protocol code (the core) and use only Windows' own USB HID driver. In an MSYS2 MINGW64 shell, in the folders <code>cli</code> and <code>gui</code>:</p>
+<p>The sources of all programs, for Windows and Linux, are in <code>lbe-mini-gpsdo-control-1.1.1-source.zip</code>; <code>build.txt</code> in it has these commands on single lines. The Windows programs share the same protocol code (the core) and use only Windows' own USB HID driver. In an MSYS2 MINGW64 shell, in the folders <code>cli</code> and <code>gui</code>:</p>
 <pre>cli:  windres lbe-mini-gpsdo-control-cli.rc -O coff -o lbe-mini-gpsdo-control-cli-res.o
       gcc -m64 -O2 -Wall -Wextra -o lbe-mini-gpsdo-control-cli.exe
           lbe-mini-gpsdo-control-cli.c ../core/lbe-mini-gpsdo-control-core.c
@@ -856,20 +856,20 @@ It shares the saved simulator settings with the command-line tool.</p>
 <p>A Raspberry Pi without a screen can have the device all the time: a system service keeps it open, records its history, sends alerts, serves its status and a web app, and gives GPS time to chrony, which passes it on to the network. In the examples the Pi is <code>pi.example.org</code>, the account on it <code>user</code>, and the local network 192.0.2.0/24; put your own in their place.</p>
 
 <h3 id="pi-install">Installing</h3>
-<p>The system is Raspberry Pi OS, 64-bit, based on Debian 13. The download is <code>lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip</code> from the same <a href="https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html">page</a> as the Windows programs. It holds two Debian packages and the license:</p>
+<p>The system is Raspberry Pi OS, 64-bit, based on Debian 13. The download is <code>lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip</code> from the same <a href="https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html">page</a> as the Windows programs. It holds two Debian packages and the license:</p>
 <table>
   <tr><th style="width:52%">Package</th><th>Contents</th></tr>
-  <tr><td><code>lbe-mini-gpsdo-control_1.1.0_arm64.deb</code></td><td>The command-line program, the service with its web app, and the udev rule.</td></tr>
-  <tr><td><code>lbe-mini-gpsdo-control-gtk_1.1.0_arm64.deb</code></td><td>The desktop app and this guide. Needs the first package.</td></tr>
+  <tr><td><code>lbe-mini-gpsdo-control_1.1.1_arm64.deb</code></td><td>The command-line program, the service with its web app, and the udev rule.</td></tr>
+  <tr><td><code>lbe-mini-gpsdo-control-gtk_1.1.1_arm64.deb</code></td><td>The desktop app and this guide. Needs the first package.</td></tr>
 </table>
 <p>On the Pi, in the folder with the ZIP:</p>
-<pre>unzip lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip -d lbe-mini &amp;&amp;
+<pre>unzip lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip -d lbe-mini &amp;&amp;
 sudo apt install ./lbe-mini/*.deb</pre>
 <p>Without the desktop app, which a Pi without a screen does not need, the second half is:</p>
-<pre>sudo apt install ./lbe-mini/lbe-mini-gpsdo-control_1.1.0_arm64.deb</pre>
+<pre>sudo apt install ./lbe-mini/lbe-mini-gpsdo-control_1.1.1_arm64.deb</pre>
 <p>apt also installs chrony, which takes the place of systemd-timesyncd. <code>sudo apt install --no-install-recommends ...</code> leaves chrony out.</p>
 <h4 id="pi-build">From the sources</h4>
-<p>Unzip <code>lbe-mini-gpsdo-control-1.1.0-source.zip</code> on the Pi and build the packages in its folder. They come out in <code>build/deb</code>.</p>
+<p>Unzip <code>lbe-mini-gpsdo-control-1.1.1-source.zip</code> on the Pi and build the packages in its folder. They come out in <code>build/deb</code>.</p>
 <pre>sudo apt install build-essential debhelper pkgconf libhidapi-dev libcurl4-openssl-dev libgtk-4-dev
 make -f makefile.linux deb RELEASE=1</pre>
 <p><code>NO_GTK=1</code> leaves out the desktop app, and <code class="n">libgtk-4-dev</code> is not needed then. Without <code>RELEASE=1</code> the packages get a longer version number and <b>About</b> in the web app calls them a test build.</p>
@@ -927,7 +927,7 @@ sudo systemctl restart lbe-mini-gpsdo-control</pre>
 <p>A mistake in the file ends the service with exit code 2, and it is not tried again until you restart it. The journal names the line (here and below without the time and the name of the service that <code>journalctl</code> puts in front):</p>
 <pre>journalctl -u lbe-mini-gpsdo-control -n 20
   /etc/lbe-mini-gpsdo-control.conf: line 1 is not understood.</pre>
-<p>When the device is unplugged the service ends with exit code 1, and systemd starts it again after 5 seconds, then at growing intervals of up to a minute, until the device is back. Unplugging a real device under the service has not been tried.</p>
+<p>When the device is unplugged the service ends with exit code 1, and systemd starts it again after 5 seconds, then at growing intervals of up to a minute, until the device is back. This was tried once with a real device.</p>
 <p>While the service runs, the other commands work through it. This is <code>info</code>, and a command by a user who is not in the group <code class="n">lbe-mini</code>:</p>
 <pre>lbe-mini-gpsdo-control-cli info
   Device     mini GPS reference (simulated)  serial SIM0001  firmware 1.17
@@ -951,7 +951,7 @@ lbe-mini-gpsdo-control-cli info
 <h3 id="pi-alerts">Event log, alerts and reports</h3>
 <p>The service keeps the <a href="#events">event log</a> without being asked. <code class="n">--system</code> reads the files of the system service:</p>
 <pre>lbe-mini-gpsdo-control-cli events --system -n 8
-  2026-12-30 11:11:09 UTC  service  start         service started, version 1.1.0
+  2026-12-30 11:11:09 UTC  service  start         service started, version 1.1.1
   2026-12-30 11:11:09 UTC  service  connected     device connected, firmware 1.17
   2026-12-30 11:11:31 UTC  service  signal        GPS signal lost, holdover
   2026-12-30 11:11:31 UTC  service  lock          PLL UNLOCKED
@@ -1172,13 +1172,15 @@ reports, and status arrives as input reports carrying lock flags and the GPS rec
 <table>
   <tr><th style="width:24%">With</th><th>What</th></tr>
   <tr><td>Simulator</td><td>Every function, by automatic tests, on Windows 11 and on a Raspberry Pi 5 (4 GB, Raspberry Pi OS 64-bit, Debian 13).</td></tr>
-  <tr><td>One real device (firmware 1.17) on the Raspberry Pi 5</td><td>Service, all 18 pages of the web app, history, events, NMEA, status server, and chrony receiving GPS time (compared only; it never steered the clock). On 29 December 2026 these were changed from the web app and put back: drive (8, 16 and 24 mA), the blinking LED, output off and on, 10 to 5 MHz and back with a profile, and read-only. The packages were installed and upgraded several times.</td></tr>
-  <tr><td>Not tried with a real device</td><td>Version 1.1.0 of the Windows app (the last writes from Windows were made with 0.0.30); several devices at once; 32 mA and factory defaults from the web app; unplugging the device under the service; the output frequency with a counter.</td></tr>
+  <tr><td>One real device (firmware 1.17) on Windows 11, version 1.1.0</td><td>On 30 December 2026: the reading commands, the servers for status, NMEA and UBX, and all 18 pages of the app. Changed from the command line and from the app, read back and put back: drive (16 and 24 mA), the blinking LED, output off and on, 12.8 MHz, 10 kHz and 10 MHz, and a profile. The PLL locked again after 4 to 6 s. The cable was unplugged for 15 s while the app ran; the app connected again by itself.</td></tr>
+  <tr><td>The same device on the Raspberry Pi 5, version 1.1.0</td><td>Service, all 18 pages of the web app, history, events, NMEA, status server, and chrony receiving GPS time (compared only; it never steered the clock). On 29 December 2026 these were changed from the web app and put back: drive (8, 16 and 24 mA), the blinking LED, output off and on, 10 to 5 MHz and back with a profile, and read-only. The packages were installed and upgraded several times. The device was unplugged and plugged in again once; the service came back by itself.</td></tr>
+  <tr><td>Not tried with a real device</td><td>The correction in 1.1.1 (the start time of the lock after the device was plugged in again within a minute), the only difference from 1.1.0; <code>serve</code> on Windows; factory defaults (last tried with 0.0.30) and automatic profiles (0.7.0); several devices at once; 32 mA from the web app; the output frequency with a counter.</td></tr>
   <tr><td>Not tried at all</td><td>Windows 10; other models of Raspberry Pi; the desktop app on a real monitor or touch screen; a second receiver with a pulse output; webhooks to ntfy or another real service.</td></tr>
 </table>
-<p>Of a real device it is not known how long it takes to lock after a write, whether it returns every divider exactly as written (if not, <code>set</code> reports a difference although the plan is in), and whether its receiver announces leap seconds. Check settings with <code>info</code> after writing them, and use a frequency counter if exact output matters.</p>
+<p>Of a real device it is not known whether it returns every divider exactly as written (if not, <code>set</code> reports a difference although the plan is in), and whether its receiver announces leap seconds. Check settings with <code>info</code> after writing them, and use a frequency counter if exact output matters.</p>
 <h3 id="limits">Known limitations</h3>
 <ul>
+<li>The start time of the PLL lock comes from the history when a program is started with the device already locked. If the device was unplugged while no program ran, and has locked again before one is started within a minute, the start from before is shown.</li>
 <li>Long times were shortened in the tests: a still-running message after hours, the end of a real week or month, 30 minutes without lock, a survey over days.</li>
 <li>After a period in which the program was off, only the latest finished week or month gets its report.</li>
 <li>Beside another program that has the device the app loads no automatic profile; a daily one that is due is loaded when the app takes the device over.</li>
@@ -1224,6 +1226,6 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 </pre>
 
-<div class="footer">LBE-Mini GPSDO Control help · version 1.1.0, 30 December 2026 · built from the LBE-Mini GPSDO Control sources in lbe-mini-gpsdo-control/core, plat, cli and gui</div>
+<div class="footer">LBE-Mini GPSDO Control help · version 1.1.1, 30 December 2026 · built from the LBE-Mini GPSDO Control sources in lbe-mini-gpsdo-control/core, plat, cli and gui</div>
 </body>
 </html>

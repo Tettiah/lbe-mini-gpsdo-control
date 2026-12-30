@@ -24,7 +24,7 @@ DIRS = DESTDIR=$(CURDIR)/debian/tmp PREFIX=/usr UDEVDIR=/usr/lib/udev/rules.d UN
 build:
 	dh $@ --buildsystem=makefile
 
-# debian/changelog must be for this version: 1.1.0, or 1.1.0+something
+# debian/changelog must be for this version: 1.1.1, or 1.1.1+something
 override_dh_auto_configure:
 	@v='$(DEB_VERSION)'; if [ -z '$(APP_VERSION)' ] || [ "$${v%%+*}" != '$(APP_VERSION)' ]; then \
 	  echo "debian/changelog has version $$v, but MINIGPS_VERSION is '$(APP_VERSION)'" >&2; exit 1; fi

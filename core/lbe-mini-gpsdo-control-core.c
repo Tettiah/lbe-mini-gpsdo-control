@@ -64,6 +64,7 @@ int g_sim;
 static void sim_feature_set(const BYTE *buf);
 static void sim_feature_get(BYTE *buf);
 static void sim_input_report(BYTE *buf, int len);
+static int  sim_away(void);
 static void sim_choose(int unit);
 
 /* A thread of "serve" that runs one command for a client or for the service itself; NULL everywhere else.
@@ -242,6 +243,7 @@ static void listen_error(int port, const char *server)
 int enum_devices(devinfo_t *out, int max)
 {
     if (g_sim) {
+        if (getenv("GPSDO_SIM_GONE") && sim_away() == 2) return 0;
         const char *gone = getenv("GPSDO_SIM_UNPLUGGED");      /* for tests: no device while this file exists, or not the ones it names */
         char away[100] = "";
         FILE *f = gone && *gone ? fopen(gone, "r") : NULL;
@@ -726,6 +728,9 @@ static struct {
     int      qlen;
     int      new_plan;               /* the PLL has to lock again since plan_at */
     DWORD    plan_at;
+    int      back;                   /* it has just been plugged in: its first reports say "locked" */
+    int      again;                  /* it was unplugged and is there again, see sim_away() */
+    DWORD    began;                  /* t0 of the program's start */
 } sim = { .plan = { 97600, 1, 10, 6250, 5, 122, 122, 9, 0 } };   /* factory 10 MHz plan */
 static int sim_unit = 1;                 /* which of the simulated devices, see enum_devices() */
 
@@ -777,7 +782,8 @@ static void sim_init(void)
     if (sim.started) return;
     sim.started = 1; sim.enabled = 1; sim.drive = 3;
     const char *age = getenv("GPSDO_SIM_AGE");          /* on for so many seconds already when the program starts: locked at the first look */
-    sim.t0 = plat_tick_ms() - (DWORD)(age ? atoi(age) : 0) * 1000;
+    sim.back = getenv("GPSDO_SIM_FRESH") != NULL;      /* just plugged in when the program starts, see sim_input_report() */
+    sim.t0 = sim.began = plat_tick_ms() - (DWORD)(age ? atoi(age) : 0) * 1000;
     sim_load();
 }
 
@@ -912,13 +918,26 @@ static void sim_leap(double t)
     sim_put_ubx(LEAP_MSG, p, sizeof p);
 }
 
-/* GPSDO_SIM_GONE=SECONDS unplugs the simulated device that long after the start. */
-static int sim_gone(void)
+/* GPSDO_SIM_GONE=SECONDS unplugs the simulated device that long after the start. SECONDS,LENGTH plugs it in again after
+   LENGTH seconds: it then starts afresh, as a device does that had no power. 1 = gone for good, 2 = it comes back. */
+static int sim_away(void)
 {
     const char *e = getenv("GPSDO_SIM_GONE");
+    int start = 0, len = 0;
     sim_init();
-    return e && atoi(e) > 0 && plat_tick_ms() - sim.t0 >= (DWORD)atoi(e) * 1000;
+    if (!e || sscanf(e, "%d,%d", &start, &len) < 1 || start <= 0 || plat_tick_ms() - sim.began < (DWORD)start * 1000) return 0;
+    if (len <= 0) return 1;
+    if (plat_tick_ms() - sim.began < (DWORD)(start + len) * 1000) return 2;
+    if (!sim.again) {
+        sim.again = sim.back = 1;
+        sim.t0 = plat_tick_ms();
+        sim.qlen = 0;
+        memset(sim.msg_rate, 0, sizeof sim.msg_rate);
+    }
+    return 0;
 }
+
+static int sim_gone(void) { return sim_away() != 0; }
 
 /* GPSDO_SIM_MUTE=SECONDS switches every receiver message off once, as another program does when it ends. */
 static void sim_mute(double t)
@@ -1045,6 +1064,7 @@ static void sim_input_report(BYTE *b, int len)
     b[2] = (t < 2 ? 0x01 : 0) | (t < 6 ? 0x02 : 0);              /* LOS until 2 s, LOL until 6 s */
     if (sim.new_plan && now - sim.plan_at < sim_relock() * 1000) b[2] |= 0x02;
     else sim.new_plan = 0;
+    if (sim.back && t < 1) b[2] = 0;                               /* seen on a real device (2026-12-30): its first reports after power-up say "locked" */
     static int faulted;
     if (sim_fault(t) && !faulted) sim.losses++;                     /* the device counts each loss of signal */
     faulted = sim_fault(t);

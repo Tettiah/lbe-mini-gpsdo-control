@@ -1,6 +1,6 @@
 # Prints a brochure or guide to a PDF beside it with Microsoft Edge. @EDITION@ in the page becomes the text of -Edition.
-# Usage:  powershell -ExecutionPolicy Bypass -File tools\build-doc-pdf.ps1 -Html docs\guides\install-windows.html [-Edition "Version 1.1.0, December 2026"]
-param([Parameter(Mandatory)][string]$Html, [string]$Edition = 'Version 1.1.0, December 2026')
+# Usage:  powershell -ExecutionPolicy Bypass -File tools\build-doc-pdf.ps1 -Html docs\guides\install-windows.html [-Edition "Version 1.1.1, December 2026"]
+param([Parameter(Mandatory)][string]$Html, [string]$Edition = 'Version 1.1.1, December 2026')
 $ErrorActionPreference = 'Stop'
 $Html = (Resolve-Path $Html).Path
 $pdf = [IO.Path]::ChangeExtension($Html, '.pdf')

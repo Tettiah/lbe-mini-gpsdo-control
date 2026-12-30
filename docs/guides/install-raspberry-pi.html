@@ -14,7 +14,7 @@
 <tr><th>Memory card</th><td>microSD, 32 GB or more, and a card reader for the PC</td></tr>
 <tr><th>Device</th><td>Leo Bodnar Mini Precision GPS Reference Clock with its USB cable and GPS antenna</td></tr>
 <tr><th>Network</th><td>Ethernet cable or Wi-Fi, the same network as the PC</td></tr>
-<tr><th>Files</th><td><code>lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip</code>. It contains the licence and two packages: <code>lbe-mini-gpsdo-control_1.1.0_arm64.deb</code> with the service, the web app and the command line, and <code>lbe-mini-gpsdo-control-gtk_1.1.0_arm64.deb</code> with the desktop app.</td></tr>
+<tr><th>Files</th><td><code>lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip</code>. It contains the licence and two packages: <code>lbe-mini-gpsdo-control_1.1.1_arm64.deb</code> with the service, the web app and the command line, and <code>lbe-mini-gpsdo-control-gtk_1.1.1_arm64.deb</code> with the desktop app.</td></tr>
 </table>
 
 <h2>2. Prepare the memory card</h2>
@@ -64,19 +64,19 @@ sudo reboot</pre>
 
 <h2>5. Install the software</h2>
 <ol class="steps">
-<li>On the PC, download <code>lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip</code> from the page of the program:
+<li>On the PC, download <code>lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip</code> from the page of the program:
 <pre>https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html</pre></li>
 <li>Copy it to the Pi:<br><span class="where">On the PC, in PowerShell</span>
 <pre>cd "$env:USERPROFILE\Downloads"
-scp lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip user@gpsdo-pi.local:</pre></li>
+scp lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip user@gpsdo-pi.local:</pre></li>
 <li>Log in again and compare the SHA-256 of the file with the one on the page. If they differ, download and copy it again.<br><span class="where pi">On the Raspberry Pi</span>
-<pre>sha256sum lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip</pre></li>
+<pre>sha256sum lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip</pre></li>
 <li>Unpack and install:
-<pre>unzip lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip -d lbe-mini &amp;&amp;
+<pre>unzip lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip -d lbe-mini &amp;&amp;
 sudo apt install ./lbe-mini/*.deb</pre>
 <p>For a Pi without a monitor the first package is enough. Then use this line instead:</p>
-<pre>unzip lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip -d lbe-mini &amp;&amp;
-sudo apt install ./lbe-mini/lbe-mini-gpsdo-control_1.1.0_arm64.deb</pre>
+<pre>unzip lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip -d lbe-mini &amp;&amp;
+sudo apt install ./lbe-mini/lbe-mini-gpsdo-control_1.1.1_arm64.deb</pre>
 <p>apt adds what is missing. This normally includes chrony, which takes over from the time service of the system. The notice <i>Download is performed unsandboxed</i> can be ignored.</p></li>
 <li>Check the version:
 <pre>lbe-mini-gpsdo-control-cli --version</pre></li>

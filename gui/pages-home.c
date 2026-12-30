@@ -23,7 +23,11 @@ static int clock_offset(double *ms) { return g_ui.connected && clock_check_get(&
 
 static void clock_correction(int ms) { InterlockedExchange(&g_clock.t.delay_ms, ms); }
 
-/* Since when the PLL is locked, from the live state and this window's history. */
+/* Since when the PLL is locked, from the live state and this window's history. The history counts only after the first
+   fix since the device connected: a device that has just been plugged in says "locked" in its first reports too, and
+   the lock in the history is then the one from before it was unplugged. */
+static int g_fix_seen;                             /* set with every new state, in WM_APP_STATUS */
+
 static void lock_now(lock_since_t *l)
 {
     live_t v;
@@ -31,8 +35,8 @@ static void lock_now(lock_since_t *l)
     long long start = 0;
     live_get(&v);
     memset(l, 0, sizeof *l);
-    if (!g_ui.connected) return;
-    if (v.ready.locked && v.ready.from_start) {
+    if (!g_ui.connected || !g_ui.reports) return;        /* no report since it connected: v is from before */
+    if (v.ready.locked && v.ready.from_start && g_fix_seen) {
         start = hist_lock_start(hist_utc() + g_hist_shift, &how);
         if (start) start -= g_hist_shift;
     }
@@ -56,7 +60,7 @@ static void home_tick(void)
     double ms;
     live_get(&v);
     const ready_t *r = &v.ready;
-    if (!g_ui.connected || !ready_fresh(r)) snprintf(t, sizeof t, "-");
+    if (!g_ui.connected || !g_ui.reports || !ready_fresh(r)) snprintf(t, sizeof t, "-");
     else if (r->state == READY_NO) snprintf(t, sizeof t, "No: the PLL is not locked");
     else if (r->state == READY_YES) {
         span_text(span, sizeof span, r->locked_s < 3600 ? r->locked_s - r->locked_s % 60 : r->locked_s);

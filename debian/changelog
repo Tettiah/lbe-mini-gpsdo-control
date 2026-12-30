@@ -1,3 +1,10 @@
+lbe-mini-gpsdo-control (1.1.1) stable; urgency=medium
+
+  * After the device was unplugged and plugged in again within a minute, the
+    start time of the PLL lock is no longer taken from before the unplugging.
+
+ -- Stratuo <support@stratuo.com>  Wed, 30 Dec 2026 23:00:00 +0000
+
 lbe-mini-gpsdo-control (1.1.0) stable; urgency=medium
 
   * First release for the Raspberry Pi: the command line program with its

@@ -3,6 +3,24 @@
 All notable changes to **LBE-Mini GPSDO Control for Leo Bodnar Mini Precision GPS Reference Clock**: the Windows app `lbe-mini-gpsdo-control`, the command-line tool `lbe-mini-gpsdo-control-cli` and, from 1.1.0, the desktop app for the Raspberry Pi, `lbe-mini-gpsdo-control-gtk`. They were called **GPSDO Config** (`gpsdo-config`, `gpsdo-config-cli`) from 0.0.29 to 0.0.32, and **minigps-gui** (shown as GPSDO Sysconfig from 0.0.23) and **minigps** up to 0.0.28; entries below keep the names in use at the time.
 All programs share one version number, `MINIGPS_VERSION` in [core/lbe-mini-gpsdo-control-core.h](core/lbe-mini-gpsdo-control-core.h) (in `cli/lbe-mini-gpsdo-control-cli.c` up to 1.0.2). Each version keeps frozen copies of its sources and executables, which are not in this repository (`cli/lbe-mini-gpsdo-control-cli-<version>.c/.exe`, `gui/lbe-mini-gpsdo-control-<version>.c/.exe`, and from 1.0.3 `core/lbe-mini-gpsdo-control-core-<version>.c/.h`, `core/compat-<version>.h`, `plat/plat-<version>.h` and `plat/plat-win-<version>.c`, from 1.1.0 of every source file; `gpsdo-config-cli-<version>` and `gpsdo-config-<version>` from 0.0.29 to 0.0.32, `minigps-<version>` and `minigps-gui-<version>` up to 0.0.28).
 
+## [1.1.1] - 2026-12-30
+
+One error corrected in all programs: the start time of the PLL lock after the device was plugged in again. For Windows (x64) and the Raspberry Pi (arm64); the web interface stays 0.4.0.
+
+### Fixed
+- After a device was unplugged and plugged in again within a minute, the time since when the PLL is locked was for a moment the one from before the unplugging, called exact. The device's first reports after power-up say "locked", and the programs then took the start from their history. The history now counts only after the first position fix since the device connected. In the Windows app, the app for the Raspberry Pi and the service with its web app. "Ready to use" was not affected. Found with a real device on Windows on 2026-12-30.
+- The service: if it had the device again only after that had locked by itself, the old start stayed until the next loss of lock. When the device goes away the history now gets a mark, and the time is given as "at least" since the service has the device again.
+- Windows app: after a quick replug, Home and Dashboard could show the values from before until the first report arrived.
+
+### Changed
+- When a program was not running at the moment the PLL locked, the start is given as "at least", not as exact.
+- Simulator: `GPSDO_SIM_GONE=START,LENGTH` plugs the device in again after LENGTH seconds, and `GPSDO_SIM_FRESH` starts with one that has just been plugged in.
+
+### Known limitations
+- Those of 1.1.0 below. The corrections were tested with the simulator only, not yet with a real device.
+- A device that is unplugged while no program runs, and has locked again before one is started within a minute, still shows the start from before. The same goes for a change to another device in the app for the Raspberry Pi without a service.
+- Tried since then on the Raspberry Pi: the real device was unplugged and plugged in again once under the service of 1.1.0, which came back by itself.
+
 ## [1.1.0] - 2026-12-30
 
 First release for the Raspberry Pi (arm64), together with the one for Windows (x64). New are a background service that shares the device, a web app, a desktop app for the Raspberry Pi, alerts from the service, an event log, reports, and frequencies with decimals. All programs have one version number; the web app also has its own, 0.4.0.

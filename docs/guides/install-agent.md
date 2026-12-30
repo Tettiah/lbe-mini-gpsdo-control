@@ -5,9 +5,9 @@ For an AI assistant that guides a user through the installation of LBE-Mini GPSD
 | | |
 |---|---|
 | Guide version | 1.2, 2026-12-30 |
-| Program version | 1.1.0, released 2026-12-30, for Windows and Raspberry Pi |
-| Windows | `lbe-mini-gpsdo-control-1.1.0.zip`, x64 |
-| Raspberry Pi | `lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip`, two packages for arm64 |
+| Program version | 1.1.1, released 2026-12-30, for Windows and Raspberry Pi |
+| Windows | `lbe-mini-gpsdo-control-1.1.1.zip`, x64 |
+| Raspberry Pi | `lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip`, two packages for arm64 |
 | Download page | https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html |
 | Source code | https://github.com/martniec/lbe-mini-gpsdo-control |
 | Publisher | Stratuo, www.stratuo.com, support@stratuo.com |
@@ -43,7 +43,7 @@ Administrator rights and a driver are not needed.
 
 ### 3.1 Download and check
 
-The user downloads `lbe-mini-gpsdo-control-1.1.0.zip` from this page:
+The user downloads `lbe-mini-gpsdo-control-1.1.1.zip` from this page:
 
 ```text
 https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html
@@ -52,7 +52,7 @@ https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html
 In PowerShell, with the path of the downloaded file:
 
 ```powershell
-(Get-FileHash "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.0.zip").Hash.ToLower()
+(Get-FileHash "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.1.zip").Hash.ToLower()
 ```
 
 Expected:
@@ -68,7 +68,7 @@ Another value: stop. Delete the file and download it again. If the value still d
 Close *mini GPS Clock Configuration* from Leo Bodnar and any earlier version of this program if they are running: they do not share the device. Then:
 
 ```powershell
-Expand-Archive "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.0.zip" "C:\tools\lbe-mini"
+Expand-Archive "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.1.zip" "C:\tools\lbe-mini"
 ```
 
 ```powershell
@@ -184,10 +184,10 @@ The connection ends. Log in again after a minute or two.
 
 ### 4.5 Download, copy and install the packages
 
-The user downloads `lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip` from the download page to the PC. It holds `lbe-mini-gpsdo-control_1.1.0_arm64.deb` (required), `lbe-mini-gpsdo-control-gtk_1.1.0_arm64.deb` (the desktop app, only for a monitor on the Pi) and `license.txt`. In PowerShell on the PC:
+The user downloads `lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip` from the download page to the PC. It holds `lbe-mini-gpsdo-control_1.1.1_arm64.deb` (required), `lbe-mini-gpsdo-control-gtk_1.1.1_arm64.deb` (the desktop app, only for a monitor on the Pi) and `license.txt`. In PowerShell on the PC:
 
 ```powershell
-(Get-FileHash "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip").Hash.ToLower()
+(Get-FileHash "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip").Hash.ToLower()
 ```
 
 Expected:
@@ -199,13 +199,13 @@ c8da6005ce89766caeec30bdc56d7b3b458df3d5c82c4f5f7019fd9bfaf18110
 Another value: stop, as in 3.1. Otherwise copy the file to the Pi:
 
 ```powershell
-scp "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip" user@gpsdo-pi.local:
+scp "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip" user@gpsdo-pi.local:
 ```
 
 On the Pi:
 
 ```bash
-unzip lbe-mini-gpsdo-control-1.1.0-raspberry-pi-arm64.zip -d lbe-mini
+unzip lbe-mini-gpsdo-control-1.1.1-raspberry-pi-arm64.zip -d lbe-mini
 ```
 
 *unzip: command not found*: `sudo apt install unzip`, then again. With a monitor on the Pi install both packages:
@@ -217,7 +217,7 @@ sudo apt install ./lbe-mini/*.deb
 Without a monitor the first one is enough:
 
 ```bash
-sudo apt install ./lbe-mini/lbe-mini-gpsdo-control_1.1.0_arm64.deb
+sudo apt install ./lbe-mini/lbe-mini-gpsdo-control_1.1.1_arm64.deb
 ```
 
 apt adds what is missing and normally also installs chrony, which takes over the time service of the system. Check:
@@ -226,7 +226,7 @@ apt adds what is missing and normally also installs chrony, which takes over the
 dpkg-query -W -f='${Package} ${Version} ${Status}\n' lbe-mini-gpsdo-control
 ```
 
-Expected: `lbe-mini-gpsdo-control 1.1.0 install ok installed`.
+Expected: `lbe-mini-gpsdo-control 1.1.1 install ok installed`.
 
 ### 4.6 Give the account access
 
@@ -278,7 +278,7 @@ sudo lbe-mini-gpsdo-control-cli web-password --lan
 http://gpsdo-pi.local:10114/
 ```
 
-Expected: a login page, then **Home** with the signal and the lock. **About** shows under *Versions* `1.1.0, released 2026-12-30 (arm64)` for the Raspberry Pi and `0.4.0` for the web interface. Ask only for these two lines, because the serial number is on the same page.
+Expected: a login page, then **Home** with the signal and the lock. **About** shows under *Versions* `1.1.1, released 2026-12-30 (arm64)` for the Raspberry Pi and `0.4.0` for the web interface. Ask only for these two lines, because the serial number is on the same page.
 
 The page uses HTTP without encryption: for the local network only (rule 7). From elsewhere a VPN or an SSH tunnel is the way.
 

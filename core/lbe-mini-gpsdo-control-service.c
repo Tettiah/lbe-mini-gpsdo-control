@@ -142,6 +142,7 @@ static struct {
     long          cfg_gen, led;          /* for app-feed: counts changes by any session; the LED as last set, -1 = never */
     struct {                             /* which messages arrive, see svc_watch() */
         int       state, id, left, pos, fix;
+        int       fixed;                 /* there has been a fix since the device was opened */
         ULONGLONG round, last[256], next[256];     /* of a message: last seen; not switched on again before */
         BYTE      ever[256];
         DWORD     pause[256];
@@ -537,6 +538,8 @@ static void websky_forget(const char *dir);
 static int history_of(char *dir, size_t n, const char *serial, int claim);
 
 /* base: the folder that was named; dir is the one in it for this device. */
+static int svc_gone(void);
+
 static int cmd_history(dev_t_ *d, const char *base)
 {
     char dir[1100];
@@ -659,6 +662,15 @@ static int cmd_history(dev_t_ *d, const char *base)
             failed = bad;
             if (sky) websky_save(dir);
         }
+    }
+    /* The device went away: a second without lock as the last sample. systemd may start the service again only after the
+       device has locked again, and the history must not join that lock to the one from before. It counts as a start-up,
+       not as a loss. */
+    if (any && svc_gone() && hist_newest()) {
+        sample_t s = { .utc = hist_newest() + 1, .n = 1, .pll_unlocked_s = 1, .startup = 2, .edge = EDGE_KNOWN, .best = -1, .avg = -1, .used = -1, .seen = -1 };
+        plat_rwlock_write(&svc_hist.lock);
+        hist_feed(&s);
+        plat_rwlock_write_done(&svc_hist.lock);
     }
     if (lock && !keep_file && history_save(dir))
         io_eprintf("Cannot write the history in %s (error %lu).\n", dir, plat_last_error());
@@ -970,7 +982,7 @@ static void svc_watch(int got)
             svc.w.pos = 0;
             break;
         default:
-            if (svc.w.id == 0x07 && svc.w.pos == 20) svc.w.fix = c;
+            if (svc.w.id == 0x07 && svc.w.pos == 20) { svc.w.fix = c; if (c >= 2) svc.w.fixed = 1; }
             svc.w.pos++;
             if (!--svc.w.left) svc.w.state = 0;
         }
@@ -1186,7 +1198,9 @@ void own_lock_since(lock_since_t *l, const ready_t *r)
 {
     int how = SINCE_AT_LEAST;
     long long start = 0;
-    if (r->looked && r->locked && r->from_start) {     /* else the ready state knows it */
+    /* Else the ready state knows it. Before the first fix the device may just have been plugged in: its first reports
+       say "locked" too, and the history from before that is about another lock. */
+    if (r->looked && r->locked && r->from_start && (svc.w.fixed || !svc.rate[0x07])) {
         plat_rwlock_read(&svc_hist.lock);
         start = hist_lock_start(hist_now(), &how);
         plat_rwlock_read_done(&svc_hist.lock);

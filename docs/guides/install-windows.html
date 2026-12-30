@@ -9,15 +9,15 @@
 <tr><th>Computer</th><td>Windows 11, 64-bit, with a free USB port. Administrator rights are not needed. Windows 10 has not been tested; 32-bit Windows is not supported.</td></tr>
 <tr><th>Device</th><td>Leo Bodnar Mini Precision GPS Reference Clock with its USB cable and GPS antenna.</td></tr>
 <tr><th>Antenna location</th><td>A clear view of the sky. Behind a window is often not enough.</td></tr>
-<tr><th>Software</th><td><code>lbe-mini-gpsdo-control-1.1.0.zip</code>. No driver and no other software is required.</td></tr>
+<tr><th>Software</th><td><code>lbe-mini-gpsdo-control-1.1.1.zip</code>. No driver and no other software is required.</td></tr>
 </table>
 
 <h2>Download</h2>
 <ol class="steps">
-<li>Open the page of the program and download <code>lbe-mini-gpsdo-control-1.1.0.zip</code>:
+<li>Open the page of the program and download <code>lbe-mini-gpsdo-control-1.1.1.zip</code>:
 <pre>https://stratuo.com/docs/software/apps/lbe-mini-gpsdo-control/index.html</pre></li>
 <li><b>Check the file</b> (recommended). The page gives the SHA-256 of each ZIP file. This command prints that of your file; both must be the same. If they differ, delete the file and download it again.<br><span class="where">On the PC, in PowerShell</span>
-<pre>(Get-FileHash "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.0.zip").Hash.ToLower()</pre></li>
+<pre>(Get-FileHash "$env:USERPROFILE\Downloads\lbe-mini-gpsdo-control-1.1.1.zip").Hash.ToLower()</pre></li>
 </ol>
 
 <h2>Install</h2>
@@ -82,6 +82,6 @@
 <pre>Remove-Item -Recurse "$env:LOCALAPPDATA\lbe-mini-gpsdo-control"
 Remove-Item -Recurse "HKCU:\Software\lbe-mini-gpsdo-control"</pre>
 
-<p class="foot">LBE-Mini GPSDO Control &middot; Stratuo &middot; www.stratuo.com &middot; support@stratuo.com. Source code: <span style="white-space: nowrap">github.com/martniec/lbe-mini-gpsdo-control</span>. For the Leo Bodnar Mini Precision GPS Reference Clock; not made or endorsed by Leo Bodnar Electronics. Pictures were taken with the built-in simulator. Version 1.1.0 for Windows was tested with the simulator on Windows 11, not with a real device.</p>
+<p class="foot">LBE-Mini GPSDO Control &middot; Stratuo &middot; www.stratuo.com &middot; support@stratuo.com. Source code: <span style="white-space: nowrap">github.com/martniec/lbe-mini-gpsdo-control</span>. For the Leo Bodnar Mini Precision GPS Reference Clock; not made or endorsed by Leo Bodnar Electronics. Pictures were taken with the built-in simulator. Tested on Windows 11: every function with the simulator; version 1.1.0 also with one real device. The correction in 1.1.1 was tested with the simulator only.</p>
 </body>
 </html>
