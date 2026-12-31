@@ -17,9 +17,9 @@ One error corrected in all programs: the start time of the PLL lock after the de
 - Simulator: `GPSDO_SIM_GONE=START,LENGTH` plugs the device in again after LENGTH seconds, and `GPSDO_SIM_FRESH` starts with one that has just been plugged in.
 
 ### Known limitations
-- Those of 1.1.0 below. The corrections were tested with the simulator only, not yet with a real device.
+- Those of 1.1.0 below. In the Windows app and in the desktop app of the Raspberry Pi the corrections were tested with the simulator only.
 - A device that is unplugged while no program runs, and has locked again before one is started within a minute, still shows the start from before. The same goes for a change to another device in the app for the Raspberry Pi without a service.
-- Tried since then on the Raspberry Pi: the real device was unplugged and plugged in again once under the service of 1.1.0, which came back by itself.
+- Tried since then on the Raspberry Pi with the real device: unplugged and plugged in again once under the service of 1.1.0, which came back by itself, and on 2026-12-31 for 27 s under the service of 1.1.1. The start time shown for the next lock was right. A device that has locked before the service has it back was tried with the simulator only.
 
 ## [1.1.0] - 2026-12-30
 
